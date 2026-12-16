@@ -6,7 +6,10 @@ const expenseFields = (optional) => {
   const o = (chain) => (optional ? chain.optional() : chain);
   return [
     o(body('description')).isString().trim().isLength({ min: 1, max: 140 }),
-    o(body('amountPaise')).isInt({ min: 1 }).withMessage('Amount must be positive whole paise').toInt(),
+    o(body('amountPaise'))
+      .isInt({ min: 1 })
+      .withMessage('Amount must be positive whole paise')
+      .toInt(),
     o(body('paidBy')).isMongoId(),
     o(body('splitType')).isIn(Object.values(SPLIT_TYPES)),
     o(body('splits')).isArray({ min: 1, max: 50 }),

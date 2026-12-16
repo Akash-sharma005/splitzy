@@ -6,7 +6,9 @@ export function GroupCard({ group }) {
   return (
     <Link to={`/groups/${group._id}`} className="plain-link">
       <Card title={group.name}>
-        {typeof group.myBalancePaise === 'number' && <p>{formatPaise(group.myBalancePaise, { showSign: true })}</p>}
+        {typeof group.myBalancePaise === 'number' && (
+          <p>{formatPaise(group.myBalancePaise, { showSign: true })}</p>
+        )}
       </Card>
     </Link>
   );

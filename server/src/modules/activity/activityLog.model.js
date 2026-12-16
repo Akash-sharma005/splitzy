@@ -22,6 +22,9 @@ activityLogSchema.index({ targetId: 1, createdAt: 1 });
 const refuse = function () {
   throw new Error('Activity logs are append-only');
 };
-activityLogSchema.pre(['updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete'], refuse);
+activityLogSchema.pre(
+  ['updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete'],
+  refuse,
+);
 
 export const ActivityLog = mongoose.model('ActivityLog', activityLogSchema, 'activityLogs');

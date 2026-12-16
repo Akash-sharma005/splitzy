@@ -3,12 +3,19 @@ import { parsePagination } from '../../lib/pagination.js';
 import { ok, created } from '../../lib/respond.js';
 import * as s from './expenses.service.js';
 
-export const create = asyncHandler(async (req, res) => created(res, await s.createExpense(req.group, req.user.id, req.body)));
+export const create = asyncHandler(async (req, res) =>
+  created(res, await s.createExpense(req.group, req.user.id, req.body)),
+);
 export const list = asyncHandler(async (req, res) => {
   const { category, paidBy, from, to } = req.query;
-  ok(res, await s.listExpenses(req.group, { category, paidBy, from, to }, parsePagination(req.query)));
+  ok(
+    res,
+    await s.listExpenses(req.group, { category, paidBy, from, to }, parsePagination(req.query)),
+  );
 });
-export const get = asyncHandler(async (req, res) => ok(res, await s.getExpense(req.group, req.params.expenseId)));
+export const get = asyncHandler(async (req, res) =>
+  ok(res, await s.getExpense(req.group, req.params.expenseId)),
+);
 export const update = asyncHandler(async (req, res) =>
   ok(res, await s.updateExpense(req.group, req.membership, req.params.expenseId, req.body)),
 );

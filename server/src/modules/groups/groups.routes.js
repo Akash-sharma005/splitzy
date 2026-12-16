@@ -21,10 +21,26 @@ router.delete('/groups/:groupId', requireGroupAdmin, c.remove);
 router.post('/groups/:groupId/invite-link', requireGroupAdmin, c.resetInvite);
 router.delete('/groups/:groupId/invite-link', requireGroupAdmin, c.disableInvite);
 router.get('/invites/:token', inviteLimiter, validate(v.inviteTokenRules), c.previewInvite); // Public
-router.post('/invites/:token/join', inviteLimiter, requireAuth, validate(v.inviteTokenRules), c.joinInvite);
+router.post(
+  '/invites/:token/join',
+  inviteLimiter,
+  requireAuth,
+  validate(v.inviteTokenRules),
+  c.joinInvite,
+);
 
-router.patch('/groups/:groupId/members/:userId', requireGroupAdmin, validate(v.memberRoleRules), c.setRole);
-router.delete('/groups/:groupId/members/:userId', requireGroupAdmin, validate(v.memberParamRules), c.removeMember);
+router.patch(
+  '/groups/:groupId/members/:userId',
+  requireGroupAdmin,
+  validate(v.memberRoleRules),
+  c.setRole,
+);
+router.delete(
+  '/groups/:groupId/members/:userId',
+  requireGroupAdmin,
+  validate(v.memberParamRules),
+  c.removeMember,
+);
 router.post('/groups/:groupId/leave', c.leave);
 
 router.post('/direct/:friendId', requireAuth, validate(v.directRules), c.direct);

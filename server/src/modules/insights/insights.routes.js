@@ -11,7 +11,11 @@ router.get('/groups/:groupId/insights', c.group);
 router.get(
   '/users/me/insights',
   requireAuth,
-  validate([query('month').matches(/^\d{4}-(0[1-9]|1[0-2])$/).withMessage('Use YYYY-MM')]),
+  validate([
+    query('month')
+      .matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .withMessage('Use YYYY-MM'),
+  ]),
   c.mine,
 );
 

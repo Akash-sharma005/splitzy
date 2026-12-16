@@ -108,6 +108,10 @@ describe('shares', () => {
 
 test('rejects duplicate users', () => {
   expect(() =>
-    calculateSplits({ amountPaise: 100, splitType: 'equal', participants: [{ user: 'a' }, { user: 'a' }] }),
+    calculateSplits({
+      amountPaise: 100,
+      splitType: 'equal',
+      participants: [{ user: 'a' }, { user: 'a' }],
+    }),
   ).toThrow(/twice/);
 });

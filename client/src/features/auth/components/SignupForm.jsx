@@ -14,13 +14,28 @@ export function SignupForm() {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const onSubmit = (e) => {
     e.preventDefault();
-    signup.mutate(form, { onSuccess: () => navigate(params.get('next') || '/dashboard', { replace: true }) });
+    signup.mutate(form, {
+      onSuccess: () => navigate(params.get('next') || '/dashboard', { replace: true }),
+    });
   };
 
   return (
     <form onSubmit={onSubmit} className="stack">
-      <Input label="Name" value={form.name} onChange={set('name')} error={fieldError('name')} required />
-      <Input label="Email" type="email" value={form.email} onChange={set('email')} error={fieldError('email')} required />
+      <Input
+        label="Name"
+        value={form.name}
+        onChange={set('name')}
+        error={fieldError('name')}
+        required
+      />
+      <Input
+        label="Email"
+        type="email"
+        value={form.email}
+        onChange={set('email')}
+        error={fieldError('email')}
+        required
+      />
       <Input
         label="Password"
         type="password"
@@ -31,7 +46,9 @@ export function SignupForm() {
         error={fieldError('password')}
         required
       />
-      {signup.error && !signup.error.details && <p className="form-error">{signup.error.message}</p>}
+      {signup.error && !signup.error.details && (
+        <p className="form-error">{signup.error.message}</p>
+      )}
       <Button type="submit" loading={signup.isPending}>
         Create account
       </Button>

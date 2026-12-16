@@ -9,4 +9,6 @@ export const groupTimeline = asyncHandler(async (req, res) =>
 export const expenseHistory = asyncHandler(async (req, res) =>
   ok(res, await s.getExpenseHistory(req.group, req.params.expenseId)),
 );
-export const mine = asyncHandler(async (req, res) => ok(res, await s.listMyActivity(req.user.id, parsePagination(req.query))));
+export const mine = asyncHandler(async (req, res) =>
+  ok(res, await s.listMyActivity(req.user.id, parsePagination(req.query))),
+);

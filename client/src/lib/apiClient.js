@@ -21,7 +21,8 @@ client.interceptors.response.use(
   async (error) => {
     const original = error.config;
     const status = error.response?.status;
-    const canRetry = original && !original._retried && !NO_RETRY.some((u) => original.url?.startsWith(u));
+    const canRetry =
+      original && !original._retried && !NO_RETRY.some((u) => original.url?.startsWith(u));
 
     if (status === 401 && canRetry) {
       original._retried = true;

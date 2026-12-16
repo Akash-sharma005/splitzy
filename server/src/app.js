@@ -28,7 +28,8 @@ export function createApp() {
       },
     }),
   );
-  if (!env.isTest) app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/v1/health' } }));
+  if (!env.isTest)
+    app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/v1/health' } }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 

@@ -13,7 +13,11 @@ export function Sidebar() {
     <nav className="sidebar">
       <div className="brand">Splitzy</div>
       {LINKS.map(([to, label]) => (
-        <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+        >
           {label}
         </NavLink>
       ))}

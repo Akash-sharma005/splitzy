@@ -6,7 +6,10 @@ export default function JoinGroupPage() {
   return (
     <Placeholder
       title="Join group"
-      todo={[`Preview invite ${token.slice(0, 6)}… (useInvitePreview)`, 'Log in / sign up with ?next=, then useJoinGroup']}
+      todo={[
+        `Preview invite ${token.slice(0, 6)}… (useInvitePreview)`,
+        'Log in / sign up with ?next=, then useJoinGroup',
+      ]}
     />
   );
 }

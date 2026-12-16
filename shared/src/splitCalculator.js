@@ -53,7 +53,8 @@ export function calculateSplits({ amountPaise, splitType, participants }) {
         throw new SplitError('Percentages must be zero or more');
       }
       const totalBp = basisPoints.reduce((a, b) => a + b, 0);
-      if (totalBp !== 10000) throw new SplitError(`Percentages add up to ${totalBp / 100}%, expected 100%`);
+      if (totalBp !== 10000)
+        throw new SplitError(`Percentages add up to ${totalBp / 100}%, expected 100%`);
       return splitByWeights(amountPaise, participants, (_p, i) => basisPoints[i]).map((s, i) => ({
         ...s,
         percent: basisPoints[i] / 100,
@@ -66,7 +67,8 @@ export function calculateSplits({ amountPaise, splitType, participants }) {
           throw new SplitError('Shares must be whole numbers, zero or more');
         }
       });
-      if (participants.every((p) => p.shares === 0)) throw new SplitError('Total shares must be more than zero');
+      if (participants.every((p) => p.shares === 0))
+        throw new SplitError('Total shares must be more than zero');
       return splitByWeights(amountPaise, participants, (p) => p.shares).map((s, i) => ({
         ...s,
         shares: participants[i].shares,

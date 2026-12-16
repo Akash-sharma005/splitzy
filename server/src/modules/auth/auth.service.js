@@ -2,7 +2,12 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/ApiError.js';
-import { hashToken, signAccessToken, signRefreshToken, verifyRefreshToken } from '../../lib/tokens.js';
+import {
+  hashToken,
+  signAccessToken,
+  signRefreshToken,
+  verifyRefreshToken,
+} from '../../lib/tokens.js';
 import { User } from '../users/user.model.js';
 import { Session } from './session.model.js';
 
