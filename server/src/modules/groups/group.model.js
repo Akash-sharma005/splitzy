@@ -21,11 +21,17 @@ const groupSchema = new mongoose.Schema(
     type: { type: String, enum: Object.values(GROUP_TYPES), default: GROUP_TYPES.NORMAL },
     members: {
       type: [memberSchema],
-      validate: [(v) => v.length <= MAX_GROUP_MEMBERS, `A group can have at most ${MAX_GROUP_MEMBERS} members`],
+      validate: [
+        (v) => v.length <= MAX_GROUP_MEMBERS,
+        `A group can have at most ${MAX_GROUP_MEMBERS} members`,
+      ],
     },
     // Direct groups only: sorted user ids "idA_idB", so two people never get two direct groups.
     directKey: String,
-    budgetPaise: { type: Number, validate: { validator: Number.isSafeInteger, message: 'Budget must be in paise' } },
+    budgetPaise: {
+      type: Number,
+      validate: { validator: Number.isSafeInteger, message: 'Budget must be in paise' },
+    },
     inviteTokenHash: { type: String, default: null, select: false },
     inviteExpiresAt: Date,
     isArchived: { type: Boolean, default: false },
@@ -35,7 +41,10 @@ const groupSchema = new mongoose.Schema(
 );
 
 groupSchema.index({ 'members.user': 1 });
-groupSchema.index({ directKey: 1 }, { unique: true, partialFilterExpression: { directKey: { $type: 'string' } } });
+groupSchema.index(
+  { directKey: 1 },
+  { unique: true, partialFilterExpression: { directKey: { $type: 'string' } } },
+);
 groupSchema.index({ inviteTokenHash: 1 }, { sparse: true });
 
 export const Group = mongoose.model('Group', groupSchema);

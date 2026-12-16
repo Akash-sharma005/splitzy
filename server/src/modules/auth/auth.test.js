@@ -35,8 +35,14 @@ describe('auth', () => {
     await request(app).post('/api/v1/auth/signup').send(user);
     const agent = request.agent(app);
 
-    await agent.post('/api/v1/auth/login').send({ email: user.email, password: 'wrong' }).expect(401);
-    await agent.post('/api/v1/auth/login').send({ email: user.email, password: user.password }).expect(200);
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: 'wrong' })
+      .expect(401);
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: user.password })
+      .expect(200);
 
     const me = await agent.get('/api/v1/auth/me').expect(200);
     expect(me.body.data.user.name).toBe('Asha');
@@ -52,7 +58,7 @@ describe('auth', () => {
 });
 
 describe('group membership guard', () => {
-  test('non-member gets 404 for someone else\'s group', async () => {
+  test("non-member gets 404 for someone else's group", async () => {
     const agent = request.agent(app);
     await agent.post('/api/v1/auth/signup').send(user).expect(201);
     await agent.get('/api/v1/groups/64b7f0000000000000000000/expenses').expect(404);

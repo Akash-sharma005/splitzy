@@ -1,7 +1,12 @@
 import { buildUpiLinks } from './upiLink.js';
 
 test('builds a upi:// link with amount in rupees', () => {
-  const { upi, apps } = buildUpiLinks({ upiId: 'asha@okaxis', payeeName: 'Asha K', amountPaise: 30050, note: 'Goa trip' });
+  const { upi, apps } = buildUpiLinks({
+    upiId: 'asha@okaxis',
+    payeeName: 'Asha K',
+    amountPaise: 30050,
+    note: 'Goa trip',
+  });
   const url = new URL(upi);
   expect(url.protocol).toBe('upi:');
   expect(url.searchParams.get('pa')).toBe('asha@okaxis');

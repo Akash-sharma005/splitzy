@@ -21,13 +21,13 @@ docker exec splitzy-mongo mongosh --eval "rs.initiate()"
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Server (node --watch, :4000) + Vite (:5173, proxies /api and /socket.io) |
-| `npm test` | Jest: shared money maths + server unit/API tests (in-memory Mongo replica set) |
-| `npm run lint` / `npm run format` | ESLint / Prettier for the whole repo |
-| `npm run build` | Build the React app into `client/dist` |
-| `npm start` | Production server (serves `client/dist` too) |
+| Command                           | What it does                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                     | Server (node --watch, :4000) + Vite (:5173, proxies /api and /socket.io)       |
+| `npm test`                        | Jest: shared money maths + server unit/API tests (in-memory Mongo replica set) |
+| `npm run lint` / `npm run format` | ESLint / Prettier for the whole repo                                           |
+| `npm run build`                   | Build the React app into `client/dist`                                         |
+| `npm start`                       | Production server (serves `client/dist` too)                                   |
 
 ## Structure
 

@@ -3,7 +3,10 @@ import { qk } from '../../lib/queryKeys.js';
 import { expensesApi } from './api.js';
 
 export const useExpenses = (groupId, params) =>
-  useQuery({ queryKey: [...qk.expenses(groupId), params], queryFn: () => expensesApi.list(groupId, params) });
+  useQuery({
+    queryKey: [...qk.expenses(groupId), params],
+    queryFn: () => expensesApi.list(groupId, params),
+  });
 
 export function useCreateExpense(groupId) {
   const qc = useQueryClient();

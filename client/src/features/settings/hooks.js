@@ -4,7 +4,10 @@ import { settingsApi } from './api.js';
 
 export function useUpdateProfile() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: settingsApi.updateProfile, onSuccess: (user) => qc.setQueryData(qk.me, user) });
+  return useMutation({
+    mutationFn: settingsApi.updateProfile,
+    onSuccess: (user) => qc.setQueryData(qk.me, user),
+  });
 }
 
 export const useChangePassword = () => useMutation({ mutationFn: settingsApi.changePassword });

@@ -12,13 +12,22 @@ export function LoginForm() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    login.mutate(form, { onSuccess: () => navigate(params.get('next') || '/dashboard', { replace: true }) });
+    login.mutate(form, {
+      onSuccess: () => navigate(params.get('next') || '/dashboard', { replace: true }),
+    });
   };
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   return (
     <form onSubmit={onSubmit} className="stack">
-      <Input label="Email" type="email" autoComplete="email" value={form.email} onChange={set('email')} required />
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        value={form.email}
+        onChange={set('email')}
+        required
+      />
       <Input
         label="Password"
         type="password"

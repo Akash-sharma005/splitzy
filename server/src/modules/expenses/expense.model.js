@@ -2,7 +2,11 @@ import mongoose from 'mongoose';
 import { BASE_CURRENCY, CATEGORIES, CURRENCIES, SPLIT_TYPES } from '@splitzy/shared';
 
 const { ObjectId } = mongoose.Schema.Types;
-const paise = { type: Number, required: true, validate: { validator: Number.isSafeInteger, message: 'Must be integer paise' } };
+const paise = {
+  type: Number,
+  required: true,
+  validate: { validator: Number.isSafeInteger, message: 'Must be integer paise' },
+};
 
 // Each split stores the FINAL paise amount (even for percent/shares) so balance maths reads one field.
 const splitSchema = new mongoose.Schema(

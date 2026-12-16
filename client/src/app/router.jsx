@@ -17,7 +17,8 @@ function ProtectedRoute() {
   const { user, isLoading } = useAuth();
   const location = useLocation();
   if (isLoading) return <div className="page-loading">Loading…</div>;
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+  if (!user)
+    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   return <Outlet />;
 }
 

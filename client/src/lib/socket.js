@@ -12,9 +12,17 @@ export function createSocket() {
  * Returns an unsubscribe function.
  */
 export function bindSocketToQueries(socket, queryClient) {
-  const invalidate = (...keys) => keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+  const invalidate = (...keys) =>
+    keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
   const groupChanged = ({ groupId }) =>
-    invalidate(qk.expenses(groupId), qk.balances(groupId), qk.budget(groupId), qk.groupActivity(groupId), qk.groups, qk.summary);
+    invalidate(
+      qk.expenses(groupId),
+      qk.balances(groupId),
+      qk.budget(groupId),
+      qk.groupActivity(groupId),
+      qk.groups,
+      qk.summary,
+    );
 
   const handlers = {
     [E.EXPENSE_CREATED]: groupChanged,
