@@ -1,0 +1,47 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import cookieParser from 'cookie-parser';
+import express from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import apiRoutes from './routes/index.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
+
+export function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+          'connect-src': ["'self'", 'wss:', 'ws:'],
+        },
+      },
+    }),
+  );
+  if (!env.isTest)
+    app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/v1/health' } }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  app.use('/api/v1', apiRoutes);
+  app.use('/api', notFoundHandler);
+
+  // Production: serve the React build from the same origin as the API.
+  if (fs.existsSync(CLIENT_DIST)) {
+    app.use(express.static(CLIENT_DIST, { index: false, maxAge: '1y', immutable: true }));
+    app.get('*', (_req, res) => res.sendFile(path.join(CLIENT_DIST, 'index.html')));
+  }
+
+  app.use(errorHandler);
+  return app;
+}
