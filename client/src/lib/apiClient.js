@@ -1,0 +1,61 @@
+import axios from 'axios';
+
+// Cookies carry the tokens (httpOnly). Nothing auth-related ever goes in localStorage.
+const client = axios.create({ baseURL: '/api/v1', withCredentials: true });
+
+export class ApiError extends Error {
+  constructor({ status, code, message, details }) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+// Single-flight refresh: if 5 requests hit 401 at once, only one /auth/refresh call is made.
+let refreshing = null;
+const NO_RETRY = ['/auth/refresh', '/auth/login', '/auth/signup', '/auth/logout'];
+
+client.interceptors.response.use(
+  (res) => res,
+  async (error) => {
+    const original = error.config;
+    const status = error.response?.status;
+    const canRetry = original && !original._retried && !NO_RETRY.some((u) => original.url?.startsWith(u));
+
+    if (status === 401 && canRetry) {
+      original._retried = true;
+      try {
+        refreshing ??= client.post('/auth/refresh').finally(() => {
+          refreshing = null;
+        });
+        await refreshing;
+        return client(original);
+      } catch {
+        // fall through: refresh failed, user must log in again
+      }
+    }
+
+    const body = error.response?.data?.error;
+    return Promise.reject(
+      new ApiError({
+        status: status ?? 0,
+        code: body?.code ?? (status ? 'HTTP_ERROR' : 'NETWORK_ERROR'),
+        message: body?.message ?? 'Could not reach the server',
+        details: body?.details,
+      }),
+    );
+  },
+);
+
+/** Unwraps { success, data } so callers get `data` directly. */
+const unwrap = (res) => res.data?.data;
+
+export const api = {
+  get: (url, params) => client.get(url, { params }).then(unwrap),
+  post: (url, body, config) => client.post(url, body, config).then(unwrap),
+  patch: (url, body) => client.patch(url, body).then(unwrap),
+  delete: (url) => client.delete(url).then(unwrap),
+  /** For list endpoints that also return `meta` (pagination). */
+  getPage: (url, params) => client.get(url, { params }).then((res) => res.data),
+};

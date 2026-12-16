@@ -1,0 +1,61 @@
+import { env } from '../../config/env.js';
+import { asyncHandler } from '../../lib/asyncHandler.js';
+import { ok, created } from '../../lib/respond.js';
+import { ACCESS_COOKIE, REFRESH_COOKIE } from '../../lib/tokens.js';
+import * as authService from './auth.service.js';
+
+const baseCookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax' };
+// Refresh cookie is only ever sent to the auth endpoints.
+const refreshCookie = { ...baseCookie, path: '/api/v1/auth' };
+
+function setAuthCookies(res, { accessToken, refreshToken }) {
+  res.cookie(ACCESS_COOKIE, accessToken, { ...baseCookie, maxAge: 15 * 60 * 1000 });
+  res.cookie(REFRESH_COOKIE, refreshToken, {
+    ...refreshCookie,
+    maxAge: env.refreshTokenDays * 24 * 60 * 60 * 1000,
+  });
+}
+
+function clearAuthCookies(res) {
+  res.clearCookie(ACCESS_COOKIE, baseCookie);
+  res.clearCookie(REFRESH_COOKIE, refreshCookie);
+}
+
+export const signup = asyncHandler(async (req, res) => {
+  const { user, tokens } = await authService.signup(req.body, { userAgent: req.get('user-agent') });
+  setAuthCookies(res, tokens);
+  created(res, { user });
+});
+
+export const login = asyncHandler(async (req, res) => {
+  const { user, tokens } = await authService.login(req.body, { userAgent: req.get('user-agent') });
+  setAuthCookies(res, tokens);
+  ok(res, { user });
+});
+
+export const refresh = asyncHandler(async (req, res) => {
+  try {
+    const tokens = await authService.refresh(req.cookies[REFRESH_COOKIE]);
+    setAuthCookies(res, tokens);
+    ok(res, { refreshed: true });
+  } catch (err) {
+    clearAuthCookies(res);
+    throw err;
+  }
+});
+
+export const logout = asyncHandler(async (req, res) => {
+  await authService.logout(req.cookies[REFRESH_COOKIE]);
+  clearAuthCookies(res);
+  ok(res, { loggedOut: true });
+});
+
+export const logoutAll = asyncHandler(async (req, res) => {
+  await authService.logoutAll(req.user.id);
+  clearAuthCookies(res);
+  ok(res, { loggedOut: true });
+});
+
+export const me = asyncHandler(async (req, res) => {
+  ok(res, { user: await authService.getMe(req.user.id) });
+});

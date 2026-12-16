@@ -1,0 +1,42 @@
+name: Scheduled jobs
+
+# External scheduler for the server's protected job endpoints.
+# Repo secrets needed: APP_URL (e.g. https://splitzy.example.com), JOB_SECRET (same as server env).
+on:
+  schedule:
+    - cron: '30 0 * * *' # 06:00 IST daily: refresh exchange rates
+    - cron: '30 3 * * *' # 09:00 IST daily: reminders + budget alerts
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        required: true
+        type: choice
+        options: [refresh-rates, send-reminders, budget-alerts]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pick jobs
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "jobs=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 0 * * *" ]; then
+            echo "jobs=refresh-rates" >> "$GITHUB_OUTPUT"
+          else
+            echo "jobs=send-reminders budget-alerts" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Call job endpoints
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          for job in ${{ steps.pick.outputs.jobs }}; do
+            echo "→ $job"
+            # --retry covers a free-tier server waking from sleep
+            curl --fail-with-body --retry 3 --retry-delay 20 --max-time 120 \
+              -X POST -H "x-job-secret: $JOB_SECRET" "$APP_URL/api/v1/jobs/$job"
+            echo
+          done

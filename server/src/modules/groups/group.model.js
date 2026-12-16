@@ -1,0 +1,45 @@
+import mongoose from 'mongoose';
+import { GROUP_TYPES, MEMBER_ROLES, MEMBER_STATUSES, MAX_GROUP_MEMBERS } from '@splitzy/shared';
+
+const { ObjectId } = mongoose.Schema.Types;
+
+// Members are embedded: groups are small (≤ ~50) and are always read with their members.
+// A member who leaves keeps status "left" so old expenses still resolve their name.
+const memberSchema = new mongoose.Schema(
+  {
+    user: { type: ObjectId, ref: 'User', required: true },
+    role: { type: String, enum: Object.values(MEMBER_ROLES), default: MEMBER_ROLES.MEMBER },
+    status: { type: String, enum: Object.values(MEMBER_STATUSES), default: MEMBER_STATUSES.ACTIVE },
+    joinedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
+const groupSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    type: { type: String, enum: Object.values(GROUP_TYPES), default: GROUP_TYPES.NORMAL },
+    members: {
+      type: [memberSchema],
+      validate: [(v) => v.length <= MAX_GROUP_MEMBERS, `A group can have at most ${MAX_GROUP_MEMBERS} members`],
+    },
+    // Direct groups only: sorted user ids "idA_idB", so two people never get two direct groups.
+    directKey: String,
+    budgetPaise: { type: Number, validate: { validator: Number.isSafeInteger, message: 'Budget must be in paise' } },
+    inviteTokenHash: { type: String, default: null, select: false },
+    inviteExpiresAt: Date,
+    isArchived: { type: Boolean, default: false },
+    createdBy: { type: ObjectId, ref: 'User', required: true },
+  },
+  { timestamps: true },
+);
+
+groupSchema.index({ 'members.user': 1 });
+groupSchema.index({ directKey: 1 }, { unique: true, partialFilterExpression: { directKey: { $type: 'string' } } });
+groupSchema.index({ inviteTokenHash: 1 }, { sparse: true });
+
+export const Group = mongoose.model('Group', groupSchema);
+
+export function directKeyFor(userIdA, userIdB) {
+  return [String(userIdA), String(userIdB)].sort().join('_');
+}
