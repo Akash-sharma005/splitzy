@@ -1,0 +1,68 @@
+/*
+ * Homepage styles. Tailwind is loaded WITHOUT its global reset (preflight), so the
+ * app pages (login, signup, dashboard) keep their current look. A small reset is
+ * scoped to .landing-root instead. Utilities are generated only from the landing folder.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '../../styles/theme.css';
+@source './';
+
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import './styles/sections.css';
+@import './styles/motion.css';
+
+@layer base {
+  .landing-root {
+    font-family: var(--font-body);
+    color: var(--color-light-on-surface);
+    background: var(--color-light-surface);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .landing-root *,
+  .landing-root *::before,
+  .landing-root *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  .landing-root img,
+  .landing-root svg,
+  .landing-root canvas,
+  .landing-root video {
+    display: block;
+    max-width: 100%;
+  }
+  .landing-root button,
+  .landing-root input,
+  .landing-root select,
+  .landing-root textarea {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  .landing-root button {
+    cursor: pointer;
+  }
+  .landing-root a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .landing-root ul,
+  .landing-root ol {
+    list-style: none;
+  }
+  .landing-root :focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: 2px;
+  }
+}
