@@ -39,3 +39,6 @@ Update the file in the same piece of work as the code, before saying a step is d
 - Use **one branch only: `main`**. Commit and push all work to `main`. Do not create
   other branches (Akash's decision, 18 Dec 2026, so everything is easy to find).
 - Never commit `.env` or other secrets.
+- **No AI attribution in git.** Commit messages and pull requests must not mention
+  Claude or any AI: no `Co-Authored-By` lines, no "Generated with" lines, no session
+  links. Write commit messages as Akash would (Akash's decision, 18 Dec 2026).
