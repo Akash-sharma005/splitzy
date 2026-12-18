@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
@@ -9,9 +10,11 @@ import GroupDetailPage from '../features/groups/pages/GroupDetailPage.jsx';
 import GroupsPage from '../features/groups/pages/GroupsPage.jsx';
 import JoinGroupPage from '../features/groups/pages/JoinGroupPage.jsx';
 import InsightsPage from '../features/insights/pages/InsightsPage.jsx';
-import LandingPage from '../features/landing/pages/LandingPage.jsx';
 import NotificationsPage from '../features/notifications/pages/NotificationsPage.jsx';
 import SettingsPage from '../features/settings/pages/SettingsPage.jsx';
+
+// The homepage is lazy-loaded: its 3D and animation libraries are only downloaded on /.
+const LandingPage = lazy(() => import('../features/landing/pages/LandingPage.jsx'));
 
 function ProtectedRoute() {
   const { user, isLoading } = useAuth();
@@ -30,7 +33,14 @@ function GuestRoute() {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <LandingPage /> },
+  {
+    path: '/',
+    element: (
+      <Suspense fallback={<div className="page-loading">Loading…</div>}>
+        <LandingPage />
+      </Suspense>
+    ),
+  },
   {
     element: <GuestRoute />,
     children: [
