@@ -36,4 +36,6 @@ Update the file in the same piece of work as the code, before saying a step is d
 
 - Build in small steps and let Akash check each step before starting the next.
 - Do not commit or push unless Akash asks for it.
+- Use **one branch only: `main`**. Commit and push all work to `main`. Do not create
+  other branches (Akash's decision, 18 Dec 2026, so everything is easy to find).
 - Never commit `.env` or other secrets.

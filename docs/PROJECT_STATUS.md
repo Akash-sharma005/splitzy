@@ -4,6 +4,7 @@ This file tracks what has been built in Splitzy, step by step.
 If the chat history or a laptop is ever lost, start here.
 
 How to keep this file up to date is explained in `AGENTS.md`.
+All code lives on one GitHub branch: `main`.
 
 **Last updated:** 18 Dec 2026
 
@@ -151,6 +152,12 @@ It only loads on the homepage, so the app pages stay fast.
 - Akash approved committing and pushing.
 - Committed the homepage work, this status file and `AGENTS.md`, then pushed to GitHub.
 - `.env` and other secrets were left out (they are in `.gitignore`).
+
+**Moved to one branch – 18 Dec 2026**
+
+- Akash decided to keep everything on one branch: `main`.
+- The homepage work was first pushed to `dev`. It was then merged into `main` and pushed.
+- From now on, all work is committed and pushed to `main` only.
 
 ### Known gaps
 
