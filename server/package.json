@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "NODE_ENV=production node src/server.js",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "email:test": "node scripts/send-test-email.js"
   },
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.1194.0",
     "@splitzy/shared": "*",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.5.1",

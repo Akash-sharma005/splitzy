@@ -8,6 +8,8 @@ const baseCookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax' };
 // Refresh cookie is only ever sent to the auth endpoints.
 const refreshCookie = { ...baseCookie, path: '/api/v1/auth' };
 
+const requestMeta = (req) => ({ ip: req.ip, userAgent: req.get('user-agent') });
+
 function setAuthCookies(res, { accessToken, refreshToken }) {
   res.cookie(ACCESS_COOKIE, accessToken, { ...baseCookie, maxAge: 15 * 60 * 1000 });
   res.cookie(REFRESH_COOKIE, refreshToken, {
@@ -22,13 +24,13 @@ function clearAuthCookies(res) {
 }
 
 export const signup = asyncHandler(async (req, res) => {
-  const { user, tokens } = await authService.signup(req.body, { userAgent: req.get('user-agent') });
+  const { user, tokens } = await authService.signup(req.body, requestMeta(req));
   setAuthCookies(res, tokens);
   created(res, { user });
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { user, tokens } = await authService.login(req.body, { userAgent: req.get('user-agent') });
+  const { user, tokens } = await authService.login(req.body, requestMeta(req));
   setAuthCookies(res, tokens);
   ok(res, { user });
 });
@@ -45,17 +47,29 @@ export const refresh = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  await authService.logout(req.cookies[REFRESH_COOKIE]);
+  await authService.logout(req.cookies[REFRESH_COOKIE], requestMeta(req));
   clearAuthCookies(res);
   ok(res, { loggedOut: true });
 });
 
 export const logoutAll = asyncHandler(async (req, res) => {
-  await authService.logoutAll(req.user.id);
+  await authService.logoutAll(req.user.id, requestMeta(req));
   clearAuthCookies(res);
   ok(res, { loggedOut: true });
 });
 
 export const me = asyncHandler(async (req, res) => {
   ok(res, { user: await authService.getMe(req.user.id) });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.forgotPassword(req.body, requestMeta(req));
+  // Same answer whether or not the account exists.
+  ok(res, { sent: true });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  await authService.resetPassword(req.body, requestMeta(req));
+  clearAuthCookies(res);
+  ok(res, { reset: true });
 });

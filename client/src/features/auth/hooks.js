@@ -16,18 +16,40 @@ export function useMe() {
   });
 }
 
-export function useLogin() {
+/**
+ * Forget everything cached for the old user and mark "me" as logged out. Not qc.clear():
+ * that detaches the live "me" query, so the page kept showing the old user after logout.
+ */
+function showLoggedOut(qc) {
+  qc.setQueryData(qk.me, null);
+  qc.removeQueries({ predicate: (q) => q.queryKey.length !== 1 || q.queryKey[0] !== qk.me[0] });
+}
+
+/**
+ * `beforeEnter` (optional) runs after the server said yes but before the app treats you as
+ * logged in, so a short success animation can play before the redirect.
+ */
+export function useLogin({ beforeEnter } = {}) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: authApi.login,
+    mutationFn: async (values) => {
+      const user = await authApi.login(values);
+      await beforeEnter?.(user);
+      return user;
+    },
     onSuccess: (user) => qc.setQueryData(qk.me, user),
   });
 }
 
-export function useSignup() {
+export function useSignup({ beforeEnter } = {}) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: authApi.signup,
+    // The optional UPI ID is saved by the server as part of signup.
+    mutationFn: async ({ upiId, ...account }) => {
+      const user = await authApi.signup(upiId ? { ...account, upiId } : account);
+      await beforeEnter?.(user);
+      return user;
+    },
     onSuccess: (user) => qc.setQueryData(qk.me, user),
   });
 }
@@ -36,9 +58,18 @@ export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: authApi.logout,
-    onSettled: () => {
-      qc.clear();
-      qc.setQueryData(qk.me, null);
-    },
+    onSettled: () => showLoggedOut(qc),
+  });
+}
+
+/** Ask for a reset link. The reply is the same whether or not the email has an account. */
+export const useForgotPassword = () => useMutation({ mutationFn: authApi.forgotPassword });
+
+/** Set a new password with the token from the email. Every device is logged out. */
+export function useResetPassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.resetPassword,
+    onSuccess: () => showLoggedOut(qc),
   });
 }

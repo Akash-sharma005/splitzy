@@ -8,6 +8,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @import '../../styles/theme.css';
 @source './';
+@source '../auth'; /* same utilities as auth.css, see the note there */
 
 @import '@fontsource-variable/fraunces/full.css';
 @import '@fontsource/plus-jakarta-sans/400.css';

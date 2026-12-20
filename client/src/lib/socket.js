@@ -49,3 +49,31 @@ export function bindSocketToQueries(socket, queryClient) {
     socket.io.off('reconnect', onReconnect);
   };
 }
+
+/**
+ * The socket proves who you are with the 15-minute access cookie. When it reconnects after
+ * that cookie expired, the server refuses it; refresh the cookie once and connect again.
+ * If the refresh fails the session is over, so stay disconnected. Returns an unsubscribe.
+ */
+export function keepSocketAuthed(socket, refresh) {
+  let retried = false;
+  const onError = async (err) => {
+    if (err?.message !== 'UNAUTHORIZED' || retried) return;
+    retried = true;
+    try {
+      await refresh();
+      socket.connect();
+    } catch {
+      // Logged out: the next API call sends the user to the login page.
+    }
+  };
+  const onConnect = () => {
+    retried = false;
+  };
+  socket.on('connect_error', onError);
+  socket.on('connect', onConnect);
+  return () => {
+    socket.off('connect_error', onError);
+    socket.off('connect', onConnect);
+  };
+}

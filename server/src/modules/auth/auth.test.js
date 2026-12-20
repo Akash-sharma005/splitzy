@@ -1,6 +1,10 @@
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { startTestDb, stopTestDb, clearTestDb } from '../../test/db.js';
+import { User } from '../users/user.model.js';
+import { AuthEvent } from './authEvent.model.js';
+import { Session } from './session.model.js';
+import * as authService from './auth.service.js';
 
 const app = createApp();
 const user = { name: 'Asha', email: 'asha@example.com', password: 'correct-horse' };
@@ -54,6 +58,128 @@ describe('auth', () => {
 
   test('protected route without cookie → 401', async () => {
     await request(app).get('/api/v1/auth/me').expect(401);
+  });
+});
+
+describe('signup extras and activity', () => {
+  test('signup saves an optional UPI ID and rejects a bad one', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/signup')
+      .send({ ...user, upiId: 'asha@okaxis' })
+      .expect(201);
+    expect(res.body.data.user.upiId).toBe('asha@okaxis');
+
+    const bad = await request(app)
+      .post('/api/v1/auth/signup')
+      .send({ ...user, email: 'b@example.com', upiId: 'not-a-upi' })
+      .expect(400);
+    expect(bad.body.error.details).toEqual([
+      { field: 'upiId', message: 'Enter a valid UPI ID, e.g. name@okaxis' },
+    ]);
+  });
+
+  test('wrong password uses the friendly message', async () => {
+    await request(app).post('/api/v1/auth/signup').send(user);
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: 'nope-nope' })
+      .expect(401);
+    expect(res.body.error).toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email or password is incorrect.',
+    });
+  });
+
+  test('records signup, failed login, login, logout and last seen times', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/v1/auth/signup').send(user).expect(201);
+    await agent.post('/api/v1/auth/login').send({ email: user.email, password: 'bad-pass' });
+    await agent
+      .post('/api/v1/auth/login')
+      .send({ email: 'ghost@example.com', password: 'bad-pass' });
+    await agent.post('/api/v1/auth/login').send(user).expect(200);
+    await agent.post('/api/v1/auth/logout').expect(200);
+
+    const events = await AuthEvent.find().sort({ createdAt: 1, _id: 1 }).lean();
+    expect(events.map((e) => e.type)).toEqual([
+      'signup',
+      'login_failed',
+      'login_failed',
+      'login',
+      'logout',
+    ]);
+    expect(events[2].user).toBeUndefined();
+    expect(events[2].email).toBe('ghost@example.com');
+
+    const saved = await User.findOne({ email: user.email }).lean();
+    expect(saved.lastLoginAt).toBeInstanceOf(Date);
+    expect(saved.lastActiveAt).toBeInstanceOf(Date);
+  });
+});
+
+describe('forgot and reset password', () => {
+  const forgot = (email) => request(app).post('/api/v1/auth/forgot-password').send({ email });
+  const reset = (token, newPassword = 'brand-new-pass') =>
+    request(app).post('/api/v1/auth/reset-password').send({ token, newPassword });
+
+  test('same answer for known and unknown emails', async () => {
+    await request(app).post('/api/v1/auth/signup').send(user);
+    const known = await forgot(user.email).expect(200);
+    const unknown = await forgot('nobody@example.com').expect(200);
+    expect(known.body).toEqual(unknown.body);
+    expect(known.body.data).toEqual({ sent: true });
+  });
+
+  test('reset works once, logs out every device, and the new password logs in', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/v1/auth/signup').send(user).expect(201);
+    const token = await authService.forgotPassword({ email: user.email });
+
+    const stored = await User.findOne({ email: user.email })
+      .select('+resetTokenHash +resetExpiresAt')
+      .lean();
+    expect(stored.resetTokenHash).toBeDefined();
+    expect(stored.resetTokenHash).not.toBe(token); // only the hash is stored
+
+    await reset(token).expect(200);
+    expect(await Session.countDocuments()).toBe(0);
+    await agent.post('/api/v1/auth/refresh').expect(401);
+
+    const again = await reset(token, 'another-pass').expect(400);
+    expect(again.body.error.code).toBe('RESET_TOKEN_INVALID');
+
+    await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: user.password })
+      .expect(401);
+    await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: 'brand-new-pass' })
+      .expect(200);
+
+    const types = (await AuthEvent.find().lean()).map((e) => e.type);
+    expect(types).toEqual(expect.arrayContaining(['password_reset_requested', 'password_reset']));
+  });
+
+  test('expired or made-up links are refused', async () => {
+    await request(app).post('/api/v1/auth/signup').send(user);
+    const token = await authService.forgotPassword({ email: user.email });
+    await User.updateOne({ email: user.email }, { resetExpiresAt: new Date(Date.now() - 1000) });
+    expect((await reset(token).expect(400)).body.error.code).toBe('RESET_TOKEN_INVALID');
+    expect((await reset('x'.repeat(43)).expect(400)).body.error.code).toBe('RESET_TOKEN_INVALID');
+  });
+
+  test('short new password is a field error', async () => {
+    const res = await reset('x'.repeat(43), 'short').expect(400);
+    expect(res.body.error.details[0].field).toBe('newPassword');
+  });
+
+  test('a new link replaces the old one', async () => {
+    await request(app).post('/api/v1/auth/signup').send(user);
+    const first = await authService.forgotPassword({ email: user.email });
+    const second = await authService.forgotPassword({ email: user.email });
+    await reset(first).expect(400);
+    await reset(second).expect(200);
   });
 });
 

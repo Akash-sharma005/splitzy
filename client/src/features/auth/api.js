@@ -6,4 +6,6 @@ export const authApi = {
   signup: (body) => api.post('/auth/signup', body).then((d) => d.user),
   logout: () => api.post('/auth/logout'),
   logoutAll: () => api.post('/auth/logout-all'),
+  forgotPassword: (body) => api.post('/auth/forgot-password', body),
+  resetPassword: (body) => api.post('/auth/reset-password', body),
 };

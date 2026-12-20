@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { ApiError } from '../../lib/ApiError.js';
 import { hashPassword } from '../auth/auth.service.js';
 import { Session } from '../auth/session.model.js';
+import { recordAuthEvent } from '../auth/authEvent.model.js';
 import { User } from './user.model.js';
 
 const EDITABLE = ['name', 'upiId', 'avatarUrl', 'defaultCurrency', 'emailReminders'];
@@ -17,7 +18,7 @@ export async function updateProfile(userId, input) {
 }
 
 /** Changing the password logs out every other device. */
-export async function changePassword(userId, { currentPassword, newPassword }) {
+export async function changePassword(userId, { currentPassword, newPassword }, meta = {}) {
   const user = await User.findById(userId).select('+passwordHash');
   if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
     throw ApiError.badRequest('Current password is incorrect', undefined, 'INVALID_PASSWORD');
@@ -25,6 +26,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   user.passwordHash = await hashPassword(newPassword);
   await user.save();
   await Session.deleteMany({ user: userId });
+  await recordAuthEvent('password_changed', { user: userId, email: user.email }, meta);
 }
 
 export async function getSummary(_userId) {

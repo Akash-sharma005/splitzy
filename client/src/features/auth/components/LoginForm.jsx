@@ -1,45 +1,76 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '../../../components/ui/Button.jsx';
-import { Input } from '../../../components/ui/Input.jsx';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLogin } from '../hooks.js';
+import { useAuthFx } from '../lib/authFx.js';
+import { authErrorMessage, fieldErrors } from '../lib/errors.js';
+import { safeRedirect } from '../lib/redirect.js';
+import { FormAlert, PasswordField, SubmitButton, TextField } from './Fields.jsx';
+
+const schema = z.object({
+  email: z.string().trim().min(1, 'Enter your email').email('Enter a valid email'),
+  password: z.string().min(1, 'Enter your password'),
+});
 
 export function LoginForm() {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const login = useLogin();
+  const fx = useAuthFx();
+  const login = useLogin({ beforeEnter: () => fx.celebrate('login') });
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
 
-  const onSubmit = (e) => {
-    e.preventDefault();
-    login.mutate(form, {
-      onSuccess: () => navigate(params.get('next') || '/dashboard', { replace: true }),
+  const onSubmit = (values) =>
+    login.mutate(values, {
+      onSuccess: () => navigate(safeRedirect(params.get('redirect')), { replace: true }),
+      onError: (err) => {
+        if (err.code === 'INVALID_CREDENTIALS') fx.shake();
+        Object.entries(fieldErrors(err)).forEach(([field, message]) =>
+          setError(field, { message }),
+        );
+      },
     });
-  };
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const formError =
+    login.error && !Object.keys(fieldErrors(login.error)).length
+      ? authErrorMessage(login.error)
+      : null;
 
   return (
-    <form onSubmit={onSubmit} className="stack">
-      <Input
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
+      <FormAlert>{formError}</FormAlert>
+      <TextField
         label="Email"
         type="email"
         autoComplete="email"
-        value={form.email}
-        onChange={set('email')}
-        required
+        inputMode="email"
+        placeholder="you@email.com"
+        error={errors.email?.message}
+        {...register('email')}
       />
-      <Input
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="current-password"
-        value={form.password}
-        onChange={set('password')}
-        required
+        placeholder="Your password"
+        error={errors.password?.message}
+        aside={
+          <Link
+            to="/forgot-password"
+            className="text-[13px] font-semibold text-[#2557d6] hover:underline"
+          >
+            Forgot password?
+          </Link>
+        }
+        {...register('password')}
       />
-      {login.error && <p className="form-error">{login.error.message}</p>}
-      <Button type="submit" loading={login.isPending}>
-        Log in
-      </Button>
+      <SubmitButton busy={login.isPending} busyText="Logging in…">
+        Log in to Splitzy
+      </SubmitButton>
     </form>
   );
 }

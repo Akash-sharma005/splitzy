@@ -8,7 +8,7 @@ export default function JoinGroupPage() {
       title="Join group"
       todo={[
         `Preview invite ${token.slice(0, 6)}… (useInvitePreview)`,
-        'Log in / sign up with ?next=, then useJoinGroup',
+        'Log in / sign up with ?redirect=, then useJoinGroup',
       ]}
     />
   );

@@ -11,6 +11,12 @@ const userSchema = new mongoose.Schema(
     defaultCurrency: { type: String, default: BASE_CURRENCY },
     emailReminders: { type: Boolean, default: true },
     isDeleted: { type: Boolean, default: false },
+    // Activity: set on login/signup, and on token refresh (about every 15 min while the app is open).
+    lastLoginAt: Date,
+    lastActiveAt: Date,
+    // Forgot password: SHA-256 of the emailed token, single use, 30 minutes.
+    resetTokenHash: { type: String, select: false, index: { sparse: true } },
+    resetExpiresAt: { type: Date, select: false },
   },
   {
     timestamps: true,
@@ -20,6 +26,8 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.passwordHash;
+        delete ret.resetTokenHash;
+        delete ret.resetExpiresAt;
         return ret;
       },
     },

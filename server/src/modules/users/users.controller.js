@@ -7,7 +7,10 @@ export const updateMe = asyncHandler(async (req, res) => {
 });
 
 export const changePassword = asyncHandler(async (req, res) => {
-  await usersService.changePassword(req.user.id, req.body);
+  await usersService.changePassword(req.user.id, req.body, {
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
   ok(res, { changed: true });
 });
 

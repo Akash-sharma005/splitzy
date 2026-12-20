@@ -14,7 +14,23 @@ export class ApiError extends Error {
 
 // Single-flight refresh: if 5 requests hit 401 at once, only one /auth/refresh call is made.
 let refreshing = null;
-const NO_RETRY = ['/auth/refresh', '/auth/login', '/auth/signup', '/auth/logout'];
+
+/** Gets a fresh access cookie. Shared by API retries and the socket (one call at a time). */
+export function refreshSession() {
+  refreshing ??= client.post('/auth/refresh').finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+const NO_RETRY = [
+  '/auth/refresh',
+  '/auth/login',
+  '/auth/signup',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
 
 client.interceptors.response.use(
   (res) => res,
@@ -27,10 +43,7 @@ client.interceptors.response.use(
     if (status === 401 && canRetry) {
       original._retried = true;
       try {
-        refreshing ??= client.post('/auth/refresh').finally(() => {
-          refreshing = null;
-        });
-        await refreshing;
+        await refreshSession();
         return client(original);
       } catch {
         // fall through: refresh failed, user must log in again

@@ -41,8 +41,16 @@ export const env = Object.freeze({
     port: Number(process.env.SMTP_PORT) || 587,
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
-    from: process.env.MAIL_FROM || 'Splitzy <no-reply@splitzy.app>',
   },
+
+  // Amazon SES. Used for email when both keys are set. Our free AWS plan only allows Sydney.
+  ses: {
+    region: process.env.AWS_REGION || 'ap-southeast-2',
+    accessKeyId: process.env.AWS_SES_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SES_SECRET_ACCESS_KEY,
+  },
+
+  mailFrom: process.env.MAIL_FROM || 'Splitzy <no-reply@splitzy.app>',
 
   exchangeRateApiUrl: process.env.EXCHANGE_RATE_API_URL || 'https://open.er-api.com/v6/latest/INR',
 });

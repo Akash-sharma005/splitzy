@@ -6,7 +6,7 @@ If the chat history or a laptop is ever lost, start here.
 How to keep this file up to date is explained in `AGENTS.md`.
 All code lives on one GitHub branch: `main`.
 
-**Last updated:** 18 Dec 2026
+**Last updated:** 20 Dec 2026
 
 ---
 
@@ -16,14 +16,17 @@ All code lives on one GitHub branch: `main`.
 | --- | ---------------- | ------ | ------------------ |
 | 1   | Project scaffold | Done   | Before 17 Dec 2026 |
 | 2   | Homepage         | Done   | 18 Dec 2026        |
+| 3   | Signup and login | Done   | 20 Dec 2026        |
+| 4   | Emails with Amazon SES | In progress | – |
 
 ## Working on now
 
-Nothing right now.
+- **4. Emails with Amazon SES:** Password reset emails now go out through Amazon SES
+  (tested 20 Dec 2026). Reminder emails come later, once groups and balances exist.
 
 ## Next
 
-1. The app shell for logged-in pages (Prompt 0 in the project brief).
+1. The app shell for logged-in pages (Prompt 0).
 2. Then groups, expenses, balances and settlements, in the order the brief gives.
 
 ---
@@ -159,16 +162,387 @@ It only loads on the homepage, so the app pages stay fast.
 - The homepage work was first pushed to `dev`. It was then merged into `main` and pushed.
 - From now on, all work is committed and pushed to `main` only.
 
+**Hid the debug button – 19 Dec 2026**
+
+- Akash saw a small round beach picture at the bottom left of the homepage.
+- It is the TanStack Query debug button. It came with the scaffold and only shows
+  on your own computer while developing, never on the live site.
+- Akash asked to hide it on the homepage. It still shows on the app pages for debugging.
+- Files: `client/src/app/devtoolsVisibility.js` (new), `client/src/app/providers.jsx`,
+  `landing/pages/LandingPage.jsx`.
+- Checked: lint, client tests (25) and build pass. With a script, the button is gone
+  on `/` and still there on `/login`.
+- Not committed yet.
+
+**Removed the big SPLITZY word – 19 Dec 2026**
+
+- Akash asked to remove the big "SPLITZY" word section with "Settle in one tap".
+- It is taken off the page. The manifesto text and the food table picture stay.
+- Files: `landing/pages/LandingPage.jsx`. The old `components/Wordmark.jsx` is no
+  longer used and can be deleted.
+- Checked: lint, formatting and build pass. A screenshot shows the bill story now
+  goes straight into the manifesto, with no errors.
+- Not committed yet.
+
+**Fixed 8 issues from the design review – 19 Dec 2026**
+
+- Plan: I reviewed the page on desktop and phone and listed 8 issues. Akash asked me to fix
+  all of them.
+- Last blue "Split the bill" box: on phones the coins are now small and sit in the corners,
+  so they no longer cover the heading or the button.
+- Bill story on phones: the receipt is bigger and placed lower. The receipt text was washed
+  out on every screen (the lights were too bright on the paper), so it is readable now.
+- Footer: removed the big SPLITZY word and added a short copyright line.
+- Shorter page: removed the "Toit Brewpub" split calculator. It repeated the bill story and
+  the settle-up card. The Goa playground, rent calculator and feature playground stay.
+- Story balance: renamed it "Owed to Akash". It stays at ₹2,400 (Priya and Rahul's shares)
+  and only goes down when Akash confirms each payment. Splitting the bill or sending a payment
+  no longer changes it. Faded steps are easier to read.
+- Made-up content: the testimonials with fake names and photos are now 3 example situations
+  ("Built for how India splits"). The journal cards say "Coming soon".
+- Navbar: see-through at the very top of the page, so it no longer hides the hero coins.
+  It turns into dark glass once you scroll.
+- "The group chat vs Splitzy" heading is now left-aligned like the others.
+- Files: `BillStory.jsx`, `ChatVsSplitzy.jsx`, `Journal.jsx`, `LandingFooter.jsx`,
+  `LandingNav.jsx`, `MotionLayer.jsx`, `Stories.jsx`, `data/content.js`, `lib/story.js`,
+  `lib/lab.test.js`, `lib/pointer.js`, `pages/LandingPage.jsx`, `styles/motion.css`,
+  `styles/sections.css`, `three/StoryScene.jsx` (all in `client/src/features/landing/`).
+- Checked: lint, formatting, client tests (25) and build pass. Screenshots of the whole page
+  on desktop (1440 wide) and phone (390 wide) look right.
+- Not committed yet.
+
+**Fixed the cut-off "t" in the hero – 19 Dec 2026**
+
+- Akash saw the "t" in "not" looking cut in half in "Split bills, not friendships."
+- Cause: italic letters lean past their box, and both the gradient colour and the
+  rise animation's clip stop at the box edge.
+- Fix: a little extra room on the right of those words (taken back with a negative margin,
+  so spacing looks the same). Did the same for "Keep the friends." in the last blue box.
+- Files: `styles/sections.css`, `styles/motion.css`.
+- Checked: close-up screenshots at 1440, 1280 and phone width show the whole "t". Lint,
+  formatting and build pass.
+- Not committed yet.
+
+**Deleted unused files – 19 Dec 2026**
+
+- Akash asked to delete the files the homepage no longer uses.
+- Deleted: `components/Wordmark.jsx`, `components/SplitCalculator.jsx`,
+  `lib/calculator.js` (only the split calculator used it, with its 5 tests) and the
+  3 `avatar-*.svg` images.
+- Also fixed the hero's "New · Two-step UPI settle-up" pill. It pointed to the removed
+  calculator, so it now scrolls to "Don't chase friends. Settle up.".
+- Updated the image list in `client/public/images/landing/README.md`.
+- Checked: lint, formatting, client tests (20, down from 25 after removing the calculator
+  tests) and build pass. Nothing else refers to the deleted files.
+- Not committed yet.
+
 ### Known gaps
 
-- The testimonials and journal posts are sample content. They are marked
-  `PLACEHOLDER` in the code.
+- There are no real reviews yet, so the "Stories" section shows example situations.
+  The journal guides are not written yet and show "Coming soon".
 - The library `@react-three/drei` is installed but not used. It can be removed.
 
 ### How to check
 
 - Run `npm run dev` and open http://localhost:5173.
 - Run `npm test -w client` for the demo maths tests.
+
+---
+
+## 3. Signup and login
+
+**Status:** Done · **Started:** 19 Dec 2026 · **Finished:** 20 Dec 2026
+
+The real login, signup, forgot password, reset password and welcome pages from the
+design, plus the few server pieces login still lacks. Prompt 1 in the brief.
+
+**Full plan:** https://claude.ai/artifact/BhmRrfiY6VpDr4UKLazWB8
+
+### What already works
+
+- Server: signup, login, logout, log out everywhere, `/auth/me`, with tests.
+- Login is kept in httpOnly cookies (15-minute access, 7-day refresh). Refresh tokens rotate.
+- Passwords use bcrypt. Login and signup are rate limited.
+- Every logged-in route checks the cookie. Every group route checks membership.
+  Admin actions have their own check. Live updates use the same cookie.
+- App: plain login and signup forms that work.
+
+### Plan
+
+- [x] Step 1 – New login and signup pages with 3D.
+- [x] Step 2 – Forgot password, reset password and welcome pages, same style.
+- [x] Step 3 – Server: forgot and reset password (hashed token, 30 minutes, single use,
+      logs out all devices), UPI at signup, error texts, activity record, tests.
+- [x] Step 4 – Fun touches (confetti, coin snap, meter faces, shake) and final check.
+
+### Step log
+
+**Plan written – 19 Dec 2026**
+
+- Akash asked what to build next after the homepage. I first suggested the app shell.
+- Akash chose signup and login first. Plan changed to this feature. The app shell comes next.
+- Open questions, with the default used unless Akash says otherwise:
+  - After login, people land on the current dashboard placeholder until the shell is built.
+  - Reset emails are printed in the server log on the laptop; real sending needs SMTP in `.env`.
+  - Keep the rate limit at 20 tries per 15 minutes, with a matching message.
+  - No email verification or Google login for now.
+  - Welcome "Create a group" goes to the Groups page until groups are built.
+  - Password stays 8 to 128 characters; the strength meter only guides.
+- No code changed. Not committed.
+
+**Plan changed – 19 Dec 2026**
+
+- Akash chose the full option (C) with all defaults.
+- Akash found the old plain login and signup pages weird and asked for the pages first,
+  with really good 3D. So the pages now come before the server work (new order above).
+- Akash asked for my own 3D design, as good as the homepage, not a copy of the prototype.
+
+**Step 1: New login and signup pages with 3D – 19 Dec 2026**
+
+- Split screen. Left: a night-sky panel with the Splitzy logo as a real 3D metal coin cut in
+  two (blue and teal). The halves breathe apart and back together, small ₹ coins orbit it,
+  sparkles drift up, everything leans toward the mouse, and coins flip when you point at them.
+  Switching to Sign up turns the coin and opens it wider.
+- Also on the panel: "Split bills, not friendships." with words rising in, and glass
+  notifications that take turns.
+- Right: the form card with a sliding Log in / Sign up switch.
+- Login: email, password with show/hide, "Forgot password?" (a temporary page until step 2).
+  Wrong details show "Email or password is incorrect."
+- Signup: name, email, password with a strength meter, optional UPI ID (checked as
+  name@bank, saved right after the account is created). Errors show under each field.
+- Phones: a short dark header with the logo instead of the 3D panel. With "reduce motion"
+  on, or without 3D support, a still logo coin is shown.
+- Safety: after login you only go back to Splitzy pages (`?redirect=`, was `?next=`).
+- New libraries: `react-hook-form`, `zod`, `@hookform/resolvers` (forms and checks).
+  Run `npm install` once.
+- Main files: `client/src/features/auth/` (auth.css, components/, pages/, three/AuthScene.jsx,
+  lib/), `client/src/app/router.jsx`, `client/src/main.jsx` (global styles load first).
+- Checked: lint (0 errors), formatting, client tests (28, 8 new) and build pass.
+  Screenshots on desktop (1440 and 1280 wide) and phone (390 wide). The homepage and the
+  dashboard look exactly the same as before (pixel compare).
+- Not committed yet.
+
+**Fixed: app error after step 1 – 19 Dec 2026**
+
+- Akash saw an error. Cause: the 3 new form libraries were in `package.json` but not
+  installed on the Mac yet.
+- Ran `npm install` on the Mac and restarted the dev server. Build and 28 tests pass,
+  `/login` loads. No code changed.
+- Lesson: when a step adds a library, run `npm install` on the Mac as part of that step.
+
+**Step 2: Forgot, reset and welcome pages – 19 Dec 2026**
+
+- Akash approved step 1 and asked to go on.
+- Forgot password (`/forgot-password`): enter your email, then "Check your email" with a
+  30-second resend timer. Same words whether or not the email has an account.
+- Reset password (`/reset-password/:token`): new password with strength meter and confirm.
+  Success says all other devices were logged out. An expired or used link shows
+  "This link has expired" with "Send a new link". Works whether or not you are logged in.
+- Welcome (`/welcome`, after signup): 3 steps with a progress bar. Hello with your first name,
+  add your UPI ID (or skip), then "Start your first group": Create a group (goes to Groups
+  for now), Join with an invite link (paste the link, opens the invite page), or Look around.
+  Confetti at the last step. The 3D coin closes up ("settled") on these steps.
+- After signup you now land on the welcome steps (unless a `?redirect=` link sent you).
+- Forgot and reset call the server, which gets these endpoints in step 3. Until then those
+  two forms show an error if you try them for real.
+- Main files: `features/auth/pages/` (ForgotPasswordPage, ResetPasswordPage, WelcomePage),
+  `components/Confetti.jsx`, `components/StatusIcon.jsx`, `lib/invite.js` (+ test),
+  `api.js`, `hooks.js`, `app/router.jsx`. The temporary `ComingSoonPage.jsx` is no longer
+  used (left in the folder; safe to delete).
+- Checked: lint (0 errors), formatting, client tests (31, 3 new) and build pass. Clicked
+  through every screen with a script (server replies faked): forgot, check email, reset,
+  passwords don't match, updated, expired, all 3 welcome steps, join link, signup → welcome.
+  Screenshots on desktop and phone.
+- No new libraries. Not committed yet.
+
+**Step 3: Server part, all pages now use the database – 19 Dec 2026**
+
+- Akash approved step 2, connected the database (moving to MongoDB Atlas) and asked that
+  signup, login and forgot password really work, and that user activity be visible in the
+  database.
+- Forgot password (`POST /api/v1/auth/forgot-password`): makes a random reset link that
+  works once, for 30 minutes. Only a hash of it is stored on the user. Same answer whether
+  or not the email has an account. Asking again replaces the old link.
+- Email: sent through SMTP when `.env` has `SMTP_HOST`. Without it (on the laptop) the
+  server log prints "Password reset link (dev only)" with the link to open by hand.
+- Reset password (`POST /api/v1/auth/reset-password`): sets the new password, clears the
+  link, and logs out every device. A used, expired or made-up link gives
+  `RESET_TOKEN_INVALID`, which shows the "link expired" screen.
+- Forgot and reset allow 5 tries per 15 minutes. Login and signup stay at 20, now with the
+  message "Too many attempts. Please wait 15 minutes and try again."
+- Wrong login now says "Email or password is incorrect."
+- Signup takes the optional UPI ID directly (checked as name@bank). The app no longer
+  saves it in a second call.
+- Activity you can see in the database:
+  - `users`: new `lastLoginAt` (last login or signup) and `lastActiveAt` (updated about
+    every 15 minutes while someone has the app open).
+  - New `authEvents` collection, one row per event: `signup`, `login`, `login_failed`,
+    `logout`, `logout_all`, `password_reset_requested`, `password_reset`,
+    `password_changed`. Each row has the user, email, time, IP address and browser.
+    Rows are never edited or deleted. A failed login with an unknown email has no user,
+    only the email.
+  - Group history (expenses, settlements) will go in the existing `activityLogs`
+    collection when groups are built.
+- How to look: MongoDB Atlas → Browse Collections (or Compass) → `users` and `authEvents`.
+- Main files: `server/src/modules/auth/` (auth.service.js, auth.controller.js,
+  auth.routes.js, auth.validators.js, new authEvent.model.js, auth.test.js),
+  `users/user.model.js`, `users/users.service.js` and `users.controller.js` (password
+  change is recorded), `middleware/rateLimit.js`, `client/src/features/auth/hooks.js`.
+- Checked: server tests (21, 9 new: UPI at signup, error text, activity record, forgot
+  same answer, reset once + logs out all devices + new password works, expired link,
+  short password, newer link replaces older), client tests (31), lint (0 errors),
+  formatting, build.
+- No new libraries. Restart the server once so it picks up the changes. Not committed yet.
+
+**Auth pages polish: more "wow" on the form side – 19 Dec 2026**
+
+- Akash approved step 3, but saw only a plain white form with no 3D panel (signup on
+  localhost:5174) and asked for effects and animated pictures.
+- Bug found: after visiting the homepage, its stylesheet stays loaded. Both stylesheets
+  had their own Tailwind utilities, so the homepage's plain ones (like "hidden") won over the
+  auth pages' wide-screen ones, which hid the 3D panel. Fix: `auth.css` and `landing.css` now
+  both scan the auth and landing folders, so they make the same utilities in the same order.
+  Checked: homepage → signup now shows the panel; the homepage is pixel-identical.
+- Form side, new look:
+  - Soft blue, teal and gold colour blobs drift slowly behind a faint dot grid, and a gentle
+    light follows the mouse.
+  - The form sits in a frosted-glass card with a slowly turning blue-teal-gold edge.
+  - Two floating "live" chips beside the card on wide screens ("Rahul paid you ₹450",
+    "Rent split 3 ways").
+  - A small looping animated picture (like a GIF, but drawn in code so it stays sharp and
+    light) at the top of each form: coins dropping into a wallet (log in), a bill splitting
+    to three friends (sign up), a letter and paper plane (forgot), a key opening a padlock
+    (reset). Status icons pop in with a soft ring.
+  - Inputs lift and glow when focused; the main button has a slowly moving gradient.
+  - With "reduce motion" on, everything is still.
+- Files: `features/auth/auth.css`, `components/AuthLayout.jsx`, new `components/FormArt.jsx`,
+  `components/StatusIcon.jsx`, the 4 pages, `features/landing/landing.css` (one line).
+- Checked: lint (0 errors), formatting, client tests (31), build. Screenshots at 1440, 1280
+  and phone width. No new libraries. Not committed yet.
+
+**Step 4: Fun touches and final check – 19 Dec 2026**
+
+- Akash asked for 4 more touches, now added (all off with "reduce motion"):
+  - Account created: confetti bursts from the card and a big 🎉 "Account created!" shows
+    for about 1.5 seconds before the welcome steps.
+  - Login works: the 3D coin halves snap shut with a small "click" bounce, then the app moves
+    on (about 1 second).
+  - Password meter shows a face: 😬 weak, 🙂 okay or good, 💪 strong.
+  - Wrong password: the card gives a short, gentle shake.
+- Final check found and fixed:
+  - Log out did not leave the page (the old user stayed on screen). The app cache was being
+    cleared in a way that kept the old "me". Now logout and password reset show you as
+    logged out and you land on the login page.
+  - Live updates (Socket.io) could not reconnect after the 15-minute login cookie expired.
+    Now the socket refreshes the cookie once and reconnects by itself (4 new tests).
+  - On a slow computer the 3D coin's easing could overshoot and fly off. Now it never steps
+    past its target.
+- Full run-through with a real server and database (cloud copy): signup with UPI →
+  welcome, server restart → socket reconnected after 1 refresh, logout, wrong password,
+  login, forgot password → link from the server log → new password → same link refused →
+  login with the new password. `authEvents` and `lastLoginAt` / `lastActiveAt` filled in.
+- Files: `features/auth/` (auth.css, hooks.js, lib/authFx.js new, components/AuthLayout.jsx,
+  LoginForm.jsx, SignupForm.jsx, StrengthMeter.jsx, Confetti.jsx, three/AuthScene.jsx),
+  `lib/apiClient.js`, `lib/socket.js` (+ new socket.test.js), `app/providers.jsx`.
+- Checked: client tests (35, 4 new), server tests (21), lint (0 errors), formatting, build.
+- No new libraries. Not committed yet. Waiting for Akash's final review.
+
+**Committed and pushed to main – 20 Dec 2026**
+
+- Akash approved. Signup, login, forgot and reset password went to `main` in one commit,
+  together with the Amazon SES emails (they share `auth.service.js`).
+
+---
+
+## 4. Emails with Amazon SES
+
+**Status:** In progress · **Started:** 20 Dec 2026
+
+Splitzy sends real emails (first the password reset link) through Amazon SES.
+Settle-up reminders will use the same mailer later.
+
+**Where the code is:** `server/src/config/mailer.js`, `server/src/lib/emails/`,
+`server/scripts/send-test-email.js`.
+
+### Plan
+
+- [x] Step 1 – Akash sets up SES in the AWS console (guided, Akash did every click)
+- [x] Step 2 – Add SES to the mailer, keep printing emails in the terminal when no keys are set
+- [x] Step 3 – Nicer reset email (HTML + plain text) in Splitzy colours
+- [x] Step 4 – Tests and a real test email to Akash's Gmail
+- [ ] Step 5 – Ask AWS for production access, and verify a real domain (before real users)
+- [ ] Step 6 – Reminder emails (send-reminders job and the Remind button), after groups and
+      balances are built
+
+### Step log
+
+**Step 1: AWS setup – 20 Dec 2026**
+
+- SES is in Sydney (`ap-southeast-2`), because the free AWS plan blocks Mumbai.
+- Sender: Akash's Gmail, verified in SES. SES is still in the sandbox, so it can only send
+  to verified addresses (max 200 a day).
+- IAM user `splitzy-ses-sender` with a send-only policy (`ses:SendEmail`, `ses:SendRawEmail`).
+- Akash put the keys in `.env` directly. Keys are never shared in chat.
+
+**Step 2: SES in the mailer – 20 Dec 2026**
+
+- The mailer picks one way to send at start-up: SES if both AWS keys are set, else SMTP if
+  `SMTP_HOST` is set, else it only prints the email in the terminal. Tests always print,
+  never send.
+- If sending fails, forgot-password still gives the same answer, so nobody can find out who
+  has an account. The error is logged.
+- New package `@aws-sdk/client-ses`. New settings in `.env.example`: `AWS_REGION`,
+  `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY`.
+- Files: `server/src/config/mailer.js`, `server/src/config/env.js`,
+  `server/src/modules/auth/auth.service.js`, `server/package.json`, `.env.example`.
+
+**Step 3: Reset email design – 20 Dec 2026**
+
+- Shared email frame in `server/src/lib/emails/layout.js`, reset email in
+  `resetPasswordEmail.js`.
+- Big blue "Choose a new password" button, plus the plain link as backup.
+- User names are made safe before going into the HTML.
+
+**Step 4: Checked – 20 Dec 2026**
+
+- `npm test -w server`: all 24 tests pass (new `emails.test.js` included).
+- Fixed the `MAIL_FROM` line in `.env` (it was duplicated and missing `< >`).
+- `npm run email:test -w server -- <address>` sent a real email through SES (Sydney).
+
+**Committed and pushed to main with the signup/login work – 20 Dec 2026**
+
+### Decisions
+
+- Akash chose their Gmail as the sender for now. Gmail sent through AWS may land in Spam;
+  a verified domain fixes that.
+- Sydney region because of the free plan.
+- Claude never connects to AWS or changes AWS settings; Akash does the console work.
+
+### Known gaps
+
+- Sandbox: only verified recipients can get emails until AWS grants production access.
+- Gmail sender may go to Spam.
+- Reminder emails not built yet.
+
+### How to check
+
+- Restart the server (`npm run dev`); the log says `Email sending is on` with `mailMode: "ses"`.
+- `npm run email:test -w server -- your-verified@gmail.com` sends a test email.
+- Or use "Forgot password?" on the login page with your verified Gmail.
+- Remove the AWS keys from `.env` and restart: the reset link is printed in the terminal instead.
+
+---
+
+## Database moved to MongoDB Atlas (Dec 19)
+
+- Akash created a free Atlas cluster (`splitzy.xyodgua.mongodb.net`, database `splitzy`).
+- `MONGO_URI` in `.env` now points to Atlas. The old local URI is kept as a commented
+  backup line.
+- Fixed the URI, which had wrapped onto two lines.
+- Checked: the server log says "MongoDB connected", `/api/v1/health` shows db up, and a test
+  signup (`atlas-test@splitzy.dev`) returned 201 and shows up in Atlas `users` and `sessions`.
+- Atlas Network Access is `0.0.0.0/0` for testing. Restrict it to your own IP before going live.
+- `.env` is never committed.
 
 ---
 
