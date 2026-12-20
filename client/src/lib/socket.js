@@ -2,9 +2,17 @@ import { io } from 'socket.io-client';
 import { SOCKET_EVENTS as E } from '@splitzy/shared';
 import { qk } from './queryKeys.js';
 
-/** Same origin; the auth cookie is sent with the handshake automatically. */
+/**
+ * Same origin; the auth cookie is sent with the handshake automatically.
+ * In production the app is on Vercel, which forwards /socket.io to the server but cannot
+ * forward WebSockets, so we use long-polling there.
+ */
 export function createSocket() {
-  return io({ withCredentials: true, autoConnect: false });
+  return io({
+    withCredentials: true,
+    autoConnect: false,
+    ...(import.meta.env.PROD && { transports: ['polling'] }),
+  });
 }
 
 /**

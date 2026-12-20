@@ -18,11 +18,14 @@ All code lives on one GitHub branch: `main`.
 | 2   | Homepage         | Done   | 18 Dec 2026        |
 | 3   | Signup and login | Done   | 20 Dec 2026        |
 | 4   | Emails with Amazon SES | In progress | – |
+| 5   | Deploy (Vercel + Render) | In progress | – |
 
 ## Working on now
 
 - **4. Emails with Amazon SES:** Password reset emails now go out through Amazon SES
   (tested 20 Dec 2026). Reminder emails come later, once groups and balances exist.
+
+- **5. Deploy:** The server is live on Render. Next: the app on Vercel (step 4 onwards).
 
 ## Next
 
@@ -511,6 +514,25 @@ Settle-up reminders will use the same mailer later.
 
 **Committed and pushed to main with the signup/login work – 20 Dec 2026**
 
+### Step log
+
+**Steps 1 to 3: server live on Render – 20 Dec 2026**
+
+- Akash made Render and Vercel accounts (both signed in with GitHub).
+- Render web service `splitzy-api`, Free plan, branch `main`, build `npm install`,
+  start `npm start`. Address: https://splitzy-xhli.onrender.com
+- 10 environment variables typed into Render only. The JWT and job secrets are new ones
+  made by Render's Generate button, not the laptop ones.
+- Checked: `https://splitzy-xhli.onrender.com/api/v1/health` shows server up and db up.
+
+**Step 4: Vercel settings file – 20 Dec 2026**
+
+- Added `client/vercel.json`: forwards `/api` and `/socket.io` to the Render address, and
+  sends every other page to the React app.
+- `client/src/lib/socket.js`: in production the live connection uses long-polling, because
+  Vercel cannot forward WebSockets.
+- Checked: `npm run build` works, Prettier and ESLint pass.
+
 ### Decisions
 
 - Akash chose their Gmail as the sender for now. Gmail sent through AWS may land in Spam;
@@ -543,6 +565,52 @@ Settle-up reminders will use the same mailer later.
   signup (`atlas-test@splitzy.dev`) returned 201 and shows up in Atlas `users` and `sessions`.
 - Atlas Network Access is `0.0.0.0/0` for testing. Restrict it to your own IP before going live.
 - `.env` is never committed.
+
+---
+
+## 5. Deploy (Vercel + Render)
+
+**Status:** In progress · **Started:** 20 Dec 2026
+
+Put Splitzy online so it can be opened from any phone or laptop.
+
+### Why two hosts
+
+- Vercel is great for the React app (static files), but it cannot keep a server running
+  all the time, and the Express API + Socket.io needs that.
+- So the API runs on Render (free plan), and the app runs on Vercel.
+- Vercel forwards `/api/*` and `/socket.io/*` to Render. To the browser everything comes
+  from the Vercel address, so the login cookies keep working with no CORS changes.
+- Live updates go over Socket.io long-polling through Vercel (Vercel cannot forward
+  WebSockets). That is fine for now.
+
+### Plan
+
+- [x] Step 1 – Akash creates a free Render account (sign in with GitHub).
+- [x] Step 2 – Create a Render Web Service from `Akash-sharma005/splitzy`, branch `main`.
+  Build: `npm install`. Start: `npm start`. Health check: `/api/v1/health`.
+- [x] Step 3 – Akash types the secrets into Render's Environment tab (never in the repo):
+  `MONGO_URI`, new long `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` / `JOB_SECRET`,
+  the SES keys, `MAIL_FROM`, `AWS_REGION`. Check `/api/v1/health` shows db up.
+- [ ] Step 4 – Add `client/vercel.json` that forwards `/api` and `/socket.io` to the
+  Render address, and sends every other page to `index.html`. Make the socket client
+  use polling in production. Akash checks, then we commit and push to `main`.
+- [ ] Step 5 – Akash creates a free Vercel account (GitHub) and imports the repo with
+  Root Directory `client`, framework Vite.
+- [ ] Step 6 – Set `CLIENT_URL` on Render to the Vercel address (used in reset emails).
+- [ ] Step 7 – Test on the live site: sign up, log in, refresh, log out, forgot password.
+
+### Decisions
+
+- Atlas Network Access stays `0.0.0.0/0`: Render's free plan has no fixed IP address.
+  The strong Atlas password is what protects the database.
+
+### Known gaps
+
+- Render's free server sleeps after 15 minutes with no visits. The first request after
+  that takes about a minute.
+- Requests now pass through Vercel and Render, so the login rate limiter may see Vercel's
+  address instead of each user's. Check and fix this after the first deploy.
 
 ---
 
