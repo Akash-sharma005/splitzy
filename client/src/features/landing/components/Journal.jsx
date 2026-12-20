@@ -1,6 +1,6 @@
 import { JOURNAL } from '../data/content.js';
 
-// PLACEHOLDER posts: there is no blog yet, so the cards don't link anywhere.
+// Planned guides: there is no blog yet, so each card says "Coming soon" and links nowhere.
 export default function Journal() {
   return (
     <section
@@ -13,7 +13,7 @@ export default function Journal() {
             Journal
           </span>
           <h2 className="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">
-            From the Splitzy Journal
+            Guides from the Splitzy Journal
           </h2>
         </div>
         <a href="#top" className="font-label text-label-lg text-light-primary hover:underline">
@@ -35,7 +35,12 @@ export default function Journal() {
               loading="lazy"
             />
             <div className="flex flex-col gap-gutter-sm p-gutter-lg">
-              <span className="font-mono text-label-sm text-light-primary">{j.tag}</span>
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <span className="font-mono text-label-sm text-light-primary">{j.tag}</span>
+                <span className="rounded-full bg-light-surface-container px-2.5 py-0.5 font-label text-label-sm text-light-on-surface-variant">
+                  Coming soon
+                </span>
+              </div>
               <h3 className="font-headline text-headline-md text-light-on-surface">{j.title}</h3>
               <p className="font-body text-body-md text-light-on-surface-variant">{j.text}</p>
             </div>

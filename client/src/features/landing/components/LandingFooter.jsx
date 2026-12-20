@@ -24,15 +24,9 @@ export default function LandingFooter() {
             ))}
           </div>
         </div>
-        <div className="w-full overflow-hidden">
-          <div className="fx-gw" role="img" aria-label="SPLITZY">
-            {'SPLITZY'.split('').map((c, i) => (
-              <span key={i} aria-hidden="true" style={{ transitionDelay: `${i * 0.07}s` }}>
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
+        <p className="font-body text-body-md text-dark-on-surface-variant">
+          © {new Date().getFullYear()} Splitzy. Made for flatmates, trips and friends in India.
+        </p>
       </div>
     </footer>
   );

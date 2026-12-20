@@ -46,7 +46,7 @@ export default function Hero({ user }) {
 
       <div className="x-hero-in">
         <div className="x-copy">
-          <a href="#calculator" className="x-pill">
+          <a href="#fx-stl" className="x-pill">
             <span className="x-live" />
             New · Two-step UPI settle-up <b>→</b>
           </a>

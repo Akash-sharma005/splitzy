@@ -17,11 +17,17 @@
     border-bottom: 1px solid rgba(226, 230, 238, 0.6);
     transition:
       background 0.4s,
-      border-color 0.4s;
+      border-color 0.4s,
+      backdrop-filter 0.4s;
   }
   .l-nav.is-dark {
     background: rgba(11, 16, 32, 0.8);
     border-color: rgba(255, 255, 255, 0.08);
+  }
+  .l-nav.is-dark.is-top {
+    background: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
   }
   .l-nav.is-dark .l-nav-brand,
   .l-nav.is-dark .l-nav-link {
@@ -390,26 +396,6 @@
   .fx-mq span.c i {
     background: #2557d6;
   }
-  /* footer wordmark */
-  .fx-gw {
-    display: flex;
-    justify-content: center;
-    user-select: none;
-    padding-top: 10px;
-  }
-  .fx-gw span {
-    font:
-      700 clamp(70px, 17vw, 300px)/0.85 'Fraunces Variable',
-      Fraunces,
-      serif;
-    letter-spacing: -0.03em;
-    display: inline-block;
-    background: linear-gradient(180deg, #fbf9f5, #7ca2ff 55%, #2557d6);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 18px 30px #2557d655);
-  }
   /* static bill illustration in the story (replaced by 3D in step 5) */
   .x-bill {
     position: relative;
@@ -645,6 +631,10 @@
     color: transparent;
     animation: xs 7s linear infinite;
     font-style: italic;
+    /* Italic letters lean past their box, and the gradient only paints inside the box.
+       Extra room on the right (taken back with a negative margin) keeps the "t" whole. */
+    padding-right: 0.14em;
+    margin-right: -0.14em;
   }
   @keyframes xs {
     to {
@@ -944,7 +934,7 @@
     gap: 1rem;
     padding: 0.8rem 1rem;
     border-radius: 14px;
-    opacity: 0.35;
+    opacity: 0.62;
     transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
     border: 1px solid transparent;
   }
@@ -2099,6 +2089,7 @@
   /* vs */
   .y-switch {
     position: relative;
+    align-self: flex-start;
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
     padding: 5px;
@@ -2465,6 +2456,8 @@
     background-clip: text;
     color: transparent;
     animation: xs 7s linear infinite;
+    padding-right: 0.14em; /* room for the italic overhang, as in the hero */
+    margin-right: -0.14em;
   }
   .y-ctap {
     font:
@@ -2529,6 +2522,30 @@
     height: 36px;
     font-size: 16px;
     animation-delay: -3s;
+  }
+  /* Phones: small coins tucked into the corners so they never sit behind the text or buttons. */
+  @media (max-width: 640px) {
+    .y-ctacoins i {
+      width: 34px;
+      height: 34px;
+      font-size: 15px;
+    }
+    .y-ctacoins i:nth-child(1) {
+      left: -8px;
+      top: 10px;
+    }
+    .y-ctacoins i:nth-child(3) {
+      right: -6px;
+      top: 18px;
+    }
+    .y-ctacoins i:nth-child(4) {
+      right: 10px;
+      bottom: -10px;
+    }
+    .y-ctacoins i:nth-child(2),
+    .y-ctacoins i:nth-child(5) {
+      display: none;
+    }
   }
   @keyframes yBob {
     50% {

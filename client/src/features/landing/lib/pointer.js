@@ -2,7 +2,7 @@
 // ring (it grows and shows a label over some elements), a ₹ trail, magnetic buttons, and 3D
 // card tilt with glare. Attached to the landing root and fully removed on cleanup.
 
-const TILT = '#fx-feat article, #stories article, #fx-jr article, #fx-calc, .fx-prev';
+const TILT = '#fx-feat article, #stories article, #fx-jr article, .fx-prev';
 const MAGNET = 'a.rounded-full, button.rounded-full, .x-btn, .y-btn';
 // [selector, label shown inside the big ring]
 const LABELS = [
@@ -12,7 +12,6 @@ const LABELS = [
   ['#fx-feat article', 'Open'],
   ['#fx-jr article', 'Read'],
   ['#stories article', 'Drag'],
-  ['#fx-calc button.rounded-full.bg-light-primary', 'Pay'],
 ];
 
 /** True on a mouse or trackpad device (not touch). */
@@ -150,7 +149,7 @@ export function attachPointerEffects(root) {
     if (el !== tilt) resetTilt();
     if (!el || !el.classList.contains('fx-tilt') || el.dataset.rv === 'out') return;
     tilt = el;
-    const k = el.id === 'fx-calc' ? 3 : 8;
+    const k = 8;
     const q = el.getBoundingClientRect();
     const x = (e.clientX - q.left) / q.width;
     const y = (e.clientY - q.top) / q.height;

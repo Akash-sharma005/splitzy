@@ -177,32 +177,29 @@ export const MARQUEE = [
   ['Coorg stay · ₹18,400 settled', ''],
 ];
 
-// PLACEHOLDER testimonials (not real customers).
+// Example situations Splitzy is built for. Not customer quotes: there are no real reviews yet.
 export const STORIES = [
   {
-    quote:
-      'Our Indiranagar 3BHK settled rent, cook, and electricity in under two minutes this month. Nobody had to ping the WhatsApp group twice.',
-    name: 'Rohan Kulkarni',
-    city: 'Bangalore',
-    img: `${IMG}/avatar-rohan.svg`,
+    tag: 'Flatmates',
+    place: 'A 3BHK in Bengaluru',
+    title: 'Rent, cook and power, settled on the 1st',
+    text: 'Everyone gets one prefilled UPI request with their exact share. Nobody has to chase anyone in the WhatsApp group.',
   },
   {
-    quote:
-      'The “I’ve paid → Confirm” flow saved our 6-person Goa trip. Everyone knew exactly what was pending and what had landed.',
-    name: 'Ananya Deshmukh',
-    city: 'Pune',
-    img: `${IMG}/avatar-ananya.svg`,
+    tag: 'Trip',
+    place: 'Six friends in Goa',
+    title: 'Always clear who has paid',
+    text: 'Each payment shows as “I’ve paid” until the person receiving it confirms. Pending and settled never get mixed up.',
   },
   {
-    quote:
-      'We logged Thailand baht and INR flights in one place, and the edit history kept every split transparent from day one.',
-    name: 'Kabir Malhotra',
-    city: 'Delhi',
-    img: `${IMG}/avatar-kabir.svg`,
+    tag: 'Abroad',
+    place: 'A week in Thailand',
+    title: 'Baht and rupees in one group',
+    text: 'Log expenses in any currency. Splitzy converts them to rupees and keeps an edit history for every change.',
   },
 ];
 
-// PLACEHOLDER journal posts (no articles exist yet).
+// Planned guides. Shown as "Coming soon" until the articles exist.
 export const JOURNAL = [
   {
     img: `${IMG}/trip-goa-beach.svg`,

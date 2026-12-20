@@ -24,7 +24,8 @@ export default function ChatVsSplitzy() {
   return (
     <section id="x-vs" className="y-sec" ref={ref}>
       <div className="y-wrap">
-        <div className="y-head y-center">
+        <div className="y-head">
+          <p className="y-eye">Before and after</p>
           <h2 className="y-h2">
             The group chat <em>vs</em> Splitzy.
           </h2>

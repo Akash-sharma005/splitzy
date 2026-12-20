@@ -73,21 +73,6 @@
   .fx-clip[data-rv='out'] img {
     transform: scale(1.25);
   }
-  .fx-gw[data-rv] {
-    opacity: 1;
-    transform: none;
-    perspective: 900px;
-  }
-  .fx-gw span {
-    transition:
-      transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 1.2s;
-  }
-  .fx-gw[data-rv='out'] span {
-    opacity: 0;
-    transform: translateY(90%) rotateX(-60deg);
-  }
-
   /* hero entrance */
   .x-h1 .w {
     display: inline-block;
@@ -95,6 +80,9 @@
     vertical-align: bottom;
     padding-bottom: 0.1em;
     margin-bottom: -0.1em;
+    /* room for italic overhang, so the clip for the rise animation doesn't cut letters */
+    padding-right: 0.14em;
+    margin-right: -0.14em;
   }
   .x-h1 .w > span {
     display: inline-block;
@@ -161,7 +149,7 @@
     padding-bottom: 40px;
   }
   .x-steps li {
-    opacity: 0.35;
+    opacity: 0.62;
   }
   #x-story:not(.is-pinned) .x-steps li {
     opacity: 1;

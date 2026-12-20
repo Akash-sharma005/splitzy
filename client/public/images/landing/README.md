@@ -10,5 +10,4 @@ Taken from the approved design (Splitzy-3D.html). Some images are reused in seve
 | flat-living-room.svg                                                                          | "Don't chase friends", Flatmates use case, flatmates journal card                                 |
 | trip-goa-beach.svg                                                                            | Trips use case, Goa journal card                                                                  |
 | feature-confirm.svg, feature-edit-history.svg, feature-multi-currency.svg, feature-invite.svg | Feature cards                                                                                     |
-| avatar-rohan.svg, avatar-ananya.svg, avatar-kabir.svg                                         | Testimonials (placeholder people)                                                                 |
 | journal-paise.svg                                                                             | "Why integer paise" journal card                                                                  |

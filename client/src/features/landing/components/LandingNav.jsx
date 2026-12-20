@@ -3,10 +3,14 @@ import { Link } from 'react-router-dom';
 import { NAV_LINKS } from '../data/content.js';
 import SplitzyLogo from './SplitzyLogo.jsx';
 
-/** Fixed top bar. Dark glass over the dark hero, light glass after; hides while scrolling down. */
+/**
+ * Fixed top bar. See-through at the very top so it never covers the hero, dark glass while
+ * over the rest of the hero, light glass after; hides while scrolling down.
+ */
 export default function LandingNav({ user }) {
   const [dark, setDark] = useState(true);
   const [hidden, setHidden] = useState(false);
+  const [atTop, setAtTop] = useState(true);
 
   useEffect(() => {
     const hero = document.getElementById('fx-hero');
@@ -24,6 +28,7 @@ export default function LandingNav({ user }) {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      setAtTop(y < 24);
       if (Math.abs(y - last) < 6) return;
       setHidden(y > last && y > 400);
       last = y;
@@ -39,7 +44,9 @@ export default function LandingNav({ user }) {
   }`;
 
   return (
-    <header className={`l-nav${dark ? ' is-dark' : ''}${hidden ? ' is-hidden' : ''}`}>
+    <header
+      className={`l-nav${dark ? ' is-dark' : ''}${dark && atTop ? ' is-top' : ''}${hidden ? ' is-hidden' : ''}`}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md">
         <a href="#top" className="flex items-center rounded-sm" aria-label="Splitzy, back to top">
           <SplitzyLogo tone={dark ? 'dark' : 'light'} />

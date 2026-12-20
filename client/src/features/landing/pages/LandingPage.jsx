@@ -1,12 +1,11 @@
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { useHideDevtools } from '../../../app/devtoolsVisibility.js';
 import LandingNav from '../components/LandingNav.jsx';
 import Hero from '../components/Hero.jsx';
 import BillStory from '../components/BillStory.jsx';
-import Wordmark from '../components/Wordmark.jsx';
 import Manifesto from '../components/Manifesto.jsx';
 import HowItWorks from '../components/HowItWorks.jsx';
 import SettleUp from '../components/SettleUp.jsx';
-import SplitCalculator from '../components/SplitCalculator.jsx';
 import Playground from '../components/Playground.jsx';
 import UseCases from '../components/UseCases.jsx';
 import RentCalculator from '../components/RentCalculator.jsx';
@@ -31,6 +30,7 @@ import '../landing.css';
  */
 export default function LandingPage() {
   const { user } = useAuth();
+  useHideDevtools();
   return (
     <ToastProvider>
       <div className="landing-root">
@@ -44,11 +44,9 @@ export default function LandingPage() {
         <main id="top">
           <Hero user={user} />
           <BillStory />
-          <Wordmark />
           <Manifesto />
           <HowItWorks />
           <SettleUp />
-          <SplitCalculator />
           <Playground />
           <UseCases />
           <RentCalculator />

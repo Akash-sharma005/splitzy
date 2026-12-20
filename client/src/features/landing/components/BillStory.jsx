@@ -2,7 +2,7 @@ import { Suspense, lazy, useRef, useState } from 'react';
 import { STORY_PEOPLE, STORY_STEPS } from '../data/content.js';
 import { prefersReducedMotion, useOnScreen, useScrollProgress } from '../lib/motion.js';
 import { rupees } from '../lib/format.js';
-import { BILL, storyState } from '../lib/story.js';
+import { OWED, storyState } from '../lib/story.js';
 import { canUse3D } from '../lib/webgl.js';
 import ThreeBoundary from './ThreeBoundary.jsx';
 
@@ -91,10 +91,10 @@ export default function BillStory() {
               ))}
             </ol>
             <div className="x-meter">
-              <span>Open balance</span>
+              <span>Owed to Akash</span>
               <b className={owedPaise === 0 ? 'zero' : undefined}>{rupees(owedPaise)}</b>
               <i>
-                <u style={{ transform: `scaleX(${owedPaise / BILL})` }} />
+                <u style={{ transform: `scaleX(${owedPaise / OWED})` }} />
               </i>
             </div>
           </div>

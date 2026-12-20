@@ -9,7 +9,6 @@ const REVEAL = [
   'main h2:not(#fx-hero h2)',
   '#fx-chev > div',
   '.fx-clip',
-  '#fx-calc',
   '#fx-feat article',
   '#fx-stats > div',
   '#stories article',
@@ -19,7 +18,6 @@ const REVEAL = [
   '.y-bento > .y-card',
   '.y-faq details',
   '.y-ctacard',
-  '.fx-gw',
 ].join(',');
 
 /**

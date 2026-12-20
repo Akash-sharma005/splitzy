@@ -69,6 +69,9 @@ function Scene({ progress, tagEls }) {
       alphaTest: 0.5,
     });
     paperMat.toneMapped = false;
+    // The scene lights add up to about 2×, which washed the receipt ink out to pale grey.
+    // Halving the paper colour keeps white paper white and makes the printed text readable.
+    paperMat.color.setScalar(0.5);
     // Three strips that share one receipt texture, gently curled like real paper.
     const strips = [0, 1, 2].map((i) => {
       const g = new THREE.PlaneGeometry(RW / 3, RH, 10, 30);
@@ -129,7 +132,7 @@ function Scene({ progress, tagEls }) {
   useEffect(() => {
     const wide = size.width >= 1024;
     camera.updateMatrixWorld();
-    const v = new THREE.Vector3(wide ? 0.36 : 0, wide ? 0 : -0.3, 0.5)
+    const v = new THREE.Vector3(wide ? 0.36 : 0, wide ? 0 : -0.47, 0.5)
       .unproject(camera)
       .sub(camera.position)
       .normalize();
@@ -152,11 +155,13 @@ function Scene({ progress, tagEls }) {
     const e3 = easeInOut(segment(q, 0.32, 0.44));
     const e4 = easeInOut(segment(q, 0.44, 0.6));
     const e5 = segment(q, 0.64, 0.86);
+    // Phones: the whole scene is shrunk to fit the rings, so make the paper bigger to stay readable.
+    const paperBoost = b.wide ? 1 : 1.5;
 
     built.strips.forEach((m, i) => {
       const k = i - 1;
       m.position.set(
-        k * e2 * 1.25,
+        k * e2 * 1.25 * paperBoost,
         lerp(-3, 0, e1) + Math.sin(t * 1.2 + i) * 0.06 + k * k * e2 * 0.2,
         0,
       );
@@ -165,7 +170,7 @@ function Scene({ progress, tagEls }) {
         lerp(-0.35, 0, e1) + k * e2 * 0.35 + e3 * Math.PI,
         k * e2 * -0.12,
       );
-      m.scale.setScalar(Math.max(0.001, 1 - e3));
+      m.scale.setScalar(Math.max(0.001, (1 - e3) * paperBoost));
     });
 
     built.coins.forEach((c, i) => {
