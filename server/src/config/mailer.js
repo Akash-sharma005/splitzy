@@ -19,6 +19,14 @@ async function buildTransport() {
     const ses = new SESClient({
       region: env.ses.region,
       credentials: { accessKeyId: env.ses.accessKeyId, secretAccessKey: env.ses.secretAccessKey },
+      // Never wait forever on AWS: a stuck request fails after 10 s and gets logged.
+      // Without throwOnRequestTimeout the AWS client only prints a warning and keeps waiting.
+      requestHandler: {
+        connectionTimeout: 5000,
+        requestTimeout: 10000,
+        throwOnRequestTimeout: true,
+      },
+      maxAttempts: 2,
     });
     return {
       mode: 'ses',

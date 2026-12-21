@@ -17,13 +17,31 @@ export function emitNotifications(docs) {
   for (const doc of docs) emitToUser(doc.user, SOCKET_EVENTS.NOTIFICATION_NEW, doc);
 }
 
-export async function listNotifications(_userId, _pagination) {
-  // TODO: { items, unreadCount }
-  throw ApiError.notImplemented('Notifications');
+/** Newest first, with the unread count for the bell. */
+export async function listNotifications(userId, { page, limit, skip }) {
+  const [items, total, unreadCount] = await Promise.all([
+    Notification.find({ user: userId }).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Notification.countDocuments({ user: userId }),
+    Notification.countDocuments({ user: userId, isRead: false }),
+  ]);
+  return { items, unreadCount, page, limit, total };
 }
-export async function markRead(_userId, _notificationId) {
-  throw ApiError.notImplemented('Mark notification read');
+
+/** Only the owner can mark their own notification. */
+export async function markRead(userId, notificationId) {
+  const doc = await Notification.findOneAndUpdate(
+    { _id: notificationId, user: userId },
+    { isRead: true },
+    { new: true },
+  ).lean();
+  if (!doc) throw ApiError.notFound('Notification');
+  return doc;
 }
-export async function markAllRead(_userId) {
-  throw ApiError.notImplemented('Mark all read');
+
+export async function markAllRead(userId) {
+  const { modifiedCount } = await Notification.updateMany(
+    { user: userId, isRead: false },
+    { isRead: true },
+  );
+  return { updated: modifiedCount };
 }

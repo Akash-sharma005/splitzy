@@ -534,6 +534,17 @@ Settle-up reminders will use the same mailer later.
   SES is in the sandbox only verified addresses get it.
 - Committed and pushed to main – 21 Dec 2026
 
+**Fix: welcome email not arriving on the live site – 21 Dec 2026**
+
+- Live signups worked but Render logged neither "Email sent" nor an error, so the AWS call
+  was most likely hanging.
+- The SES client now gives up after 10 s (5 s to connect) and tries at most twice, so every
+  send ends in "Email sent" or "Could not send…" in the logs.
+- Also: the logs printed full login cookies (`set-cookie`) for every request. Those, and
+  `Authorization` headers, are now hidden.
+- Notifications: `GET /notifications` now returns the user's list (newest first) and unread
+  count instead of a 501 error; mark one / mark all as read work too. 4 new tests.
+
 ### Step log
 
 **Steps 1 to 3: server live on Render – 20 Dec 2026**
