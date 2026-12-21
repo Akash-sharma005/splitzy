@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { mailMode, sendMail } from '../../config/mailer.js';
 import { resetPasswordEmail } from '../../lib/emails/resetPasswordEmail.js';
+import { welcomeEmail } from '../../lib/emails/welcomeEmail.js';
 import { logger } from '../../lib/logger.js';
 import {
   hashToken,
@@ -38,7 +39,17 @@ export async function signup({ name, email, password, upiId }, meta = {}) {
   });
   const tokens = await createSession(user._id, meta.userAgent);
   await recordAuthEvent('signup', { user: user._id, email }, meta);
+  sendWelcomeEmail(user); // not awaited: signup never waits for, or fails because of, email
   return { user, tokens };
+}
+
+/** Fire-and-forget welcome email. Errors are only logged. */
+function sendWelcomeEmail(user) {
+  const email = welcomeEmail({ name: user.name, appUrl: env.clientUrl });
+  sendMail({ to: user.email, ...email }).catch((err) => {
+    // In the SES sandbox this happens for any address not verified in SES.
+    logger.error({ err: err.message, email: user.email, mailMode }, 'Could not send welcome email');
+  });
 }
 
 export async function login({ email, password }, meta = {}) {

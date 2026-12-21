@@ -1,4 +1,5 @@
 import { escapeHtml } from './layout.js';
+import { welcomeEmail } from './welcomeEmail.js';
 import { resetPasswordEmail } from './resetPasswordEmail.js';
 
 describe('emails', () => {
@@ -26,5 +27,22 @@ describe('emails', () => {
       minutes: 30,
     });
     expect(email.html).not.toContain('<script>');
+  });
+});
+
+describe('welcome email', () => {
+  const appUrl = 'http://localhost:5173';
+
+  test('greets by first name and links to the dashboard', () => {
+    const email = welcomeEmail({ name: 'Kabir Mehta', appUrl });
+    expect(email.subject).toBe('Welcome to Splitzy, Kabir!');
+    expect(email.text).toContain(`${appUrl}/dashboard`);
+    expect(email.html).toContain(`href="${appUrl}/dashboard"`);
+    expect(email.html).toContain('Open Splitzy');
+  });
+
+  test('a name with HTML in it cannot break the email', () => {
+    const email = welcomeEmail({ name: '<img src=x onerror=alert(1)>', appUrl });
+    expect(email.html).not.toContain('<img');
   });
 });

@@ -476,6 +476,8 @@ Settle-up reminders will use the same mailer later.
 - [ ] Step 5 – Ask AWS for production access, and verify a real domain (before real users)
 - [ ] Step 6 – Reminder emails (send-reminders job and the Remind button), after groups and
       balances are built
+- [x] Step 7 – Welcome email when someone signs up (short: greeting, one line, Open Splitzy
+      button)
 
 ### Step log
 
@@ -513,6 +515,24 @@ Settle-up reminders will use the same mailer later.
 - `npm run email:test -w server -- <address>` sent a real email through SES (Sydney).
 
 **Committed and pushed to main with the signup/login work – 20 Dec 2026**
+
+**Step 7: Welcome email – 21 Dec 2026**
+
+- New `server/src/lib/emails/welcomeEmail.js`: "Welcome to Splitzy, <first name>!", a short
+  intro, 4 getting-started steps and an "Open Splitzy" button to `/dashboard`. The "Add your
+  UPI ID" step only shows if the user skipped UPI at signup.
+- `auth.service.js` `signup()` sends it without waiting. Signup never slows down or fails
+  because of email; a failed send is only logged.
+- Tests: 3 new tests in `emails.test.js` (all 6 email tests pass, lint and Prettier clean).
+  Full server suite on the Mac: all 27 pass.
+- `npm run email:test -w server -- <address> welcome` sent a real welcome email through SES.
+- Preview picture shared with Akash.
+- 21 Dec, Akash's feedback "don't mention so many things, user experience first": cut it
+  down to a greeting ("Welcome, <first name>! 👋"), one line about Splitzy and the
+  "Open Splitzy" button. The 4 steps and the UPI hint are gone.
+- On the live site (Render) it only sends if the AWS keys are set on Render too, and while
+  SES is in the sandbox only verified addresses get it.
+- Committed and pushed to main – 21 Dec 2026
 
 ### Step log
 
