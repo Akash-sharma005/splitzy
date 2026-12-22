@@ -18,21 +18,24 @@ All code lives on one GitHub branch: `main`.
 | 2   | Homepage         | Done   | 18 Dec 2026        |
 | 3   | Signup and login | Done   | 20 Dec 2026        |
 | 4   | Emails with Amazon SES | In progress | – |
-| 5   | Deploy (Vercel + Render) | In progress | – |
+| 5   | Deploy (Vercel + Render) | Done | 20 Dec 2026 |
 | 6   | App shell and dashboard | In progress | – |
+| 7   | Groups and invite link | In progress | – |
 
 ## Working on now
 
 - **4. Emails with Amazon SES:** Password reset emails now go out through Amazon SES
   (tested 20 Dec 2026). Reminder emails come later, once groups and balances exist.
-
-- **5. Deploy:** The server is live on Render. Next: the app on Vercel (step 4 onwards).
+  Waiting for AWS to approve production access (asked on 22 Dec 2026).
 - **6. App shell and dashboard:** Built and tested. Akash is trying it on the live site.
+- **7. Groups and invite link:** Built, tested and pushed to main (22 Dec 2026). Akash is
+  trying it on the live site.
 
 ## Next
 
-1. Finish the app shell (notification list and small pop-up messages).
-2. Then groups first (so "Create your first group" really works), expenses, balances and settlements, in the order the brief gives.
+1. Expenses: add an expense and split it. Then balances and settling up.
+2. Group settings: rename, leave, archive and delete a group.
+3. The rest of the app shell: a drop-down list on the bell.
 
 ---
 
@@ -546,25 +549,20 @@ Settle-up reminders will use the same mailer later.
   `Authorization` headers, are now hidden.
 - Notifications: `GET /notifications` now returns the user's list (newest first) and unread
   count instead of a 501 error; mark one / mark all as read work too. 4 new tests.
+- Committed and pushed to main – 21 Dec 2026
 
-### Step log
+**Welcome email works on the live site – 21 Dec 2026**
 
-**Steps 1 to 3: server live on Render – 20 Dec 2026**
+- Akash confirmed the welcome email now arrives from the live site.
 
-- Akash made Render and Vercel accounts (both signed in with GitHub).
-- Render web service `splitzy-api`, Free plan, branch `main`, build `npm install`,
-  start `npm start`. Address: https://splitzy-xhli.onrender.com
-- 10 environment variables typed into Render only. The JWT and job secrets are new ones
-  made by Render's Generate button, not the laptop ones.
-- Checked: `https://splitzy-xhli.onrender.com/api/v1/health` shows server up and db up.
+**Step 5: own domain and production access – 21 to 22 Dec 2026**
 
-**Step 4: Vercel settings file – 20 Dec 2026**
-
-- Added `client/vercel.json`: forwards `/api` and `/socket.io` to the Render address, and
-  sends every other page to the React app.
-- `client/src/lib/socket.js`: in production the live connection uses long-polling, because
-  Vercel cannot forward WebSockets.
-- Checked: `npm run build` works, Prettier and ESLint pass.
+- `splitzy.space` is verified in Amazon SES (Sydney).
+- 22 Dec: production access requested. AWS is reviewing it and says it can take up to 96 hours.
+- 22 Dec: Akash changed `MAIL_FROM` on Render to `hello@splitzy.space`.
+- Not tested yet. Akash will test it once AWS approves: use "Forgot password?" on the live
+  site and check that the email comes from `hello@splitzy.space`.
+- 22 Dec: welcome email button now says "Explore Splitzy" instead of "Open Splitzy" (Akash's wording).
 
 ### Decisions
 
@@ -603,7 +601,7 @@ Settle-up reminders will use the same mailer later.
 
 ## 5. Deploy (Vercel + Render)
 
-**Status:** In progress · **Started:** 20 Dec 2026
+**Status:** Done · **Started:** 20 Dec 2026 · **Finished:** 20 Dec 2026
 
 Put Splitzy online so it can be opened from any phone or laptop.
 
@@ -625,13 +623,48 @@ Put Splitzy online so it can be opened from any phone or laptop.
 - [x] Step 3 – Akash types the secrets into Render's Environment tab (never in the repo):
   `MONGO_URI`, new long `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` / `JOB_SECRET`,
   the SES keys, `MAIL_FROM`, `AWS_REGION`. Check `/api/v1/health` shows db up.
-- [ ] Step 4 – Add `client/vercel.json` that forwards `/api` and `/socket.io` to the
+- [x] Step 4 – Add `client/vercel.json` that forwards `/api` and `/socket.io` to the
   Render address, and sends every other page to `index.html`. Make the socket client
   use polling in production. Akash checks, then we commit and push to `main`.
-- [ ] Step 5 – Akash creates a free Vercel account (GitHub) and imports the repo with
+- [x] Step 5 – Akash creates a free Vercel account (GitHub) and imports the repo with
   Root Directory `client`, framework Vite.
-- [ ] Step 6 – Set `CLIENT_URL` on Render to the Vercel address (used in reset emails).
-- [ ] Step 7 – Test on the live site: sign up, log in, refresh, log out, forgot password.
+- [x] Step 6 – Set `CLIENT_URL` on Render to the Vercel address (used in reset emails).
+- [x] Step 7 – Test on the live site: sign up, log in, refresh, log out, forgot password.
+
+### Step log
+
+**Steps 1 to 3: server live on Render – 20 Dec 2026**
+
+- Akash made Render and Vercel accounts (both signed in with GitHub).
+- Render web service `splitzy-api`, Free plan, branch `main`, build `npm install`,
+  start `npm start`. Address: https://splitzy-xhli.onrender.com
+- 10 environment variables typed into Render only. The JWT and job secrets are new ones
+  made by Render's Generate button, not the laptop ones.
+- Checked: `https://splitzy-xhli.onrender.com/api/v1/health` shows server up and db up.
+
+**Step 4: Vercel settings file – 20 Dec 2026**
+
+- Added `client/vercel.json`: forwards `/api` and `/socket.io` to the Render address, and
+  sends every other page to the React app.
+- `client/src/lib/socket.js`: in production the live connection uses long-polling, because
+  Vercel cannot forward WebSockets.
+- Checked: `npm run build` works, Prettier and ESLint pass.
+
+**Step 5: app live on Vercel – 20 Dec 2026**
+
+- Vercel project in team `splitzy5`, only the `client` folder (Vite). No env vars.
+- Address: https://splitzy-three-pi.vercel.app
+- Checked: `/api/v1/health` through Vercel shows server and db up, and `/login` loads.
+- Found: `/socket.io/` was not forwarded (Vercel returned the React page). Added a rule for
+  the bare `/socket.io` path in `client/vercel.json`.
+
+**Steps 6 and 7: address set and live test – 20 Dec 2026**
+
+- `CLIENT_URL` on Render set to https://splitzy-three-pi.vercel.app (used in reset emails).
+- Checked by Akash on the live site: sign up, refresh, log out, log in and forgot password
+  all work.
+- The `/socket.io` fix in `client/vercel.json` is written but not pushed yet (waiting for
+  Akash's OK).
 
 ### Decisions
 
@@ -644,6 +677,18 @@ Put Splitzy online so it can be opened from any phone or laptop.
   that takes about a minute.
 - Requests now pass through Vercel and Render, so the login rate limiter may see Vercel's
   address instead of each user's. Check and fix this after the first deploy.
+- Live updates do not reach the server until the `/socket.io` fix is pushed.
+- Akash bought `splitzy.space` on Porkbun. It is not connected yet, so the app still uses
+  the free `splitzy-three-pi.vercel.app` address.
+- Update: the domain is now connected in Vercel (20 Dec 2026), and its DNS is managed at
+  Spaceship. The main address is https://www.splitzy.space. Still to confirm: `CLIENT_URL`
+  on Render is changed to that address, so links in emails use it.
+
+### How to check
+
+- Open https://splitzy-three-pi.vercel.app/api/v1/health: it should show server and db up.
+- Sign up and log in on https://splitzy-three-pi.vercel.app.
+- Every push to `main` redeploys both Render (server) and Vercel (app) by itself.
 
 ---
 
@@ -742,6 +787,107 @@ It follows `Splitzy-App.html`. The dashboard is a new design Akash picked: float
 
 - Run `npm run dev`, log in at http://localhost:5173 and look at the dashboard.
 - Make the window narrow to see the phone version.
+
+---
+
+## 7. Groups and invite link
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+Create a group, share its link, and see friends join. Expenses and balances come later.
+
+### Plan
+
+- [x] Step 1 – Server: create, list and open a group, the invite link, and joining. With tests.
+- [x] Step 2 – "Create a group" and "Share the link" screens.
+- [x] Step 3 – The page a friend sees. After signing up or logging in they land in the group.
+- [x] Step 4 – Group page, groups list, and real group names on the dashboard islands.
+- [x] Step 5 – Full test on computer and phone sizes, on a separate test database.
+
+### Decisions
+
+Akash picked the island design and said to build it (22 Dec 2026).
+
+- Three types: Trip, Flat and Food. The brief only had Normal and Trip.
+- Anyone in the group can share the link. Only an admin can turn it off or make a new one
+  (Akash, 22 Dec 2026).
+- A link works for 7 days. A group can have up to 50 people.
+- The trip budget is optional and only for trips.
+
+### Step log
+
+**Designs – 22 Dec 2026**
+
+- Akash asked for groups and the invite link, with pictures to discuss first.
+- Each group gets its own 3D island. Each friend who joins stands on it.
+- Made outside the app. No app code changed.
+
+**Step 1: server – 22 Dec 2026**
+
+- You can create a group, list your groups, open one, and get its invite link.
+- A friend can preview the link and join. The preview shows first names only, never emails.
+- Joining twice does nothing. A full group (50) or an old link gives a clear message.
+- The others in the group get a notification when someone joins.
+- The database keeps only a scrambled copy of the link, so nobody can read links from it.
+- If `JWT_REFRESH_SECRET` is ever changed, old links stop and an admin makes a new one.
+- Main files: `server/src/modules/groups/`, `shared/src/constants.js`.
+- Checked: 45 server tests pass, 15 of them new, on a separate test database.
+
+**Step 2: create and share screens – 22 Dec 2026**
+
+- "Create a group": pick Trip, Flat or Food and type a name. The 3D island changes as you go,
+  and the name shows on its board.
+- "Share the link": WhatsApp, copy or QR code, with confetti after creating.
+- They open from the dashboard buttons and islands, the setup card, "Add expense" and the
+  welcome steps. The phone's Back button closes them.
+- Without 3D, a still picture of the island is shown.
+- Main files: `client/src/features/groups/`, `styles/app.css`.
+- Checked: 54 app tests, and the whole flow in a real browser at computer, small laptop and
+  phone sizes. Not tried on a real phone yet.
+
+**Step 3: the page a friend sees – 22 Dec 2026**
+
+- The link opens a page with the group's island, who invited you and who is in.
+- New people tap Join, sign up, and land in the group. People with an account log in instead.
+- An old, broken or turned-off link says "This link has expired". A full group says so.
+- Opening a link never joins you by itself. You always have to tap Join.
+- Main files: `JoinGroupPage.jsx`, `lib/pendingJoin.js`.
+
+**Step 4: group pages and dashboard – 22 Dec 2026**
+
+- Group page: the island with everyone on it, the member list and "Invite friends".
+- If you are looking at the group when a friend joins, they drop onto the island and a small
+  message says so.
+- Groups page: a card for each group. Dashboard: your three newest groups are the islands.
+- Admins can turn the link off or make a new one from "Invite friends".
+- Added a simple notifications page, so the red number on the bell goes away once you look.
+- The setup card disappears when all its steps are done.
+
+**Step 5: full test – 22 Dec 2026**
+
+- Checked in a real browser with several people at once, at computer and phone sizes, on a
+  separate test database: sign up and join, log in and join, join twice, link turned off,
+  a stranger opening the group, live join, no-3D version.
+- A QR code was read back by a scanner and gave the right link.
+- App (60), server (45) and shared (26) tests pass. Build works.
+- Not tested: a real phone, and live updates on splitzy.space.
+
+### How the QR code works
+
+- `ShareLink.jsx` gives the invite address to `QRCodeSVG` from the `qrcode.react` package,
+  which draws it. The QR holds only the link, nothing else.
+- The secret part of the link is made on the server in `groups.invite.js`.
+
+### Known gaps
+
+- Live updates on splitzy.space: the one-line `/socket.io` fix in `client/vercel.json` went out
+  with this. Not yet checked on the live site.
+- WhatsApp shows the normal Splitzy picture for every link, not the group's name.
+- Renaming, leaving, archiving and deleting a group are not built yet.
+
+### How to check
+
+- Run `npm run dev`, create a group, copy the link, and open it in a private window.
 
 ---
 

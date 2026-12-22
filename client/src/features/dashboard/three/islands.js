@@ -326,13 +326,18 @@ function foodIsland(M) {
   return { group: g };
 }
 
-/** Builds the whole world once. Call dispose() when leaving the page to free GPU memory. */
-export function buildWorld() {
+const BUILD = { trip: tripIsland, flat: flatIsland, food: foodIsland };
+
+/**
+ * Builds the whole world once: one island per entry in `kinds`, in that order. Call dispose()
+ * when leaving the page to free GPU memory.
+ */
+export function buildWorld(kinds = ['trip', 'flat', 'food']) {
   const M = makeMaterials();
   const gold = coinMaterials('gold');
   const root = new THREE.Group();
-  const trip = tripIsland(M);
-  const islands = [trip.group, flatIsland(M).group, foodIsland(M).group];
+  const built = kinds.map((kind) => BUILD[kind](M));
+  const islands = built.map((b) => b.group);
   const coins = islands.map(() => makeCoin(gold));
   const plane = aeroplane(M);
   const clouds = [
@@ -352,8 +357,8 @@ export function buildWorld() {
     coins,
     plane,
     clouds,
-    crowns: trip.crowns,
-    boat: trip.boat,
+    crowns: built.flatMap((b) => b.crowns ?? []),
+    boats: built.flatMap((b) => b.boat ?? []),
     gold,
     dispose() {
       const coinGeometry = coins[0].userData.mesh.geometry; // shared with the homepage

@@ -22,10 +22,17 @@ export const CATEGORIES = Object.freeze([
 export const BASE_CURRENCY = 'INR';
 export const CURRENCIES = Object.freeze(['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'THB', 'JPY']);
 
-export const GROUP_TYPES = Object.freeze({ NORMAL: 'normal', TRIP: 'trip', DIRECT: 'direct' });
+export const GROUP_TYPES = Object.freeze({
+  NORMAL: 'normal',
+  TRIP: 'trip',
+  FLAT: 'flat',
+  FOOD: 'food',
+  DIRECT: 'direct', // hidden two-person group; never picked by hand
+});
 export const MEMBER_ROLES = Object.freeze({ ADMIN: 'admin', MEMBER: 'member' });
 export const MEMBER_STATUSES = Object.freeze({ ACTIVE: 'active', LEFT: 'left' });
 export const MAX_GROUP_MEMBERS = 50;
+export const INVITE_DAYS = 7;
 
 export const SETTLEMENT_STATUSES = Object.freeze({
   PENDING: 'pending',

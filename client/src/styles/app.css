@@ -5,7 +5,7 @@
  * Colours follow the design system in the project brief. Light only for now: to add dark
  * mode later, give the --c-* values below a dark version.
  *
- * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard.
+ * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard, gr- = groups.
  */
 @layer app, theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
@@ -702,10 +702,25 @@
     top: 0;
     left: 0;
   }
+  .app-root .db-names {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 44px 0;
+  }
+  .app-root .db-names a {
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    background: #fff;
+  }
   .app-root .db-pins a {
     position: absolute;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    gap: 5px;
     min-height: 44px;
     padding: 0 19px;
     border-radius: 999px;
@@ -715,6 +730,12 @@
     pointer-events: auto;
     translate: -50% -50%;
     transition: all 0.25s var(--spring);
+  }
+  .db-pins a span {
+    overflow: hidden;
+    max-width: 150px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app-root .db-pins a.on {
     color: #fff;
@@ -730,6 +751,9 @@
     display: flex;
     justify-content: center;
     gap: 12px;
+  }
+  .db-two:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .db-two {
     display: grid;
@@ -881,6 +905,581 @@
     .app-root .db-sums .ui-badge {
       padding: 6px 10px;
       font-size: 12.5px;
+    }
+  }
+
+  /* ---------- groups ---------- */
+  .app-root .gr-sky {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(34% 34% at 82% 12%, #fff3cf, rgb(255 226 168 / 0.6) 34%, transparent 72%),
+      linear-gradient(180deg, #8fbcff, #c5dcff 45%, #ffe6d6 85%, #fff3e6);
+  }
+  .app-root .gr-still {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+    padding: 16px;
+  }
+  .gr-still img {
+    width: min(78%, 340px);
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .app-root .gr-still b {
+    max-width: 100%;
+    padding: 6px 18px;
+    border-radius: 12px;
+    font: 600 20px/1.3 var(--font-display);
+    overflow-wrap: anywhere;
+    color: var(--c-primary-deep);
+    background: #fff3e2;
+  }
+
+  .app-root .gr-modal {
+    width: min(980px, calc(100% - 48px));
+  }
+  .app-root .gr-modal .ui-modal-body {
+    align-content: center;
+    gap: 14px;
+    min-height: min(600px, calc(100dvh - 48px));
+    padding: 48px 40px 36px calc(52% + 40px);
+    text-align: left;
+  }
+  .app-root .gr-modal .gr-sky {
+    position: absolute;
+    inset: 0 48% 0 0;
+  }
+  .app-root .gr-modal h2 {
+    padding-bottom: 4px;
+    font-size: 38px;
+    overflow-wrap: anywhere;
+  }
+  .app-root .gr-side {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+  }
+  .gr-side p,
+  .gr-side small {
+    color: var(--c-muted);
+  }
+  .gr-side p {
+    font-size: 16px;
+  }
+  .gr-side small {
+    font-size: 13.5px;
+    text-align: center;
+  }
+  .app-root .gr-side .gr-error {
+    font-size: 14px;
+    color: var(--c-danger);
+  }
+  .gr-types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .gr-types legend {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .app-root .gr-types label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 8px 4px 12px;
+    border: 2px solid var(--c-line);
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--smooth);
+  }
+  .gr-types label:hover {
+    transform: translateY(-3px);
+  }
+  .app-root .gr-types label:has(:checked) {
+    border-color: var(--c-primary);
+    color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+  .gr-types label:has(:focus-visible) {
+    outline: 3px solid var(--color-dark-primary);
+    outline-offset: 2px;
+  }
+  .gr-types input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .gr-types img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+  }
+  .app-root .gr-whatsapp {
+    min-height: 54px;
+    font-size: 16px;
+    color: #fff;
+    background: #0f7a42;
+    box-shadow: 0 14px 26px -12px #0f7a42;
+  }
+  .app-root .gr-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 16px;
+    border-radius: 16px;
+    background: var(--c-primary-soft);
+  }
+  .gr-link span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--c-primary-deep);
+    user-select: all;
+  }
+  .app-root .gr-link button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: var(--c-primary);
+    background: #fff;
+  }
+  .gr-qr {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+
+  .app-root .gr-ask {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--c-soft);
+  }
+  .gr-ask p {
+    grid-column: 1 / -1;
+    font-size: 14.5px;
+  }
+  .gr-faces {
+    display: inline-flex;
+    align-items: center;
+  }
+  .app-root .gr-faces > * + * {
+    margin-left: -7px;
+  }
+  .app-root .gr-faces .ui-avatar {
+    font-size: 15px;
+    background: var(--face);
+    box-shadow: 0 0 0 3px #fff;
+  }
+  .app-root .gr-faces > b {
+    margin-left: 6px;
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .app-root .gr-type {
+    justify-self: start;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--c-primary-deep);
+    background: var(--c-primary-soft);
+  }
+  .app-root .gr-type-flat {
+    color: var(--c-pos);
+    background: var(--c-pos-soft);
+  }
+  .app-root .gr-type-food {
+    color: #92400e;
+    background: var(--c-neg-soft);
+  }
+
+  .app-root .gr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .gr-head h1 {
+    font-size: clamp(32px, 4vw, 44px);
+  }
+  .gr-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+    gap: 20px;
+  }
+  .app-root .gr-card {
+    display: grid;
+    align-content: start;
+    overflow: hidden;
+    border: 1px solid #e8ebf2;
+    border-radius: 28px;
+    background: var(--c-surface);
+    box-shadow: 0 24px 44px -34px rgb(22 32 58 / 0.5);
+    transition: transform 0.25s var(--smooth);
+  }
+  .gr-card:hover {
+    transform: translateY(-6px);
+  }
+  .gr-card-sky {
+    display: grid;
+    place-items: center;
+    height: 210px;
+    background: linear-gradient(180deg, #8fbcff, #c5dcff 45%, #ffe6d6 85%, #fff3e6);
+  }
+  .gr-card-sky img {
+    height: 204px;
+    transition: transform 0.4s var(--spring);
+  }
+  .gr-card:hover img {
+    transform: translateY(-6px) scale(1.06);
+  }
+  .app-root .gr-card-body {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 20px;
+  }
+  .gr-card-body > b {
+    font: 600 24px/1.15 var(--font-display);
+    overflow-wrap: anywhere;
+  }
+  .app-root .gr-card-body .gr-type {
+    justify-self: end;
+  }
+  .gr-card-body small {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--c-muted);
+  }
+  .app-root .gr-card-new {
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    min-height: 240px;
+    border: 2px dashed #b9c8ee;
+    font-weight: 700;
+    color: var(--c-primary);
+    background: transparent;
+    box-shadow: none;
+  }
+  .gr-card-new i {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--c-primary-soft);
+  }
+
+  .app-root .gr-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 380px;
+    border-radius: 32px;
+  }
+  .app-root .gr-banner .gr-sky,
+  .app-root .gr-invite-island .gr-sky {
+    position: absolute;
+    inset: 0;
+  }
+  .app-root .gr-banner-copy {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 16px;
+    width: 52%;
+    height: 100%;
+    padding: 0 0 0 44px;
+  }
+  .gr-banner h1 {
+    display: -webkit-box;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    font-size: clamp(38px, 4.6vw, 60px);
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .gr-banner .gr-still {
+    padding-left: 52%;
+  }
+  .app-root .gr-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .gr-empty img {
+    width: 150px;
+  }
+  .gr-empty h2 {
+    font-size: 26px;
+  }
+  .gr-empty p {
+    color: var(--c-muted);
+  }
+  .app-root .gr-members {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .gr-members li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 58px;
+  }
+  .app-root .gr-members li b {
+    margin-right: auto;
+    overflow-wrap: anywhere;
+  }
+  .app-root .gr-members .ui-avatar {
+    background: var(--face);
+  }
+  .app-root .gr-toast {
+    position: fixed;
+    z-index: 50;
+    top: 78px;
+    left: 50%;
+    max-width: calc(100% - 32px);
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--c-ink);
+    box-shadow: 0 24px 40px -16px rgb(0 0 0 / 0.6);
+    translate: -50%;
+    animation: ui-pop 0.5s var(--spring);
+  }
+  .app-root .nt-list {
+    display: grid;
+    padding: 10px;
+  }
+  .app-root .nt-list a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    font-weight: 600;
+  }
+  .app-root .nt-list a:hover {
+    background: var(--c-soft);
+  }
+  .nt-list i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+  .app-root .nt-list span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .nt-list small {
+    flex: none;
+    color: var(--c-muted);
+  }
+  .gr-problem {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 14px;
+    min-height: min(520px, 60dvh);
+    text-align: center;
+  }
+  .gr-problem h1 {
+    font-size: 34px;
+  }
+  .gr-problem p {
+    color: var(--c-muted);
+  }
+
+  .app-root.gr-invite {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    justify-items: center;
+    min-height: 100dvh;
+    padding: 26px 16px 32px;
+    isolation: isolate;
+    background: linear-gradient(180deg, #8fbcff, #c5dcff 45%, #ffe6d6 85%, #fff3e6);
+  }
+  .gr-invite > header {
+    z-index: 1;
+  }
+  .gr-invite > p {
+    align-self: center;
+    font-weight: 600;
+  }
+  .gr-invite-island {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 270px;
+  }
+  .app-root .gr-invite-island .gr-sky {
+    background: none;
+  }
+  .app-root.gr-invite > section {
+    grid-row: 3;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: min(480px, 100%);
+    padding: 28px 28px 24px;
+    border-radius: 32px;
+    text-align: center;
+    background: var(--c-surface);
+    box-shadow: 0 40px 80px -30px rgb(22 32 58 / 0.6);
+  }
+  .gr-invite section h1 {
+    font-size: clamp(34px, 5vw, 46px);
+    overflow-wrap: anywhere;
+  }
+  .gr-invite section p,
+  .gr-invite section small {
+    font-size: 15px;
+    color: var(--c-muted);
+  }
+  .app-root.gr-invite section .gr-error {
+    color: var(--c-danger);
+  }
+  .app-root.gr-invite small a {
+    display: block;
+    padding: 10px 0 0;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+  .gr-invite section .ui-btn {
+    width: 100%;
+    min-height: 54px;
+    font-size: 16px;
+  }
+  .gr-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    font-weight: 600;
+  }
+  .app-root.gr-invite > .gr-gone {
+    grid-row: 2;
+    align-self: center;
+  }
+  .gr-gone img {
+    width: 190px;
+    height: 190px;
+    object-fit: contain;
+    filter: grayscale(0.85) opacity(0.75);
+  }
+
+  @media (max-width: 859px) {
+    .gr-banner {
+      height: 440px;
+    }
+    .app-root .gr-banner-copy {
+      align-content: start;
+      gap: 10px;
+      width: auto;
+      padding: 22px;
+    }
+    .gr-banner h1 {
+      font-size: 34px;
+      -webkit-line-clamp: 2;
+    }
+    .app-root .gr-toast {
+      top: auto;
+      bottom: calc(100px + env(safe-area-inset-bottom));
+    }
+    .gr-banner .gr-still {
+      padding-left: 16px;
+    }
+    .gr-banner .ui-btn {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      left: 16px;
+    }
+    .app-root.gr-invite {
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .app-root .gr-modal {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+    }
+    .app-root .gr-modal .ui-modal-body {
+      grid-template: minmax(230px, 1fr) auto auto / minmax(0, 1fr);
+      align-content: stretch;
+      gap: 0;
+      min-height: 100%;
+      padding: 0;
+    }
+    .app-root .gr-modal .gr-sky {
+      position: relative;
+      inset: auto;
+    }
+    .app-root .gr-modal h2 {
+      position: relative;
+      z-index: 1;
+      margin-top: -28px;
+      padding: 24px 20px 12px;
+      border-radius: 28px 28px 0 0;
+      font-size: 31px;
+      background: var(--c-surface);
+    }
+    .app-root .gr-side {
+      gap: 13px;
+      padding: 0 20px calc(18px + env(safe-area-inset-bottom));
+    }
+    .app-root .gr-modal .ui-modal-x {
+      z-index: 2;
+      background: rgb(255 255 255 / 0.88);
+      color: var(--c-ink);
+    }
+    .app-root .db-names {
+      padding: 14px 22px 0;
+    }
+    .db-pins a span {
+      max-width: 92px;
+    }
+    .gr-types img {
+      width: 60px;
+      height: 60px;
     }
   }
 

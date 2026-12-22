@@ -2,7 +2,14 @@ import { body, param } from 'express-validator';
 import { GROUP_TYPES, MEMBER_ROLES } from '@splitzy/shared';
 import { idParam } from '../../middleware/validate.js';
 
-const budget = body('budgetPaise').optional({ values: 'null' }).isInt({ min: 1 }).toInt();
+// Direct (two-person) groups are made by the app, never picked.
+const PICKABLE_TYPES = Object.values(GROUP_TYPES).filter((t) => t !== GROUP_TYPES.DIRECT);
+
+const budget = body('budgetPaise')
+  .optional({ values: 'null' })
+  .isInt({ min: 1, max: Number.MAX_SAFE_INTEGER })
+  .withMessage('Enter a valid budget')
+  .toInt();
 
 export const createGroupRules = [
   body('name')
@@ -10,7 +17,7 @@ export const createGroupRules = [
     .trim()
     .isLength({ min: 1, max: 80 })
     .withMessage('Group name is required'),
-  body('type').optional().isIn([GROUP_TYPES.NORMAL, GROUP_TYPES.TRIP]),
+  body('type').optional().isIn(PICKABLE_TYPES),
   budget,
 ];
 

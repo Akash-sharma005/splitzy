@@ -5,6 +5,7 @@ export const qk = {
   friends: ['me', 'friends'],
   groups: ['groups'],
   group: (groupId) => ['groups', groupId],
+  invite: (groupId) => ['groups', groupId, 'invite'],
   expenses: (groupId) => ['groups', groupId, 'expenses'],
   expense: (groupId, expenseId) => ['groups', groupId, 'expenses', expenseId],
   balances: (groupId) => ['groups', groupId, 'balances'],

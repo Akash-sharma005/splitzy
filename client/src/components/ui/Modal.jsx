@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
 
-/** Native <dialog>: focus trapping and Esc-to-close for free. Clicking outside closes it too. */
-export function Modal({ open, onClose, title, art, children }) {
+/** Native <dialog>: focus trapping and Esc-to-close for free. Clicking outside closes it too. `className` changes the layout. */
+export function Modal({ open, onClose, title, art, className = '', children }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -16,7 +16,7 @@ export function Modal({ open, onClose, title, art, children }) {
   return (
     <dialog
       ref={ref}
-      className="ui-modal"
+      className={`ui-modal ${className}`}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose?.()}

@@ -153,7 +153,7 @@ function FirstGroup() {
       sub: 'A trip, a flat or an office lunch crew',
       tone: 'bg-[#ebf1fc] text-[#2557d6]',
       icon: 'M4 7h16v12H4zM9 7V5h6v2M12 11v4M10 13h4',
-      onClick: () => navigate('/app/groups'),
+      onClick: () => navigate('/app/groups?new'),
     },
     {
       key: 'join',

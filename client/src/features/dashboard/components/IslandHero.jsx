@@ -1,8 +1,11 @@
-import { Suspense, lazy, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { useGroups } from '../../groups/hooks.js';
+import { TYPES } from '../../groups/lib/groupTypes.js';
+import { dashboardIslands } from '../../groups/lib/people.js';
 import ThreeBoundary from '../../landing/components/ThreeBoundary.jsx';
 import { useOnScreen } from '../../landing/lib/motion.js';
 import { canUse3D } from '../../landing/lib/webgl.js';
@@ -12,18 +15,26 @@ import { JoinModal } from './JoinModal.jsx';
 // three.js is only downloaded when the 3D scene is actually shown.
 const IslandScene = lazy(() => import('../three/IslandScene.jsx'));
 
-// Same order as the islands in the 3D scene, left to right.
-const ISLANDS = ['Trip', 'Flat', 'Food'];
-
-/** Top of the dashboard for new users: three floating islands, one per kind of group. */
+/**
+ * Top of the dashboard: three floating islands. They are your newest groups; free places show
+ * the kinds of group you could start.
+ */
 export function IslandHero() {
   const { user } = useAuth();
+  const { data: groups, isPending } = useGroups();
+  const hasGroups = groups?.length > 0;
+  const islands = useMemo(() => dashboardIslands(groups ?? [], TYPES), [groups]);
+  // Kept the same between refetches, so the 3D world is only rebuilt when a kind changes.
+  const kindList = islands.map((i) => i.kind).join();
+  const kinds = useMemo(() => kindList.split(','), [kindList]);
   const box = useRef(null);
   const pins = useRef([]);
   const onScreen = useOnScreen(box);
   const [use3D] = useState(canUse3D);
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState(-1);
+  const [params] = useSearchParams();
+  const covered = params.has('new'); // "Create a group" is open on top, with its own 3D
   const [joining, setJoining] = useState(false);
 
   // No 3D (reduced motion, data saver, old phone): a still picture of the same islands.
@@ -36,31 +47,34 @@ export function IslandHero() {
 
   return (
     <section ref={box} className="db-hero" aria-labelledby="db-title">
-      {use3D ? (
+      {isPending ? null : use3D ? (
         <ThreeBoundary>
           <Suspense fallback={null}>
             <div className={`db-scene ${ready ? 'ready' : ''}`}>
               <IslandScene
+                key={kindList}
+                kinds={kinds}
                 hover={hover}
                 pins={pins}
-                paused={!onScreen}
+                paused={!onScreen || covered}
                 onReady={() => setReady(true)}
               />
             </div>
           </Suspense>
           <div className={`db-pins ${ready ? 'ready' : ''}`}>
-            {ISLANDS.map((name, i) => (
-              <div key={name} ref={(el) => (pins.current[i] = el)}>
+            {islands.map(({ key, label, to, isIdea }, i) => (
+              <div key={key} ref={(el) => (pins.current[i] = el)}>
                 <Link
-                  to="/app/groups"
-                  aria-label={`Start a ${name.toLowerCase()} group`}
+                  to={to}
+                  aria-label={isIdea ? `Start a ${label.toLowerCase()} group` : undefined}
                   className={hover === i ? 'on' : undefined}
                   onPointerEnter={() => setHover(i)}
                   onPointerLeave={() => setHover(-1)}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(-1)}
                 >
-                  {name}
+                  {isIdea && hasGroups && <Icon name="plus" size={16} />}
+                  <span>{label}</span>
                 </Link>
               </div>
             ))}
@@ -75,13 +89,32 @@ export function IslandHero() {
           {greetingFor(new Date().getHours())}, {firstName(user?.name)}
         </p>
         <h1 id="db-title">
-          Where’s your <em>first group?</em>
+          {isPending ? null : hasGroups ? (
+            <>
+              Where to <em>next?</em>
+            </>
+          ) : (
+            <>
+              Where’s your <em>first group?</em>
+            </>
+          )}
         </h1>
       </div>
+      {!use3D && hasGroups && (
+        <div className="db-names">
+          {islands
+            .filter((i) => !i.isIdea)
+            .map((i) => (
+              <Link key={i.key} to={i.to}>
+                {i.label}
+              </Link>
+            ))}
+        </div>
+      )}
       <div className="db-cta">
-        <Button to="/app/groups">
+        <Button to="?new">
           <Icon name="plus" size={20} />
-          Create your first group
+          {hasGroups ? 'New group' : 'Create your first group'}
         </Button>
         <Button variant="frost" onClick={() => setJoining(true)}>
           <Icon name="link" size={20} />

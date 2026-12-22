@@ -22,7 +22,8 @@ const groupSchema = new mongoose.Schema(
     members: {
       type: [memberSchema],
       validate: [
-        (v) => v.length <= MAX_GROUP_MEMBERS,
+        // People who left stay in the list, but don't take up a place.
+        (v) => v.filter((m) => m.status === MEMBER_STATUSES.ACTIVE).length <= MAX_GROUP_MEMBERS,
         `A group can have at most ${MAX_GROUP_MEMBERS} members`,
       ],
     },
@@ -32,7 +33,10 @@ const groupSchema = new mongoose.Schema(
       type: Number,
       validate: { validator: Number.isSafeInteger, message: 'Budget must be in paise' },
     },
+    // The link's token is made from inviteSeed + a server secret (see groups.invite.js), so it
+    // can be shown again later. The database alone is never enough to work out a link.
     inviteTokenHash: { type: String, default: null, select: false },
+    inviteSeed: { type: String, select: false },
     inviteExpiresAt: Date,
     isArchived: { type: Boolean, default: false },
     createdBy: { type: ObjectId, ref: 'User', required: true },

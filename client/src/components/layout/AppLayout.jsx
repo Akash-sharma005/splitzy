@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { useHideDevtools } from '../../app/devtoolsVisibility.js';
+import { GroupDialog } from '../../features/groups/components/GroupDialog.jsx';
 import { NavLinks } from './NavLinks.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
@@ -19,6 +20,7 @@ export function AppLayout() {
         </main>
       </div>
       <NavLinks className="sh-tabs" />
+      <GroupDialog />
     </div>
   );
 }

@@ -6,7 +6,9 @@ export const create = asyncHandler(async (req, res) =>
   created(res, await s.createGroup(req.user.id, req.body)),
 );
 export const list = asyncHandler(async (req, res) => ok(res, await s.listMyGroups(req.user.id)));
-export const get = asyncHandler(async (req, res) => ok(res, await s.getGroup(req.group)));
+export const get = asyncHandler(async (req, res) =>
+  ok(res, await s.getGroup(req.group, req.user.id)),
+);
 export const update = asyncHandler(async (req, res) =>
   ok(res, await s.updateGroup(req.group, req.user.id, req.body)),
 );
@@ -20,11 +22,14 @@ export const remove = asyncHandler(async (req, res) =>
   ok(res, await s.deleteGroup(req.group, req.user.id)),
 );
 
+export const getInvite = asyncHandler(async (req, res) =>
+  ok(res, await s.getInviteLink(req.group)),
+);
 export const resetInvite = asyncHandler(async (req, res) =>
-  ok(res, await s.resetInviteLink(req.group, req.user.id)),
+  ok(res, await s.resetInviteLink(req.group)),
 );
 export const disableInvite = asyncHandler(async (req, res) =>
-  ok(res, await s.disableInviteLink(req.group, req.user.id)),
+  ok(res, await s.disableInviteLink(req.group)),
 );
 export const previewInvite = asyncHandler(async (req, res) =>
   ok(res, await s.previewInvite(req.params.token)),

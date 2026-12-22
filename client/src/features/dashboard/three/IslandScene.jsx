@@ -27,18 +27,15 @@ const NARROW = {
   distance: (aspect) => Math.max(14.5, 8.6 / aspect),
 };
 // The coin above each island: [x offset, height].
-const COINS = [
-  [0, 2.75],
-  [-0.8, 2.35],
-  [0, 2.6],
-];
+const COINS = { trip: [0, 2.75], flat: [-0.8, 2.35], food: [0, 2.6] };
 
 /**
- * Dashboard 3D: a trip, a flat and a food island floating in the sky. They bob, rise when
+ * Dashboard 3D: three islands floating in the sky, one per entry in `kinds`
+ * ('trip', 'flat' or 'food'). They bob, rise when
  * pointed at (`hover` = 0, 1 or 2), and the world turns a little toward the mouse.
  * `pins` is a ref to three elements that are kept in front of their island.
  */
-export default function IslandScene({ hover, pins, paused, onReady }) {
+export default function IslandScene({ kinds, hover, pins, paused, onReady }) {
   return (
     <Canvas
       aria-hidden="true"
@@ -53,12 +50,12 @@ export default function IslandScene({ hover, pins, paused, onReady }) {
         requestAnimationFrame(() => onReady?.());
       }}
     >
-      <World hover={hover} pins={pins} />
+      <World kinds={kinds} hover={hover} pins={pins} />
     </Canvas>
   );
 }
 
-function World({ hover, pins }) {
+function World({ kinds, hover, pins }) {
   useRoomEnvironment();
   const { scene, size } = useThree();
   const root = useRef();
@@ -66,7 +63,7 @@ function World({ hover, pins }) {
   const lift = useRef([0, 0, 0]);
   const start = useRef(null);
   const point = useMemo(() => new THREE.Vector3(), []);
-  const world = useMemo(buildWorld, []);
+  const world = useMemo(() => buildWorld(kinds), [kinds]);
   const layout = size.width < 700 ? NARROW : WIDE;
 
   useEffect(() => {
@@ -113,7 +110,7 @@ function World({ hover, pins }) {
       island.scale.setScalar(layout.size * (1 + up * 0.07));
 
       const coin = world.coins[i];
-      const [dx, height] = COINS[i];
+      const [dx, height] = COINS[kinds[i]];
       coin.visible = !(layout === NARROW && i === 1); // it would sit behind the heading
       coin.scale.setScalar(0.36 * layout.size);
       coin.position.set(
@@ -136,7 +133,7 @@ function World({ hover, pins }) {
     });
 
     world.crowns.forEach((c, i) => (c.rotation.z = Math.sin(t * 1.2 + i) * 0.06));
-    world.boat.rotation.y = t * 0.5;
+    world.boats.forEach((b) => (b.rotation.y = t * 0.5));
     const a = t * 0.35 + 2.1;
     // On a phone it flies lower and further back, so it never crosses the heading.
     const [planeY, planeZ] = layout === NARROW ? [0.4, -4] : [3.3, -1];

@@ -4,11 +4,14 @@ import { Card } from '../../../components/ui/Card.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Confetti from '../../auth/components/Confetti.jsx';
+import { useGroups } from '../../groups/hooks.js';
 import { UpiModal } from './UpiModal.jsx';
 
-/** Three small steps to get going, with a ring that fills up. */
+/** Three small steps to get going, with a ring that fills up. Gone once they are all done. */
 export function SetupCard() {
   const { user } = useAuth();
+  const { data: groups } = useGroups();
+  const hasGroup = groups?.length > 0;
   const [editing, setEditing] = useState(false);
   const [party, setParty] = useState(false);
 
@@ -24,16 +27,19 @@ export function SetupCard() {
       ),
     },
     {
-      label: 'Create a group',
-      done: false,
+      label: hasGroup ? 'First group created' : 'Create a group',
+      done: hasGroup,
       action: (
-        <Button variant="soft" to="/app/groups" aria-label="Create a group">
+        <Button variant="soft" to="?new" aria-label="Create a group">
           Start
         </Button>
       ),
     },
   ];
   const done = steps.filter((s) => s.done).length;
+
+  // Nothing left to set up (but let the confetti finish first).
+  if (done === steps.length && !party) return null;
 
   return (
     <Card className="db-setup" aria-label="Get started">

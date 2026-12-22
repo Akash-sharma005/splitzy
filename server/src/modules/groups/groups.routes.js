@@ -18,6 +18,7 @@ router.post('/groups/:groupId/archive', requireGroupAdmin, c.archive);
 router.post('/groups/:groupId/unarchive', requireGroupAdmin, c.unarchive);
 router.delete('/groups/:groupId', requireGroupAdmin, c.remove);
 
+router.get('/groups/:groupId/invite-link', c.getInvite); // any member can share it
 router.post('/groups/:groupId/invite-link', requireGroupAdmin, c.resetInvite);
 router.delete('/groups/:groupId/invite-link', requireGroupAdmin, c.disableInvite);
 router.get('/invites/:token', inviteLimiter, validate(v.inviteTokenRules), c.previewInvite); // Public

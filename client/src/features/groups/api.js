@@ -8,6 +8,7 @@ export const groupsApi = {
   archive: (groupId) => api.post(`/groups/${groupId}/archive`),
   unarchive: (groupId) => api.post(`/groups/${groupId}/unarchive`),
   remove: (groupId) => api.delete(`/groups/${groupId}`),
+  invite: (groupId) => api.get(`/groups/${groupId}/invite-link`),
   resetInvite: (groupId) => api.post(`/groups/${groupId}/invite-link`),
   disableInvite: (groupId) => api.delete(`/groups/${groupId}/invite-link`),
   previewInvite: (token) => api.get(`/invites/${token}`),
