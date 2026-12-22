@@ -12,6 +12,8 @@ import { authErrorMessage } from '../../auth/lib/errors.js';
 import { BalanceList } from '../../balances/components/BalanceList.jsx';
 import { useSimplifiedBalances } from '../../balances/hooks.js';
 import { ExpenseList } from '../../expenses/components/ExpenseList.jsx';
+import { ConfirmCard } from '../../settlements/components/ConfirmCard.jsx';
+import { useSettlements } from '../../settlements/hooks.js';
 import { Faces } from '../components/Faces.jsx';
 import { GroupIsland } from '../components/GroupIsland.jsx';
 import { JoinToast } from '../components/JoinToast.jsx';
@@ -51,8 +53,9 @@ function GroupView({ group, money }) {
   const { user } = useAuth();
   const { state } = useLocation();
   const [params] = useSearchParams();
+  const { data: payments } = useSettlements(group.id);
   const wide = useMediaQuery('(min-width: 860px)');
-  const covered = ['invite', 'add', 'expense'].some((p) => params.has(p)); // a pop-up is open
+  const covered = ['invite', 'add', 'expense', 'pay', 'got'].some((p) => params.has(p)); // a pop-up is open
   const justTwo = group.type === GROUP_TYPES.DIRECT; // hidden group: nobody else can join
   const spent = money?.spentPaise > 0;
   const mine = money?.balances[user?.id] ?? 0;
@@ -89,6 +92,7 @@ function GroupView({ group, money }) {
         </div>
       </section>
 
+      <ConfirmCard groupId={group.id} />
       <div className="db-two ex-columns">
         {!money && (
           <Card className="gr-empty">
@@ -108,8 +112,15 @@ function GroupView({ group, money }) {
         )}
         {spent && <ExpenseList group={group} spentPaise={money.spentPaise} myId={user?.id} />}
         <div className="ex-side">
-          {spent && (
-            <BalanceList transfers={money.transfers} members={group.members} myId={user?.id} />
+          {/* Also when the expense was deleted after someone paid for it. */}
+          {(spent || money?.transfers.length > 0) && (
+            <BalanceList
+              transfers={money.transfers}
+              members={group.members}
+              myId={user?.id}
+              groupId={group.id}
+              payments={payments}
+            />
           )}
           <Card
             className="ex-members"

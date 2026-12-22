@@ -7,6 +7,7 @@ const PLUS = 'M12 6v12M6 12h12';
 const PEN = 'M5 19l1-4L16 5l3 3L9 18z';
 const BIN = 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13';
 const TICK = 'M5 12.5l4.5 4.5L19 7.5';
+const RUPEE = 'M7 5h10M7 10h10M9 5c8 0 8 9 0 9l7 6';
 /** Small badge on the photo: [colour class, icon]. */
 const BADGES = {
   expense_created: ['add', PLUS],
@@ -15,6 +16,9 @@ const BADGES = {
   expense_restored: ['add', PLUS],
   group_created: ['people', PLUS],
   member_joined: ['people', TICK],
+  settlement_requested: ['pay', RUPEE],
+  settlement_confirmed: ['add', TICK],
+  settlement_rejected: ['del', PLUS],
 };
 const clock = (date) =>
   new Date(date).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -47,7 +51,7 @@ export function ActivityRow({ entry, myId, color }) {
           <b>{who}</b> {did} <b>{what}</b>
         </span>
         <small>
-          {entry.expense && `${entry.group.name} · `}
+          {(entry.expense || entry.person) && `${entry.group.name} · `}
           {clock(entry.at)}
         </small>
       </span>

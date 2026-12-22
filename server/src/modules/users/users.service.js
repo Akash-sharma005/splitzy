@@ -69,10 +69,12 @@ export async function getFriends(userId) {
   const friends = new Map();
   for (const group of groups) {
     const isDirect = group.type === GROUP_TYPES.DIRECT;
-    if (isDirect && !usedDirect.has(String(group._id))) continue; // made, but still empty
+    const transfers = simplifyDebts(balances.get(String(group._id)));
+    // Made, but still empty. Money can be open without expenses: one was deleted after paying.
+    if (isDirect && !usedDirect.has(String(group._id)) && !transfers.length) continue;
 
     const mine = new Map();
-    for (const { from, to, amountPaise } of simplifyDebts(balances.get(String(group._id)))) {
+    for (const { from, to, amountPaise } of transfers) {
       if (to === me) mine.set(from, amountPaise);
       if (from === me) mine.set(to, -amountPaise);
     }

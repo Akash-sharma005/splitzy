@@ -39,7 +39,11 @@ export async function getExpenseHistory(group, expenseId) {
   }));
 }
 /** What each filter on the Activity page shows. */
-export const KINDS = { expenses: ['expense'], people: ['group', 'member'] };
+export const KINDS = {
+  expenses: ['expense'],
+  payments: ['settlement'],
+  people: ['group', 'member'],
+};
 
 /** Everything that happened in all my groups, newest first. `kind` is one of KINDS, or empty. */
 export async function listMyActivity(userId, { kind }, pagination) {
@@ -72,6 +76,9 @@ async function listEntries(groups, userId, kind, { page, limit, skip }) {
     const group = groupById.get(String(entry.group));
     const expense = expenseById.get(String(entry.targetId));
     const amount = entry.changes.find((c) => c.field === 'amountPaise');
+    // Payments: the other person. Taken from the entry, as a payment that was taken back is gone.
+    const otherId = entry.changes.find((c) => c.field === 'person')?.newValue;
+    const other = otherId && group.members.find((m) => String(m.user?._id) === String(otherId));
     return {
       id: entry._id,
       action: entry.action,
@@ -84,6 +91,10 @@ async function listEntries(groups, userId, kind, { page, limit, skip }) {
         amountPaise:
           amount?.newValue ?? (entry.action === 'expense_edited' ? undefined : expense.amountPaise),
         oldAmountPaise: amount?.oldValue,
+      }),
+      ...(other && {
+        person: { id: other.user._id, name: other.user.name },
+        amountPaise: amount?.newValue,
       }),
     };
   });

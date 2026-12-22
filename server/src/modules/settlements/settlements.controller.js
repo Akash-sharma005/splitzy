@@ -9,12 +9,15 @@ export const payInfo = asyncHandler(async (req, res) =>
 export const create = asyncHandler(async (req, res) =>
   created(res, await s.createSettlement(req.group, req.user.id, req.body)),
 );
-export const list = asyncHandler(async (req, res) =>
-  ok(
-    res,
-    await s.listSettlements(req.group, { status: req.query.status }, parsePagination(req.query)),
-  ),
-);
+export const list = asyncHandler(async (req, res) => {
+  const { items, meta } = await s.listSettlements(
+    req.group,
+    req.user.id,
+    { status: req.query.status },
+    parsePagination(req.query),
+  );
+  ok(res, items, { meta });
+});
 export const confirm = asyncHandler(async (req, res) =>
   ok(res, await s.confirmSettlement(req.group, req.user.id, req.params.id)),
 );

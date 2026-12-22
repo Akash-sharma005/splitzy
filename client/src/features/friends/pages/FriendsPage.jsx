@@ -60,7 +60,7 @@ function Friends({ list }) {
   const onIslands = list.slice(0, wide ? 5 : 4);
   const net = list.reduce((sum, f) => sum + f.balancePaise, 0);
 
-  const adding = params.has('add'); // the expense pop-up takes over
+  const adding = params.has('add') || params.has('pay'); // another pop-up takes over
   const friend = list.find((f) => f.id === friendId);
   const open = Boolean(friend) && !adding;
 

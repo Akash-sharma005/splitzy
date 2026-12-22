@@ -3,6 +3,7 @@ import { useRecentExpenses } from '../../expenses/hooks.js';
 import { BalanceScale } from '../components/BalanceScale.jsx';
 import { IslandHero } from '../components/IslandHero.jsx';
 import { RecentExpenses } from '../components/RecentExpenses.jsx';
+import { ConfirmCard } from '../../settlements/components/ConfirmCard.jsx';
 import { SetupCard } from '../components/SetupCard.jsx';
 import { useSummary } from '../hooks.js';
 
@@ -18,6 +19,7 @@ export default function DashboardPage() {
     <>
       <title>Dashboard · Splitzy</title>
       <IslandHero />
+      <ConfirmCard />
       {recent?.length > 0 ? (
         <div className="db-two db-money">
           <RecentExpenses expenses={recent} myId={user?.id} />

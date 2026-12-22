@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { SOCKET_EVENTS as E } from '@splitzy/shared';
-import { AFTER_EXPENSE, AFTER_JOIN, qk } from './queryKeys.js';
+import { AFTER_EXPENSE, AFTER_JOIN, AFTER_PAYMENT, qk } from './queryKeys.js';
 
 /**
  * Same origin; the auth cookie is sent with the handshake automatically.
@@ -24,14 +24,16 @@ export function bindSocketToQueries(socket, queryClient) {
   const invalidate = (...keys) =>
     keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
   const moneyChanged = () => invalidate(...AFTER_EXPENSE);
+  const paymentChanged = () => invalidate(...AFTER_PAYMENT);
 
   const handlers = {
     [E.EXPENSE_CREATED]: moneyChanged,
     [E.EXPENSE_UPDATED]: moneyChanged,
     [E.EXPENSE_DELETED]: moneyChanged,
-    [E.SETTLEMENT_REQUESTED]: () => invalidate(qk.pendingSettlements),
-    [E.SETTLEMENT_CONFIRMED]: moneyChanged,
-    [E.SETTLEMENT_REJECTED]: (p) => invalidate(qk.settlements(p.groupId)),
+    [E.SETTLEMENT_REQUESTED]: paymentChanged,
+    [E.SETTLEMENT_CONFIRMED]: paymentChanged,
+    [E.SETTLEMENT_REJECTED]: paymentChanged,
+    [E.SETTLEMENT_CANCELLED]: paymentChanged,
     [E.MEMBER_JOINED]: () => invalidate(...AFTER_JOIN),
     [E.BUDGET_ALERT]: ({ groupId }) => invalidate(qk.budget(groupId)),
     [E.NOTIFICATION_NEW]: () => invalidate(qk.notifications),

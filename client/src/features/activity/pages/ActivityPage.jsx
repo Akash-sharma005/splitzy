@@ -18,6 +18,7 @@ const PlaneScene = lazy(() => import('../three/PlaneScene.jsx'));
 const FILTERS = [
   { kind: undefined, label: 'All' },
   { kind: 'expenses', label: 'Expenses' },
+  { kind: 'payments', label: 'Payments' },
   { kind: 'people', label: 'People' },
 ];
 
@@ -45,7 +46,7 @@ export default function ActivityPage() {
       </section>
       <Card className="ex-list ac-card" aria-label="What happened">
         <div
-          className="ac-tabs"
+          className="ac-tabs ac-four"
           role="group"
           aria-label="Show"
           style={{ '--i': FILTERS.findIndex((f) => f.kind === kind) }}

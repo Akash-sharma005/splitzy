@@ -1,10 +1,11 @@
 import { Card } from '../../../components/ui/Card.jsx';
+import { Button } from '../../../components/ui/Button.jsx';
 import { rupees } from '../../../lib/money.js';
 import { nameIn, nameOf } from '../../expenses/lib/words.js';
 import { Faces } from '../../groups/components/Faces.jsx';
 
-/** The fewest payments that settle the group. Paying from here comes with settling up. */
-export function BalanceList({ transfers, members, myId }) {
+/** The fewest payments that settle the group. Mine have a Pay button. */
+export function BalanceList({ transfers, members, myId, groupId, payments = [] }) {
   const face = (person) => (
     <Faces
       people={[person]}
@@ -15,12 +16,14 @@ export function BalanceList({ transfers, members, myId }) {
       size={44}
     />
   );
+  const waiting = (from, to) =>
+    payments.some((p) => p.status === 'pending' && p.from.id === from.id && p.to.id === to.id);
   return (
     <Card title="Who pays whom" className="ex-pays">
       {transfers.length === 0 && <p className="ex-settled">Everyone is settled up</p>}
       <ul>
         {transfers.map(({ from, to, amountPaise }) => (
-          <li key={from.id + to.id}>
+          <li key={from.id + to.id} className={waiting(from, to) ? 'st-wait' : undefined}>
             {face(from)}
             <span className="ex-arrow">
               <strong className={to.id === myId ? 'pos' : from.id === myId ? 'neg' : undefined}>
@@ -32,6 +35,14 @@ export function BalanceList({ transfers, members, myId }) {
             <small>
               {nameOf(from, myId)} {from.id === myId ? 'pay' : 'pays'} {nameIn(to, myId)}
             </small>
+            {from.id === myId &&
+              (waiting(from, to) ? (
+                <Button variant="soft" to={`?pay=${groupId}.${to.id}`}>
+                  Waiting for {nameIn(to, myId)}
+                </Button>
+              ) : (
+                <Button to={`?pay=${groupId}.${to.id}`}>Pay {rupees(amountPaise)}</Button>
+              ))}
           </li>
         ))}
       </ul>

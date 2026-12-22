@@ -23,6 +23,7 @@ All code lives on one GitHub branch: `main`.
 | 7   | Groups and invite link | In progress | – |
 | 8   | Expenses and who pays whom | In progress | – |
 | 9   | Dashboard expenses, Friends and Activity | In progress | – |
+| 10  | Settle up | In progress | – |
 
 ## Working on now
 
@@ -34,13 +35,15 @@ All code lives on one GitHub branch: `main`.
   trying it on the live site.
 - **8. Expenses and who pays whom:** Built and tested (22 Dec 2026). Akash approved
   pushing it to main.
-- **9. Dashboard expenses, Friends and Activity:** Built and tested (22 Dec 2026). Akash
-  approved pushing it to main.
+- **9. Dashboard expenses, Friends and Activity:** Built, tested and live (22 Dec 2026). Akash
+  is trying it on the live site.
+- **10. Settle up:** Built and tested (22 Dec 2026). Akash approved pushing it to main. A real ₹1
+  payment on a phone still has to be tried.
 
 ## Next
 
-1. Settling up: pay with UPI, then the other person confirms.
-2. Group settings: rename, leave, archive and delete a group.
+1. Group settings: rename, leave, archive and delete a group.
+2. Reminders for people who owe money.
 3. The rest of the app shell: a drop-down list on the bell.
 
 ---
@@ -1076,13 +1079,101 @@ and `groups`.
 
 ### Known gaps
 
-- Activity has no Payments filter yet. It comes with settling up.
+- The Payments filter in Activity was added later, with settling up (section 10).
 - Without 3D, the Activity banner is just the sky.
 
 ### How to check
 
 - Run `npm run dev`, then open Dashboard, Friends and Activity.
 - On Friends, tap someone, press "Add expense with ..." and see the total change.
+- Run `npm test`.
+
+---
+
+## 10. Settle up
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+Pay a friend by UPI or in cash. The friend says "Yes, got it", and only then the balance clears.
+
+**Where the code is:** `client/src/features/settlements/`, `server/src/modules/settlements/` and
+`shared/src/upi.js`.
+
+### Plan
+
+- [x] Designs – Akash approved them (22 Dec 2026).
+- [x] Step 1 – Server: pay, confirm, not received, take back.
+- [x] Step 2 – Screens: pay, waiting, the "Did you get it?" card, all settled.
+- [x] Step 3 – Payments in Activity and in the notifications.
+- [x] Step 4 – Full test with two people on a separate test database.
+- [ ] Step 5 – Try a real ₹1 payment on a phone.
+
+### Step log
+
+**Step 1: server – 22 Dec 2026**
+
+- A payment starts as "waiting". Only the person who was paid can say yes or no, and only the
+  payer can take it back. Tapping twice counts once.
+- You can pay a part, but never more than you owe. Only one payment to the same person can wait
+  at a time in a group. The database makes sure of that with a new index on `settlements`.
+- The payment, its activity line and its notification are saved together or not at all.
+- UPI links moved from the server to `shared/src/upi.js`, so the QR code always has the amount
+  you typed.
+- Fixed on the way: money between two friends stayed hidden if the only expense was deleted
+  after paying for it.
+- Main files: `settlements.service.js`, `settlement.model.js`, `activity.service.js`,
+  `users.service.js`, `upi.js`.
+- Checked: 12 new tests in `settlements.test.js` and 4 in `upi.test.js`.
+
+**Step 2: screens – 22 Dec 2026**
+
+- "Pay" is on your own rows in "Who pays whom", and in a friend's pop-up.
+- Two islands and one gold coin show where the money is: with the payer, on a cloud while
+  waiting, and on the other island when it arrived. Then a bridge joins the islands.
+- On a computer you scan a QR code. On a phone you tap Google Pay, PhonePe or Paytm.
+- "Did you get it?" shows on the dashboard and on the group page.
+- Main files: `SettleDialog.jsx`, `ConfirmCard.jsx`, `SettleScene.jsx`, `BalanceList.jsx`,
+  `FriendDetail.jsx`, `app.css`. The old unused `PayCard.jsx` and `UpiButtons.jsx` are removed.
+
+**Step 3: activity and notifications – 22 Dec 2026**
+
+- Activity has a Payments filter: who paid, who got it, who didn't, and what was taken back.
+- The other person gets a notification, and open pages update by themselves.
+- Main files: `words.js`, `ActivityRow.jsx`, `ActivityPage.jsx`, `NotificationsPage.jsx`,
+  `socket.js`.
+
+**Step 4: full test – 22 Dec 2026**
+
+- Two people in real browsers, one on a computer and one at phone size: part payment, "Not yet",
+  try again, cash, taking it back, answering twice, old links, and a friend without a UPI ID.
+  Each step showed up live for the other person.
+- The QR code was read back and had the right UPI ID and amount.
+- App (84), server (76) and shared (30) tests pass. Build works.
+- Not tested: a real UPI payment, a real phone, and the live site.
+- Akash approved pushing it to main, including the new index in Atlas (22 Dec 2026).
+
+### How it works
+
+- Splitzy never touches the money. You pay in your own UPI app, then tap "I've paid".
+- Balance = what you paid − your share + payments that others confirmed − payments you confirmed.
+  Nothing extra is stored.
+
+### Decisions
+
+- Akash approved building it as designed (22 Dec 2026).
+- The phone buttons open the app without an amount. Other developers report that Google Pay
+  refuses links with an amount to a personal UPI ID. The ID is copied too, just in case.
+
+### Known gaps
+
+- No reminders yet.
+- The person who got the money can't record a payment themselves yet.
+- Paying one friend for several groups at once is not possible yet: it is one payment per group.
+
+### How to check
+
+- Run `npm run dev` and log in as two people in two browsers.
+- Add an expense, press "Pay", then "I've paid". Press "Yes, got it" as the other person.
 - Run `npm test`.
 
 ---

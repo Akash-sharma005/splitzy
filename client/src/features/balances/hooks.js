@@ -8,6 +8,7 @@ export const useSimplifiedBalances = (groupId) =>
   useQuery({
     queryKey: [...qk.balances(groupId), 'simplified'],
     queryFn: () => balancesApi.simplified(groupId),
+    enabled: Boolean(groupId),
   });
 export const useMyBalances = (groupId) =>
   useQuery({ queryKey: [...qk.balances(groupId), 'me'], queryFn: () => balancesApi.mine(groupId) });

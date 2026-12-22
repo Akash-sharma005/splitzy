@@ -18,6 +18,8 @@ export function FriendDetail({ friend, color }) {
   const direct = useDirectGroup();
   const total = friend.balancePaise;
 
+  const owe = friend.groups.filter((g) => g.balancePaise < 0);
+
   return (
     <div className="gr-side">
       <div className="ex-net fr-big">
@@ -49,7 +51,14 @@ export function FriendDetail({ friend, color }) {
           {authErrorMessage(direct.error)}
         </p>
       )}
+      {owe.map((g) => (
+        <Button key={g.id} to={`?pay=${g.id}.${friend.id}`}>
+          Pay {rupees(-g.balancePaise)}
+          {owe.length + friend.groups.length > 2 && ` for ${g.name}`}
+        </Button>
+      ))}
       <Button
+        variant={owe.length ? 'soft' : 'primary'}
         loading={direct.isPending}
         onClick={() =>
           direct.mutate(friend.id, { onSuccess: (group) => navigate(`?add=${group.id}`) })

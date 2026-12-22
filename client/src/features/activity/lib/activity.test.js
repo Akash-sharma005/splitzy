@@ -20,6 +20,12 @@ describe('activity', () => {
     expect(sayActivity({ ...joined, action: 'something_new' }, 'me').did).toBe('updated');
   });
 
+  test('says who paid whom', () => {
+    const paid = { action: 'settlement_requested', actor, group, person: { id: 'me', name: 'Me' } };
+    expect(sayActivity(paid, 'me')).toEqual({ who: 'Priya', did: 'paid', what: 'you' });
+    expect(activityLink(paid)).toBe('/app/groups/g');
+  });
+
   test('opens the expense, or the group', () => {
     expect(activityLink({ group, expense: { id: 'e' } })).toBe('/app/groups/g?expense=e');
     expect(activityLink({ group })).toBe('/app/groups/g');

@@ -10,6 +10,9 @@ const ICONS = {
   expense_added: 'receipt',
   expense_edited: 'receipt',
   expense_deleted: 'receipt',
+  settlement_requested: 'rupee',
+  settlement_confirmed: 'check',
+  settlement_rejected: 'rupee',
 };
 
 /** The latest news, newest first. Opening the page marks everything as read. */

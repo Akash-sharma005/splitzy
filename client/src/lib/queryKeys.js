@@ -21,5 +21,7 @@ export const qk = {
 
 /** Everything an expense changes. `groups` covers each group's own lists and balances too. */
 export const AFTER_EXPENSE = [qk.groups, qk.summary, qk.friends, qk.recentExpenses, qk.activity];
+/** Everything a payment changes. */
+export const AFTER_PAYMENT = [...AFTER_EXPENSE, qk.pendingSettlements];
 /** Everything a new group, or someone joining one, changes. */
 export const AFTER_JOIN = [qk.groups, qk.friends, qk.activity];

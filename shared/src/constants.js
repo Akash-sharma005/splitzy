@@ -83,6 +83,7 @@ export const SOCKET_EVENTS = Object.freeze({
   SETTLEMENT_REQUESTED: 'settlement:requested',
   SETTLEMENT_CONFIRMED: 'settlement:confirmed',
   SETTLEMENT_REJECTED: 'settlement:rejected',
+  SETTLEMENT_CANCELLED: 'settlement:cancelled',
   MEMBER_JOINED: 'member:joined',
   BUDGET_ALERT: 'budget:alert',
   NOTIFICATION_NEW: 'notification:new',

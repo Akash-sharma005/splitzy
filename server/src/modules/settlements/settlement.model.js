@@ -30,5 +30,10 @@ const settlementSchema = new mongoose.Schema(
 // Only CONFIRMED settlements count in balances.
 settlementSchema.index({ group: 1, status: 1 });
 settlementSchema.index({ to: 1, status: 1 });
+// One payment at a time waits for an answer between two people in a group.
+settlementSchema.index(
+  { group: 1, from: 1, to: 1 },
+  { unique: true, partialFilterExpression: { status: SETTLEMENT_STATUSES.PENDING } },
+);
 
 export const Settlement = mongoose.model('Settlement', settlementSchema);
