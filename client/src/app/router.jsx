@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import {
   Navigate,
   Outlet,
@@ -10,7 +10,7 @@ import {
 import { AppLayout } from '../components/layout/AppLayout.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import AuthLayout from '../features/auth/components/AuthLayout.jsx';
-import { safeRedirect } from '../features/auth/lib/redirect.js';
+import { isDashboardLink, leaveAuthPageTo } from '../features/auth/lib/redirect.js';
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage.jsx';
 import LoginPage from '../features/auth/pages/LoginPage.jsx';
 import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage.jsx';
@@ -30,33 +30,38 @@ import NotFoundPage from './NotFoundPage.jsx';
 // The homepage is lazy-loaded: its 3D and animation libraries are only downloaded on /.
 const LandingPage = lazy(() => import('../features/landing/pages/LandingPage.jsx'));
 
+/** Pages after login. Anyone logged out sees the homepage first, not the login form. */
 function ProtectedRoute() {
   const { user, isLoading } = useAuth();
-  const location = useLocation();
   if (isLoading) return <div className="page-loading">Loading…</div>;
-  if (!user)
-    return (
-      <Navigate
-        to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-        replace
-      />
-    );
+  if (!user) return <Navigate to="/" replace />;
   return <Outlet />;
 }
 
 /**
- * Login/signup pages send logged-in users on: to ?redirect (a Splitzy page) if there is one,
- * else new accounts (from /signup) to the welcome steps and everyone else to the dashboard.
+ * Login/signup pages. People who log in or sign up here go on to the app; people who were
+ * already logged in and opened a shared link go to the homepage (see leaveAuthPageTo).
  */
 function GuestRoute() {
   const { user, isLoading } = useAuth();
   const [params] = useSearchParams();
-  const { pathname } = useLocation();
-  if (isLoading) return null;
-  if (!user) return <Outlet />;
+  const { pathname, key } = useLocation();
+  const [wasGuest, setWasGuest] = useState(false);
   const redirect = params.get('redirect');
-  const to = !redirect && pathname === '/signup' ? '/welcome' : safeRedirect(redirect);
-  return <Navigate to={to} replace />;
+  const openedDirectly = key === 'default'; // React Router's key for the first page opened
+
+  if (isLoading) return null;
+  if (!user) {
+    if (openedDirectly && isDashboardLink(redirect)) return <Navigate to="/" replace />;
+    if (!wasGuest) setWasGuest(true);
+    return <Outlet />;
+  }
+  return (
+    <Navigate
+      to={leaveAuthPageTo({ justEntered: wasGuest, openedDirectly, pathname, redirect })}
+      replace
+    />
+  );
 }
 
 /** Old addresses (/dashboard, /groups/…) keep working: emails and bookmarks still use them. */

@@ -47,8 +47,12 @@ export default function LandingNav({ user }) {
     <header
       className={`l-nav${dark ? ' is-dark' : ''}${dark && atTop ? ' is-top' : ''}${hidden ? ' is-hidden' : ''}`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-gutter-lg px-gutter-lg py-gutter-md">
-        <a href="#top" className="flex items-center rounded-sm" aria-label="Splitzy, back to top">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-gutter-sm px-gutter-md sm:gap-gutter-lg sm:px-gutter-lg py-gutter-md">
+        <a
+          href="#top"
+          className="flex shrink-0 items-center rounded-sm"
+          aria-label="Splitzy, back to top"
+        >
           <SplitzyLogo tone={dark ? 'dark' : 'light'} />
         </a>
 
@@ -62,13 +66,13 @@ export default function LandingNav({ user }) {
 
         <div className="flex items-center gap-gutter-md">
           {!user && (
-            <Link to="/login" className={`${linkCls} hidden sm:inline`}>
+            <Link to="/login" className={`${linkCls} whitespace-nowrap`}>
               Log in
             </Link>
           )}
           <Link
             to={user ? '/app' : '/signup'}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-light-primary px-gutter-lg py-2.5 font-label text-label-lg text-light-on-primary shadow-sm transition-transform duration-state-change hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-light-primary whitespace-nowrap px-gutter-md py-2.5 sm:px-gutter-lg font-label text-label-lg text-light-on-primary shadow-sm transition-transform duration-state-change hover:-translate-y-0.5"
           >
             {user ? 'Open dashboard' : 'Get started'}
           </Link>

@@ -714,11 +714,28 @@ It follows `Splitzy-App.html`. The dashboard is a new design Akash picked: float
 - Nothing needed fixing. Client (42), shared (26) and server (30) tests pass.
 - Not tested: a real iPhone or Android phone, and real emails.
 
+**Homepage first – 22 Dec 2026**
+
+- Akash tested on a phone and asked: anyone who opens a Splitzy link should see the homepage
+  first, not the login page or the dashboard.
+- Logged out: a dashboard link now opens the homepage. Before, it opened the login page.
+- Already logged in: opening a shared login or signup link shows the homepage, with an
+  "Open dashboard" button.
+- After you sign up or log in yourself, you still go to the welcome steps or the dashboard.
+- Password reset and group invite links still open their own page. Log out now ends on the
+  homepage.
+- Phones now show "Log in" in the homepage menu. It was hidden there before.
+- Main files: `app/router.jsx`, `features/auth/lib/redirect.js`, `LandingNav.jsx`.
+- Checked: 47 client tests, and all these links in a browser, logged in and logged out, on
+  computer and phone sizes.
+
 ### Known gaps
 
 - "Create your first group" opens a "Coming soon" page until groups are built.
 - The balance shows ₹0.00 for everyone, because nobody can have a group yet. Connect it to
   real balances when those are built (`DashboardPage.jsx`).
+- A logged-out person who opens a link to one page (say a group) goes to the dashboard after
+  logging in, not back to that page. Look at this again when notification emails exist.
 - Light colours only. Dark mode can be added later in `styles/app.css`.
 
 ### How to check
