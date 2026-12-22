@@ -38,7 +38,8 @@ describe('welcome email', () => {
     expect(email.subject).toBe('Welcome to Splitzy, Kabir!');
     expect(email.text).toContain(`${appUrl}/dashboard`);
     expect(email.html).toContain(`href="${appUrl}/dashboard"`);
-    expect(email.html).toContain('Open Splitzy');
+    expect(email.html).toContain('Explore Splitzy');
+    expect(email.html).not.toContain('Open Splitzy');
   });
 
   test('a name with HTML in it cannot break the email', () => {

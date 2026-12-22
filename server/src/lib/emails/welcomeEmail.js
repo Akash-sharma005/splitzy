@@ -15,7 +15,7 @@ export function welcomeEmail({ name, appUrl }) {
     '',
     line,
     '',
-    `Open Splitzy: ${dashboard}`,
+    `Explore Splitzy: ${dashboard}`,
     '',
     'Team Splitzy',
   ].join('\n');
@@ -25,7 +25,7 @@ export function welcomeEmail({ name, appUrl }) {
     heading: `Welcome, ${firstName}! 👋`,
     bodyHtml: `
       <p style="margin:0 0 28px;">${escapeHtml(line)}</p>
-      <p style="margin:0 0 28px;">${button('Open Splitzy', dashboard)}</p>
+      <p style="margin:0 0 28px;">${button('Explore Splitzy', dashboard)}</p>
       <p style="margin:0;color:${C.muted};font-size:14px;">Team Splitzy</p>`,
   });
 
