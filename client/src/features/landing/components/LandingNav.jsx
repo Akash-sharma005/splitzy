@@ -67,7 +67,7 @@ export default function LandingNav({ user }) {
             </Link>
           )}
           <Link
-            to={user ? '/dashboard' : '/signup'}
+            to={user ? '/app' : '/signup'}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-light-primary px-gutter-lg py-2.5 font-label text-label-lg text-light-on-primary shadow-sm transition-transform duration-state-change hover:-translate-y-0.5"
           >
             {user ? 'Open dashboard' : 'Get started'}

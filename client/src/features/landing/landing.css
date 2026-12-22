@@ -1,14 +1,13 @@
 /*
  * Homepage styles. Tailwind is loaded WITHOUT its global reset (preflight), so the
  * app pages (login, signup, dashboard) keep their current look. A small reset is
- * scoped to .landing-root instead. Utilities are generated only from the landing folder.
+ * scoped to .landing-root instead. Utilities are generated from all of src (see below).
  */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @import '../../styles/theme.css';
-@source './';
-@source '../auth'; /* same utilities as auth.css, see the note there */
+@source '../../'; /* same utilities as auth.css, see the note there */
 
 @import '@fontsource-variable/fraunces/full.css';
 @import '@fontsource/plus-jakarta-sans/400.css';

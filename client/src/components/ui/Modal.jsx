@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { Icon } from './Icon.jsx';
 
-/** Native <dialog>: focus trapping and Esc-to-close for free. */
-export function Modal({ open, onClose, title, children }) {
+/** Native <dialog>: focus trapping and Esc-to-close for free. Clicking outside closes it too. */
+export function Modal({ open, onClose, title, art, children }) {
   const ref = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -12,14 +14,24 @@ export function Modal({ open, onClose, title, children }) {
   }, [open]);
 
   return (
-    <dialog ref={ref} className="modal" onClose={onClose}>
-      <header className="card-header">
-        <h2>{title}</h2>
-        <button className="btn btn-ghost" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
-      </header>
-      {children}
+    <dialog
+      ref={ref}
+      className="ui-modal"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose?.()}
+    >
+      {/* Only drawn while open, so forms inside start fresh each time. */}
+      {open && (
+        <div className="ui-modal-body">
+          <button type="button" className="ui-modal-x" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={20} />
+          </button>
+          {art}
+          <h2 id={titleId}>{title}</h2>
+          {children}
+        </div>
+      )}
     </dialog>
   );
 }

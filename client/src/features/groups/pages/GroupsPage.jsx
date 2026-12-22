@@ -4,7 +4,8 @@ export default function GroupsPage() {
   return (
     <Placeholder
       title="Groups"
-      todo={['List with GroupCard (useGroups)', 'Create group / trip with optional budget']}
+      icon="groups"
+      line="Your trips, flats and food crews will live here."
     />
   );
 }

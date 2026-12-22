@@ -67,7 +67,7 @@ export default function Hero({ user }) {
             one tap with prefilled UPI links and a two-step confirm.
           </p>
           <div className="x-ctas">
-            <Link to={user ? '/dashboard' : '/signup'} className="x-btn x-btn-p rounded-full">
+            <Link to={user ? '/app' : '/signup'} className="x-btn x-btn-p rounded-full">
               <span>{user ? 'Open dashboard' : 'Get started — it’s free'}</span>
               <i>→</i>
             </Link>

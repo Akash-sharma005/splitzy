@@ -1,19 +1,18 @@
 /*
  * Styles for the login and signup pages. Like the homepage, Tailwind is loaded without
  * its global reset; a small reset is scoped to .auth-root so other pages are untouched.
- * Utilities are generated only from this folder.
+ * Utilities are generated from all of src (see the note below).
  */
 @layer app, theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @import '../../styles/theme.css';
 /*
- * Both Tailwind entries (this file and landing/landing.css) scan BOTH folders, so they make
- * the same utilities in the same order. Otherwise, after visiting the homepage, its later
+ * All Tailwind entries (this file, landing/landing.css and styles/app.css) scan ALL of src,
+ * so they make the same utilities in the same order. Otherwise, after visiting the homepage, its later
  * stylesheet's plain utilities (e.g. .hidden, .flex-col) beat our wide-screen variants.
  */
-@source './';
-@source '../landing';
+@source '../../';
 
 @import '@fontsource-variable/fraunces/full.css';
 @import '@fontsource/plus-jakarta-sans/400.css';

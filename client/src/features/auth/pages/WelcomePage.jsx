@@ -153,7 +153,7 @@ function FirstGroup() {
       sub: 'A trip, a flat or an office lunch crew',
       tone: 'bg-[#ebf1fc] text-[#2557d6]',
       icon: 'M4 7h16v12H4zM9 7V5h6v2M12 11v4M10 13h4',
-      onClick: () => navigate('/groups'),
+      onClick: () => navigate('/app/groups'),
     },
     {
       key: 'join',
@@ -169,7 +169,7 @@ function FirstGroup() {
       sub: 'Open your dashboard',
       tone: 'bg-[#fef3c7] text-[#b45309]',
       icon: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
-      onClick: () => navigate('/dashboard'),
+      onClick: () => navigate('/app'),
     },
   ];
 

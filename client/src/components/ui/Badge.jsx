@@ -1,3 +1,4 @@
+/** Small label. Tones: neutral, info (blue), success (mint), warn (amber), danger (red). */
 export function Badge({ tone = 'neutral', children }) {
-  return <span className={`badge badge-${tone}`}>{children}</span>;
+  return <span className={`ui-badge ui-badge-${tone}`}>{children}</span>;
 }

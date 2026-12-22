@@ -1,15 +1,14 @@
-import { useParams } from 'react-router-dom';
+import { Button } from '../../../components/ui/Button.jsx';
 import { Placeholder } from '../../../components/ui/Placeholder.jsx';
+import '../../../styles/app.css';
 
+/** Opened from an invite link. Public: people may not have an account yet. */
 export default function JoinGroupPage() {
-  const { token } = useParams();
   return (
-    <Placeholder
-      title="Join group"
-      todo={[
-        `Preview invite ${token.slice(0, 6)}… (useInvitePreview)`,
-        'Log in / sign up with ?redirect=, then useJoinGroup',
-      ]}
-    />
+    <main className="app-root sh-alone">
+      <Placeholder title="Join a group" icon="link" line="Joining with a link is on its way.">
+        <Button to="/app">Go to Splitzy</Button>
+      </Placeholder>
+    </main>
   );
 }

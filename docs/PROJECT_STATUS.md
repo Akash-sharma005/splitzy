@@ -6,7 +6,7 @@ If the chat history or a laptop is ever lost, start here.
 How to keep this file up to date is explained in `AGENTS.md`.
 All code lives on one GitHub branch: `main`.
 
-**Last updated:** 20 Dec 2026
+**Last updated:** 22 Dec 2026
 
 ---
 
@@ -19,6 +19,7 @@ All code lives on one GitHub branch: `main`.
 | 3   | Signup and login | Done   | 20 Dec 2026        |
 | 4   | Emails with Amazon SES | In progress | – |
 | 5   | Deploy (Vercel + Render) | In progress | – |
+| 6   | App shell and dashboard | In progress | – |
 
 ## Working on now
 
@@ -26,11 +27,12 @@ All code lives on one GitHub branch: `main`.
   (tested 20 Dec 2026). Reminder emails come later, once groups and balances exist.
 
 - **5. Deploy:** The server is live on Render. Next: the app on Vercel (step 4 onwards).
+- **6. App shell and dashboard:** Built and tested. Akash is trying it on the live site.
 
 ## Next
 
-1. The app shell for logged-in pages (Prompt 0).
-2. Then groups, expenses, balances and settlements, in the order the brief gives.
+1. Finish the app shell (notification list and small pop-up messages).
+2. Then groups first (so "Create your first group" really works), expenses, balances and settlements, in the order the brief gives.
 
 ---
 
@@ -642,6 +644,87 @@ Put Splitzy online so it can be opened from any phone or laptop.
   that takes about a minute.
 - Requests now pass through Vercel and Render, so the login rate limiter may see Vercel's
   address instead of each user's. Check and fix this after the first deploy.
+
+---
+
+## 6. App shell and dashboard
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+The frame around every page after login: menu, top bar and phone bottom bar.
+It follows `Splitzy-App.html`. The dashboard is a new design Akash picked: floating 3D islands.
+
+**Where the code is:** `client/src/components/` (menus and shared pieces),
+`client/src/features/dashboard/`, `client/src/styles/app.css`.
+
+### Plan
+
+- [x] Step 1 – Colours, fonts and shared pieces (buttons, cards, pop-ups).
+- [x] Step 2 – Left menu and top bar on a computer, bottom bar on a phone.
+- [x] Step 3 – New page addresses under `/app`. Old links like `/dashboard` still work.
+- [x] Extra – Dashboard with floating islands (moved forward because Akash asked for it).
+- [ ] Step 4 – Notification list and small pop-up messages (log out is done).
+- [x] Step 5 – Full test on computer and phone sizes.
+
+### Decisions
+
+- Phone: a small profile photo in the top bar opens your profile (Akash, 22 Dec 2026).
+- Before groups exist, Search is hidden and "Add expense" says "Create a group first"
+  (Akash, 22 Dec 2026).
+- The dashboard must feel "wow", not plain, with "Create your first group" as the main
+  button (Akash, 22 Dec 2026).
+
+### Step log
+
+**Dashboard designs to choose from – 22 Dec 2026**
+
+- Akash asked to see pictures and discuss before any building.
+- Two designs made as mockups, outside the app: A is a night sky with the 3D split coin,
+  B is a bright 3D world with a Trip, a Flat and a Food island.
+- No app code changed.
+
+**Steps 1 to 3 and the dashboard – 22 Dec 2026**
+
+- Akash picked design B (floating islands) and said to start.
+- Shared pieces: button, card, badge, input, pop-up, icons, profile photo. The green starter
+  colours are gone.
+- Computer: left menu with a sliding highlight, bell, "Add expense" and a profile menu with
+  Log out. Phone: bottom bar, and your photo in the top bar.
+- Dashboard: 3D Trip, Flat and Food islands. They float, and rise when you point at them.
+  Below are a balance scale and a "1/3" setup ring. Adding your UPI ID there really saves it.
+- Phones or browsers without 3D, or with "reduce motion" on, see a still picture instead.
+- "Add expense" says "Create a group first".
+- Pages now live under `/app`. Old links (`/dashboard`, `/groups`, `/settings` and so on)
+  still work. Pages not built yet show "Coming soon".
+- Main files: `components/layout/`, `components/ui/`, `features/dashboard/`,
+  `styles/app.css`, `app/router.jsx`. Nothing to install.
+- Checked in a cloud copy with a real server and test database: old links, log in, log out,
+  pop-ups, saving a UPI ID, phone and computer sizes, still picture. Client tests (42) and
+  server tests (30) pass, lint has 0 errors, build works. Homepage, login and signup look
+  the same as before.
+- Akash then asked to test everything and put it on the live site.
+
+**Step 5: full test – 22 Dec 2026**
+
+- Tested the real production build with a separate test database, at computer (1360 px) and
+  phone (390 px) sizes. It was not the real Atlas database.
+- Passed: sign up (with its error messages), welcome steps, log in, wrong password, same
+  email twice, forgot and reset password, log out, staying logged in after a refresh, saving
+  a UPI ID, the pop-ups and every menu page.
+- Nothing needed fixing. Client (42), shared (26) and server (30) tests pass.
+- Not tested: a real iPhone or Android phone, and real emails.
+
+### Known gaps
+
+- "Create your first group" opens a "Coming soon" page until groups are built.
+- The balance shows ₹0.00 for everyone, because nobody can have a group yet. Connect it to
+  real balances when those are built (`DashboardPage.jsx`).
+- Light colours only. Dark mode can be added later in `styles/app.css`.
+
+### How to check
+
+- Run `npm run dev`, log in at http://localhost:5173 and look at the dashboard.
+- Make the window narrow to see the phone version.
 
 ---
 

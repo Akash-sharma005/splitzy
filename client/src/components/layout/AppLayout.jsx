@@ -1,17 +1,24 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { useHideDevtools } from '../../app/devtoolsVisibility.js';
+import { NavLinks } from './NavLinks.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
+import '../../styles/app.css';
 
+/** Frame around every page after login: side menu and top bar, or a bottom bar on phones. */
 export function AppLayout() {
+  useHideDevtools(); // its button sits on top of your profile
+  const { pathname } = useLocation();
   return (
-    <div className="app-shell">
+    <div className="app-root sh">
       <Sidebar />
-      <div className="app-main">
+      <div className="sh-col">
         <Topbar />
-        <main className="app-content">
+        <main key={pathname} className="sh-main">
           <Outlet />
         </main>
       </div>
+      <NavLinks className="sh-tabs" />
     </div>
   );
 }

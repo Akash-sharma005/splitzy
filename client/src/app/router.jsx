@@ -4,6 +4,7 @@ import {
   Outlet,
   createBrowserRouter,
   useLocation,
+  useParams,
   useSearchParams,
 } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout.jsx';
@@ -17,12 +18,14 @@ import SignupPage from '../features/auth/pages/SignupPage.jsx';
 import WelcomePage from '../features/auth/pages/WelcomePage.jsx';
 import ActivityPage from '../features/activity/pages/ActivityPage.jsx';
 import DashboardPage from '../features/dashboard/pages/DashboardPage.jsx';
+import FriendsPage from '../features/friends/pages/FriendsPage.jsx';
 import GroupDetailPage from '../features/groups/pages/GroupDetailPage.jsx';
 import GroupsPage from '../features/groups/pages/GroupsPage.jsx';
 import JoinGroupPage from '../features/groups/pages/JoinGroupPage.jsx';
 import InsightsPage from '../features/insights/pages/InsightsPage.jsx';
 import NotificationsPage from '../features/notifications/pages/NotificationsPage.jsx';
 import SettingsPage from '../features/settings/pages/SettingsPage.jsx';
+import NotFoundPage from './NotFoundPage.jsx';
 
 // The homepage is lazy-loaded: its 3D and animation libraries are only downloaded on /.
 const LandingPage = lazy(() => import('../features/landing/pages/LandingPage.jsx'));
@@ -54,6 +57,13 @@ function GuestRoute() {
   const redirect = params.get('redirect');
   const to = !redirect && pathname === '/signup' ? '/welcome' : safeRedirect(redirect);
   return <Navigate to={to} replace />;
+}
+
+/** Old addresses (/dashboard, /groups/…) keep working: emails and bookmarks still use them. */
+function MovedTo({ to }) {
+  const { search } = useLocation();
+  const { groupId } = useParams();
+  return <Navigate to={(groupId ? `${to}/${groupId}` : to) + search} replace />;
 }
 
 export const router = createBrowserRouter([
@@ -89,18 +99,30 @@ export const router = createBrowserRouter([
     children: [
       { element: <AuthLayout />, children: [{ path: '/welcome', element: <WelcomePage /> }] },
       {
+        path: '/app',
         element: <AppLayout />,
         children: [
-          { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/groups', element: <GroupsPage /> },
-          { path: '/groups/:groupId', element: <GroupDetailPage /> },
-          { path: '/activity', element: <ActivityPage /> },
-          { path: '/notifications', element: <NotificationsPage /> },
-          { path: '/insights', element: <InsightsPage /> },
-          { path: '/settings', element: <SettingsPage /> },
+          { index: true, element: <DashboardPage /> },
+          { path: 'groups', element: <GroupsPage /> },
+          { path: 'groups/:groupId', element: <GroupDetailPage /> },
+          { path: 'groups/:groupId/settings', element: <GroupDetailPage /> },
+          { path: 'friends', element: <FriendsPage /> },
+          { path: 'friends/:userId', element: <FriendsPage /> },
+          { path: 'activity', element: <ActivityPage /> },
+          { path: 'insights', element: <InsightsPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
+          { path: 'profile', element: <SettingsPage /> },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],
   },
+  { path: '/dashboard', element: <MovedTo to="/app" /> },
+  { path: '/groups', element: <MovedTo to="/app/groups" /> },
+  { path: '/groups/:groupId', element: <MovedTo to="/app/groups" /> },
+  { path: '/activity', element: <MovedTo to="/app/activity" /> },
+  { path: '/notifications', element: <MovedTo to="/app/notifications" /> },
+  { path: '/insights', element: <MovedTo to="/app/insights" /> },
+  { path: '/settings', element: <MovedTo to="/app/profile" /> },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

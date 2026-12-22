@@ -24,7 +24,7 @@ export default function FinalCta({ user }) {
             Make a group, share the link, add the first bill. It takes under a minute.
           </p>
           <div className="y-row y-center">
-            <Link to={user ? '/dashboard' : '/signup'} className="x-btn x-btn-p rounded-full">
+            <Link to={user ? '/app' : '/signup'} className="x-btn x-btn-p rounded-full">
               <span>{user ? 'Open dashboard' : 'Create your first group'}</span>
               <i>→</i>
             </Link>

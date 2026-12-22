@@ -1,26 +1,17 @@
-import { NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import SplitzyLogo from '../../features/landing/components/SplitzyLogo.jsx';
+import { NavLinks } from './NavLinks.jsx';
+import { ProfileMenu } from './ProfileMenu.jsx';
 
-const LINKS = [
-  ['/dashboard', 'Dashboard'],
-  ['/groups', 'Groups'],
-  ['/activity', 'Activity'],
-  ['/insights', 'Insights'],
-  ['/settings', 'Settings'],
-];
-
+/** Left menu on a computer. Phones use the bottom bar instead. */
 export function Sidebar() {
   return (
-    <nav className="sidebar">
-      <div className="brand">Splitzy</div>
-      {LINKS.map(([to, label]) => (
-        <NavLink
-          key={to}
-          to={to}
-          className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-        >
-          {label}
-        </NavLink>
-      ))}
-    </nav>
+    <aside className="sh-side">
+      <Link to="/app" className="sh-logo" aria-label="Splitzy dashboard">
+        <SplitzyLogo />
+      </Link>
+      <NavLinks className="sh-links" />
+      <ProfileMenu full />
+    </aside>
   );
 }

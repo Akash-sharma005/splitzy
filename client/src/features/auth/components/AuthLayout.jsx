@@ -91,7 +91,7 @@ export default function AuthLayout() {
           <div className="auth-spot" aria-hidden="true" />
           <div className="relative z-10 hidden justify-end p-6 min-[860px]:flex">
             <Link
-              to={mode === 'settle' ? '/dashboard' : '/'}
+              to={mode === 'settle' ? '/app' : '/'}
               className="rounded-full bg-white/60 px-3 py-1.5 text-[14px] font-semibold text-[#5c667a] backdrop-blur hover:bg-white hover:text-[#161c26]"
             >
               {mode === 'settle' ? 'Skip to dashboard →' : '← Back to home'}
