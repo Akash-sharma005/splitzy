@@ -11,7 +11,8 @@ export function createSocket() {
   return io({
     withCredentials: true,
     autoConnect: false,
-    ...(import.meta.env.PROD && { transports: ['polling'] }),
+    // Vercel forwards /socket.io but not /socket.io/ (it sends the web page instead).
+    ...(import.meta.env.PROD && { transports: ['polling'], addTrailingSlash: false }),
   });
 }
 

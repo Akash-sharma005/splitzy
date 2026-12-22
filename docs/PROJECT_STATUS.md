@@ -872,6 +872,17 @@ Akash picked the island design and said to build it (22 Dec 2026).
 - App (60), server (45) and shared (26) tests pass. Build works.
 - Not tested: a real phone, and live updates on splitzy.space.
 
+**Step 6: live, and a fix for live updates – 22 Dec 2026**
+
+- Groups are live on splitzy.space (commits `173451e` and `4c59f8c`).
+- Live updates failed there. Vercel sends the web page for `/socket.io/`, with the last slash,
+  instead of asking the server.
+- The app now calls `/socket.io` without the last slash, on the live site only.
+- The `/socket.io` rule in `client/vercel.json` is still needed.
+- Main file: `client/src/lib/socket.js`.
+- Checked: the Socket.io client reaches the live server with this setting. Not yet checked
+  with the new app on the live site.
+
 ### How the QR code works
 
 - `ShareLink.jsx` gives the invite address to `QRCodeSVG` from the `qrcode.react` package,
@@ -880,8 +891,8 @@ Akash picked the island design and said to build it (22 Dec 2026).
 
 ### Known gaps
 
-- Live updates on splitzy.space: the one-line `/socket.io` fix in `client/vercel.json` went out
-  with this. Not yet checked on the live site.
+- Live updates on splitzy.space: the fix is in step 6. Not yet checked on the live site. Until
+  it works there, refresh the page to see a new member.
 - WhatsApp shows the normal Splitzy picture for every link, not the group's name.
 - Renaming, leaving, archiving and deleting a group are not built yet.
 
