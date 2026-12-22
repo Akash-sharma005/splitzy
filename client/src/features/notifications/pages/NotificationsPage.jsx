@@ -5,6 +5,13 @@ import { Placeholder } from '../../../components/ui/Placeholder.jsx';
 import { useMarkAllRead, useNotifications } from '../hooks.js';
 import { timeAgo } from '../lib.js';
 
+const ICONS = {
+  member_joined: 'groups',
+  expense_added: 'receipt',
+  expense_edited: 'receipt',
+  expense_deleted: 'receipt',
+};
+
 /** The latest news, newest first. Opening the page marks everything as read. */
 export default function NotificationsPage() {
   const { data } = useNotifications();
@@ -36,7 +43,7 @@ export default function NotificationsPage() {
           <li key={n._id}>
             <Link to={n.link || '/app'}>
               <i>
-                <Icon name={n.type === 'member_joined' ? 'groups' : 'bell'} size={20} />
+                <Icon name={ICONS[n.type] ?? 'bell'} size={20} />
               </i>
               <span>{n.message}</span>
               <small>{timeAgo(n.createdAt)}</small>

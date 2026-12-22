@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
+import { rupees } from '../../../lib/money.js';
 import { islandPicture } from '../lib/groupTypes.js';
 import { Faces } from './Faces.jsx';
 import { TypeBadge } from './TypeBadge.jsx';
 
-/** One group in the list, with its island. My balance joins it when balances are built. */
+/** One group in the list, with its island and my balance in it. */
 export function GroupCard({ group }) {
   const count = group.members.length;
+  const balance = group.myBalancePaise ?? 0;
   return (
     <Link to={`/app/groups/${group.id}`} className="gr-card">
       <span className="gr-card-sky">
@@ -15,7 +17,13 @@ export function GroupCard({ group }) {
         <b>{group.name}</b>
         <TypeBadge type={group.type} />
         <Faces people={group.members} />
-        <small>{count === 1 ? 'Just you so far' : `${count} people`}</small>
+        {balance ? (
+          <small className={balance > 0 ? 'pos' : 'neg'}>
+            {balance > 0 ? 'You get back' : 'You owe'} {rupees(Math.abs(balance))}
+          </small>
+        ) : (
+          <small>{count === 1 ? 'Just you so far' : `${count} people`}</small>
+        )}
       </span>
     </Link>
   );

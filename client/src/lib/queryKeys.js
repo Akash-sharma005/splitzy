@@ -8,6 +8,7 @@ export const qk = {
   invite: (groupId) => ['groups', groupId, 'invite'],
   expenses: (groupId) => ['groups', groupId, 'expenses'],
   expense: (groupId, expenseId) => ['groups', groupId, 'expenses', expenseId],
+  expenseHistory: (groupId, expenseId) => ['groups', groupId, 'expenses', expenseId, 'history'],
   balances: (groupId) => ['groups', groupId, 'balances'],
   settlements: (groupId) => ['groups', groupId, 'settlements'],
   budget: (groupId) => ['groups', groupId, 'budget'],

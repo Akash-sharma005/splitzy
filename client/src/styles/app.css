@@ -5,7 +5,8 @@
  * Colours follow the design system in the project brief. Light only for now: to add dark
  * mode later, give the --c-* values below a dark version.
  *
- * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard, gr- = groups.
+ * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard, gr- = groups,
+ *        ex- = expenses.
  */
 @layer app, theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
@@ -1480,6 +1481,655 @@
     .gr-types img {
       width: 60px;
       height: 60px;
+    }
+  }
+
+  /* ---------- expenses ---------- */
+  .app-root .pos {
+    color: var(--c-pos);
+  }
+  .app-root .neg {
+    color: var(--c-neg);
+  }
+  .app-root .ex-modal .ui-modal-body {
+    min-height: min(660px, calc(100dvh - 48px));
+    padding-top: 40px;
+    padding-bottom: 30px;
+    gap: 12px;
+  }
+  .app-root .ex-modal h2 {
+    font-size: 32px;
+  }
+  .app-root .ex-group {
+    position: relative;
+  }
+  .app-root .ex-group legend {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .app-root .ex-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font: 600 60px/1 var(--font-display);
+    letter-spacing: -0.03em;
+    cursor: text;
+  }
+  .app-root .ex-amount span {
+    font-size: 0.7em;
+    color: var(--c-muted);
+  }
+  .app-root .ex-amount input {
+    width: 100%;
+    outline: 0;
+    letter-spacing: -0.03em;
+    caret-color: var(--c-primary);
+  }
+  .app-root .ex-amount input::placeholder {
+    color: #c3cad7;
+  }
+  .app-root .ex-amount:has(:focus-visible) {
+    border-radius: 14px;
+    box-shadow: 0 3px 0 -1px var(--c-primary);
+  }
+  .app-root .ex-what {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid var(--c-line);
+    border-radius: 18px;
+    background: var(--c-bg);
+  }
+  .app-root .ex-what:focus-within {
+    border-color: var(--c-primary);
+    box-shadow: 0 0 0 4px rgb(37 87 214/0.16);
+  }
+  .app-root .ex-what > input {
+    flex: 1;
+    min-height: 44px;
+    outline: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .app-root .ex-day {
+    position: relative;
+    flex: none;
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+  .app-root .ex-day input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .app-root .ex-day:has(:focus-visible) {
+    outline: 3px solid var(--color-dark-primary);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .app-root .ex-cat {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 14px;
+  }
+  .app-root .ex-cats {
+    position: absolute;
+    z-index: 5;
+    top: 62px;
+    right: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--c-surface);
+    box-shadow: 0 30px 60px -16px rgb(22 32 58/0.5);
+    animation: ui-pop 0.25s var(--smooth);
+  }
+  .app-root .ex-cats button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 8px 2px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .app-root .ex-cats button[aria-pressed='true'] {
+    background: var(--c-primary-soft);
+  }
+  .app-root .ex-faces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .app-root .ex-faces.many {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 6px;
+  }
+  .app-root .ex-faces.many label {
+    flex: 0 0 82px;
+  }
+  .app-root .ex-faces label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    padding: 10px 2px 8px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: var(--c-soft);
+    cursor: pointer;
+    transition: all 0.2s var(--smooth);
+  }
+  .app-root .ex-faces label > input,
+  .app-root .ex-person > input,
+  .app-root .ex-modes input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .app-root .ex-faces b,
+  .app-root .ex-faces small {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-faces small {
+    margin-bottom: -6px;
+    font-size: 13px;
+    color: var(--c-muted);
+  }
+  .app-root .ex-faces label:has(:focus-visible),
+  .app-root .ex-person:has(:focus-visible),
+  .app-root .ex-modes label:has(:focus-visible) {
+    outline: 3px solid var(--color-dark-primary);
+    outline-offset: 2px;
+  }
+  .app-root .ex-payer:has(:checked) {
+    border-color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+  .app-root .ex-sharer:has(:checked) {
+    background: var(--c-pos-soft);
+  }
+  .app-root .ex-sharer:has(:checked) b {
+    color: var(--c-pos);
+  }
+  .app-root .ex-sharer:not(:has(:checked)) {
+    border: 2px dashed var(--c-line);
+    background: none;
+  }
+  .app-root .ex-sharer:not(:has(:checked)) .gr-faces,
+  .app-root .ex-shares .out .gr-faces {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .app-root .ex-sharer:not(:has(:checked)) b {
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .app-root .ex-faces em,
+  .app-root .ex-faces u {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 12px);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    font: 700 13px/1 var(--font-body);
+    text-decoration: none;
+  }
+  .app-root .ex-faces em {
+    color: #6b4300;
+    background: linear-gradient(135deg, #ffe9a8, #e0a526);
+    animation: ui-pop 0.4s var(--spring);
+  }
+  .app-root .ex-faces u,
+  .app-root .ex-person u {
+    color: #fff;
+    background: var(--c-pos);
+  }
+  .app-root .ex-how {
+    position: absolute;
+    z-index: 1;
+    top: -37px;
+    right: -8px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+  .app-root .ex-how.neg {
+    color: var(--c-neg);
+  }
+  .app-root .ex-link {
+    font-weight: 700;
+    text-decoration: underline;
+    color: var(--c-primary);
+  }
+  .app-root .ex-modes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--c-soft);
+  }
+  .app-root .ex-modes > i {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 4);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px -4px rgb(22 32 58/0.35);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.35s var(--smooth);
+  }
+  .app-root .ex-modes label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .app-root .ex-modes label:has(:checked) {
+    color: var(--c-primary);
+  }
+  .app-root .ex-shares {
+    display: grid;
+    overflow-y: auto;
+    max-height: max(250px, calc(100dvh - 540px));
+    scrollbar-width: thin;
+  }
+  .app-root .ex-shares li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 62px;
+  }
+  .app-root .ex-shares li + li {
+    border-top: 1px solid var(--c-line);
+  }
+  .app-root .ex-shares strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-shares small {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-person {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 48px;
+    margin-right: auto;
+    padding-left: 3px;
+    border-radius: 12px;
+  }
+  .app-root .ex-person b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-root .ex-person u {
+    position: absolute;
+    bottom: 2px;
+    left: 29px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+  }
+  .app-root .ex-shares .out b {
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .app-root .ex-value {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    width: 122px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    font-weight: 600;
+    color: var(--c-muted);
+    background: var(--c-bg);
+  }
+  .app-root .ex-value.small {
+    width: 98px;
+  }
+  .app-root .ex-value:focus-within {
+    border-color: var(--c-primary);
+    box-shadow: inset 0 0 0 1px var(--c-primary);
+  }
+  .app-root .ex-value input {
+    width: 100%;
+    outline: 0;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ink);
+  }
+  .app-root .ex-step {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 6px;
+  }
+  .app-root .ex-step b {
+    min-width: 24px;
+    text-align: center;
+    font-size: 17px;
+  }
+  .app-root .ex-step button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+  .app-root .ex-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-root .ex-foot .ui-btn {
+    min-width: 150px;
+  }
+  .app-root .ex-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 30px;
+  }
+  .app-root .ex-total {
+    display: grid;
+    gap: 6px;
+  }
+  .app-root .ex-total strong {
+    font: 600 clamp(40px, 4vw, 56px)/1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .app-root .ex-total strong.gone {
+    text-decoration: line-through;
+    color: var(--c-muted);
+  }
+  .app-root .ex-total span {
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .app-root .ex-history {
+    display: grid;
+    overflow-y: auto;
+    gap: 4px;
+    max-height: 96px;
+    scrollbar-width: thin;
+  }
+  .app-root .ex-history li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .app-root .ex-history small {
+    flex: none;
+  }
+  .app-root .ex-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .app-root .ex-choose .ui-btn {
+    justify-content: flex-start;
+    min-height: 64px;
+    padding: 0 20px 0 10px;
+    border-radius: 20px;
+    font-size: 16px;
+  }
+  .app-root .ex-choose img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+  .app-root .ex-toast {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: max-content;
+  }
+  .app-root .ex-toast span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-root .ex-toast button {
+    flex: none;
+    min-height: 44px;
+    margin: -10px -12px;
+    padding: 0 12px;
+    font-weight: 700;
+    color: #7ca2ff;
+  }
+  .app-root .ex-banner {
+    height: 320px;
+  }
+  .app-root .ex-net {
+    display: grid;
+    gap: 2px;
+  }
+  .app-root .ex-net small {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--c-primary-deep);
+  }
+  .app-root .ex-net b {
+    font: 600 40px/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-columns {
+    align-items: start;
+  }
+  .app-root .ex-side {
+    display: grid;
+    gap: 20px;
+  }
+  .app-root .ex-list h3 {
+    margin: 18px 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .app-root .ex-list > .ui-btn {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .app-root .ex-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 -10px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .app-root .ex-row:hover {
+    background: var(--c-soft);
+  }
+  .app-root .ex-row > span:not(.ex-cat) {
+    display: grid;
+    gap: 1px;
+  }
+  .app-root .ex-row-what {
+    flex: 1;
+  }
+  .app-root .ex-row b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+  }
+  .app-root .ex-row small {
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .app-root .ex-row-me {
+    flex: none;
+    text-align: right;
+  }
+  .app-root .ex-row strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-pays ul {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .app-root .ex-pays li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 14px 16px 12px;
+    border-radius: 20px;
+    background: var(--c-soft);
+  }
+  .app-root .ex-pays li small {
+    grid-column: 1/-1;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .app-root .ex-settled {
+    margin-top: 14px;
+    font-weight: 600;
+    color: var(--c-pos);
+  }
+  .app-root .ex-arrow {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+  }
+  .app-root .ex-arrow strong {
+    font: 600 21px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .ex-arrow i {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: #b9c8ee;
+  }
+  .app-root .ex-arrow i::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    right: 0;
+    width: 9px;
+    height: 9px;
+    border: solid #8ea6e4;
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+  }
+  /* Small laptops: keep the save button in view. */
+  @media (min-width: 860px) and (max-height: 700px) {
+    .app-root .ex-modal .ui-modal-body {
+      padding-top: 24px;
+      padding-bottom: 20px;
+      gap: 8px;
+    }
+    .app-root .ex-modal h2 {
+      font-size: 30px;
+    }
+    .app-root .ex-modal .ex-amount {
+      font-size: 46px;
+    }
+    .app-root .ex-modal .gr-side {
+      gap: 12px;
+    }
+  }
+  @media (max-width: 1080px) {
+    .app-root .ex-side {
+      display: contents;
+    }
+    .app-root .ex-pays {
+      order: -1;
+    }
+  }
+  @media (max-width: 859px) {
+    .app-root .ex-modal .ui-modal-body {
+      min-height: 100%;
+      padding: 0;
+      gap: 0;
+      grid-template-rows: minmax(150px, 1fr) auto auto;
+    }
+    .app-root .ex-modal h2 {
+      padding-bottom: 8px;
+      font-size: 28px;
+    }
+    .app-root .ex-amount {
+      font-size: 52px;
+    }
+    .app-root .ex-shares {
+      max-height: max(250px, calc(100dvh - 430px));
+    }
+    /* The fifth face peeks in, so it is clear the row scrolls. */
+    .app-root .ex-faces.many label {
+      flex-basis: 74px;
+    }
+    .app-root .ex-banner {
+      height: 390px;
+    }
+    .app-root .ex-net b {
+      font-size: 36px;
+    }
+    .app-root .ex-banner .ui-btn {
+      right: auto;
     }
   }
 

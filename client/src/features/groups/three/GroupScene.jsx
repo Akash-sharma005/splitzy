@@ -44,6 +44,9 @@ const CLOUDS = [
   [7, 2.4],
 ];
 
+const NOBODY = [];
+const FIGURE_SIZE = 1.12;
+
 /** A small figure for one member. */
 function person(color) {
   const g = new THREE.Group();
@@ -61,7 +64,7 @@ function person(color) {
   add(new THREE.SphereGeometry(0.135, 20, 16), skin, 0.56);
   add(new THREE.SphereGeometry(0.143, 20, 12, 0, Math.PI * 2, 0, 1.35), hair, 0.575).rotation.x =
     -0.35;
-  g.scale.setScalar(1.12);
+  g.scale.setScalar(FIGURE_SIZE);
   return g;
 }
 
@@ -111,6 +114,7 @@ function board() {
  * One group's island: its name on a wooden board and its members standing on it. New members
  * drop in, and changing `kind` swaps the island. `people` is [{ id, color }], at most 5 shown.
  * `dist`, `look` and `x` frame the island in its box.
+ * For expenses: `payerId` holds the gold coin and `outIds` step off the island.
  */
 export default function GroupScene({ paused = false, onReady, ...world }) {
   return (
@@ -145,10 +149,21 @@ function Person({ color }) {
   return <primitive object={figure} />;
 }
 
-function World({ kind, name, people, dist = 12, look = 0.45, x = 0 }) {
+function World({
+  kind,
+  name,
+  people,
+  dist = 12,
+  look = 0.45,
+  x = 0,
+  plane = true,
+  payerId,
+  outIds = NOBODY,
+}) {
   useRoomEnvironment();
   const { scene } = useThree();
   const root = useRef();
+  const coinAt = useRef(null);
   const mouse = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
   const world = useMemo(() => buildWorld(KINDS), []);
   const sign = useMemo(board, []);
@@ -219,10 +234,27 @@ function World({ kind, name, people, dist = 12, look = 0.45, x = 0 }) {
       p.visible = a > 0;
       p.position.set(px, y + drop + hop, pz);
       p.rotation.y = Math.sin(t * 0.8 + i) * 0.35;
+      const { id } = shown[i];
+      const size = outIds.includes(id) && id !== payerId ? 0.001 : FIGURE_SIZE;
+      p.scale.setScalar(lerp(p.scale.x, size, ease));
     });
+
+    // The person who paid holds the coin. It glides over when someone else is picked.
+    const payer = shown.findIndex((p) => p.id === payerId);
+    if (payer >= 0) {
+      const coin = world.coins[KINDS.indexOf(kind)];
+      const [px, pz] = SPOTS[kind][payer];
+      coinAt.current ??= { x: px, z: pz };
+      const at = coinAt.current;
+      at.x = lerp(at.x, px, ease);
+      at.z = lerp(at.z, pz, ease);
+      coin.scale.setScalar(0.23);
+      coin.position.set(at.x, y + 1.2 + Math.sin(t * 1.6) * 0.05, at.z);
+    }
     world.crowns.forEach((c, i) => (c.rotation.z = Math.sin(t * 1.2 + i) * 0.06));
     world.boats.forEach((b) => (b.rotation.y = t * 0.5));
     const a = t * 0.35 + 2.1;
+    world.plane.visible = plane;
     world.plane.position.set(Math.cos(a) * 3.6, 2.5 + Math.sin(a * 2) * 0.2, Math.sin(a) * 1.6 - 3);
     world.plane.rotation.set(0.25, -a - Math.PI / 2, 0);
     world.clouds.forEach((c, i) => {

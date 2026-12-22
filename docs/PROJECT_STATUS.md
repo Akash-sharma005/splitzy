@@ -21,6 +21,7 @@ All code lives on one GitHub branch: `main`.
 | 5   | Deploy (Vercel + Render) | Done | 20 Dec 2026 |
 | 6   | App shell and dashboard | In progress | – |
 | 7   | Groups and invite link | In progress | – |
+| 8   | Expenses and who pays whom | In progress | – |
 
 ## Working on now
 
@@ -30,10 +31,12 @@ All code lives on one GitHub branch: `main`.
 - **6. App shell and dashboard:** Built and tested. Akash is trying it on the live site.
 - **7. Groups and invite link:** Built, tested and pushed to main (22 Dec 2026). Akash is
   trying it on the live site.
+- **8. Expenses and who pays whom:** Built and tested (22 Dec 2026). Akash approved
+  pushing it to main.
 
 ## Next
 
-1. Expenses: add an expense and split it. Then balances and settling up.
+1. Settling up: pay with UPI, then the other person confirms.
 2. Group settings: rename, leave, archive and delete a group.
 3. The rest of the app shell: a drop-down list on the bell.
 
@@ -899,6 +902,92 @@ Akash picked the island design and said to build it (22 Dec 2026).
 ### How to check
 
 - Run `npm run dev`, create a group, copy the link, and open it in a private window.
+
+## 8. Expenses and who pays whom
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+Add a shared expense to a group, split it, and see who pays whom.
+
+**Where the code is:** `server/src/modules/expenses/`, `server/src/modules/balances/`,
+`client/src/features/expenses/`.
+
+### Plan
+
+- [x] Step 1 – Server: add, list, open, edit, delete and restore expenses, and the balances.
+- [x] Step 2 – "Add expense" pop-up and the split options.
+- [x] Step 3 – Group page with balances and the list, and the page for one expense.
+- [x] Step 4 – Real totals on the dashboard and the groups list.
+- [x] Step 5 – Full test on computer and phone sizes, on a separate test database.
+
+### Step log
+
+**Step 1: server – 22 Dec 2026**
+
+- Add, list, open, edit, delete and restore an expense now work. So does its history.
+- The server works out every share itself. It never trusts totals sent by the app.
+- Balances are worked out from the saved expenses each time, not stored. They always add up to ₹0.
+- If two people edit the same expense, the second one is told, so nothing is overwritten.
+- Main files: `expenses.service.js`, `balances.service.js`, `users.service.js`.
+- Checked: 14 new tests. All 59 server tests pass.
+
+**Step 2: "Add expense" pop-up – 22 Dec 2026**
+
+- Type the amount and what it was for. The category is guessed from the words.
+- Tap a face for who paid, and tap faces to leave people out.
+- "Equal" opens the other ways to split: amounts, percent and shares.
+- Main files: `ExpenseDialog.jsx`, `ExpenseForm.jsx`, `SplitEditor.jsx`, `lib/expenseForm.js`.
+
+**Step 3: group page and one expense – 22 Dec 2026**
+
+- The group page shows your balance, "Who pays whom" and the expenses by day.
+- Tap an expense to see each share and its history. Delete has an "Undo".
+- Main files: `GroupDetailPage.jsx`, `ExpenseList.jsx`, `ExpenseDetail.jsx`, `BalanceList.jsx`.
+
+**Step 4: real totals – 22 Dec 2026**
+
+- The dashboard scale and the groups page now show real money.
+- Main files: `DashboardPage.jsx`, `GroupCard.jsx`.
+
+**Step 5: full test – 22 Dec 2026**
+
+- Checked in a real browser at computer, small laptop and phone sizes, on a separate test
+  database: adding, all the main split screens, edit, two people editing at once, delete, undo,
+  history, live updates to a second person, totals, no groups, one group and several groups.
+- Fixed: on phones the plane flew behind the balance, more than four people looked like only
+  four, and the save button was cut off on small laptops.
+- App (79), server (59) and shared (26) tests pass. Build works.
+- Not tested: a real phone, and the live site.
+- Akash approved pushing it to main (22 Dec 2026).
+- Removed `AddExpenseModal.jsx`, an empty file nothing used.
+
+### How it works
+
+- Money is kept in paise (₹1 = 100 paise), as whole numbers, so nothing is lost to rounding.
+- ₹100 split by three is ₹33.34, ₹33.33 and ₹33.33. The spare paisa goes to the first person.
+- Balance = what you paid minus your shares. Above zero you get money back, below zero you owe.
+- "Who pays whom" matches the people who owe with the people who get money back, to keep the
+  number of payments low (`simplifyDebts` in `shared/`).
+
+### Decisions
+
+- Akash approved the designs (22 Dec 2026). The person who paid holds the gold coin on the island.
+- Left for later, to keep this part simple (Akash, 22 Dec 2026): bill photos, other currencies
+  and paying by UPI.
+
+- Any member can add an expense. Only the person who added it, or the group's admin, can edit or
+  delete it.
+
+### Known gaps
+
+- You cannot settle up yet, so balances only change when expenses change.
+- The trip budget shows how much is spent, but does not warn you yet.
+- Bill photos, other currencies and paying by UPI are not built (see Decisions).
+
+### How to check
+
+- Run `npm run dev`, open a group and press "Add expense".
+- Run `npm test`.
 
 ---
 

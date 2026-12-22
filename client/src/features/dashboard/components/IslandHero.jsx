@@ -34,7 +34,7 @@ export function IslandHero() {
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState(-1);
   const [params] = useSearchParams();
-  const covered = params.has('new'); // "Create a group" is open on top, with its own 3D
+  const covered = params.has('new') || params.has('add'); // a pop-up with its own 3D is open
   const [joining, setJoining] = useState(false);
 
   // No 3D (reduced motion, data saver, old phone): a still picture of the same islands.

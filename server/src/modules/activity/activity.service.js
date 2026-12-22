@@ -19,8 +19,19 @@ export async function logActivity(
 export async function listGroupActivity(_group, _pagination) {
   throw ApiError.notImplemented('Group activity');
 }
-export async function getExpenseHistory(_group, _expenseId) {
-  throw ApiError.notImplemented('Expense history');
+/** Everything that happened to one expense, oldest first. */
+export async function getExpenseHistory(group, expenseId) {
+  const entries = await ActivityLog.find({ group: group._id, targetId: expenseId })
+    .sort({ createdAt: 1, _id: 1 })
+    .populate('actor', 'name')
+    .lean();
+  return entries.map((e) => ({
+    id: e._id,
+    action: e.action,
+    actor: { id: e.actor._id, name: e.actor.name },
+    changes: e.changes,
+    at: e.createdAt,
+  }));
 }
 export async function listMyActivity(_userId, _pagination) {
   // TODO: activity across all groups I'm an active member of.

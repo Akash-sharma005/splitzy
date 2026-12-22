@@ -10,6 +10,7 @@ import { ApiError } from '../../lib/ApiError.js';
 import { hashToken } from '../../lib/tokens.js';
 import { emitToGroup, joinUserToGroupRoom } from '../../socket/emit.js';
 import { logActivity } from '../activity/activity.service.js';
+import { calculateBalances } from '../balances/balances.service.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
 import { User } from '../users/user.model.js';
 import { Group } from './group.model.js';
@@ -80,9 +81,8 @@ export async function createGroup(userId, { name, type, budgetPaise }) {
   return getGroup(await Group.findById(_id), userId);
 }
 
-/** My groups, newest first. Hidden two-person groups are left out. */
+/** My groups with my balance in each, newest first. Hidden two-person groups are left out. */
 export async function listMyGroups(userId) {
-  // TODO: add my balance in each group when balances are built.
   const groups = await Group.find({
     type: { $ne: GROUP_TYPES.DIRECT },
     members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
@@ -90,7 +90,11 @@ export async function listMyGroups(userId) {
     .sort({ createdAt: -1 })
     .populate('members.user', MEMBER_FIELDS)
     .lean();
-  return groups.map((g) => toGroupView(g, userId));
+  const balances = await calculateBalances(groups.map((g) => g._id));
+  return groups.map((g) => ({
+    ...toGroupView(g, userId),
+    myBalancePaise: balances.get(String(g._id))[userId] ?? 0,
+  }));
 }
 
 export async function getGroup(group, userId) {

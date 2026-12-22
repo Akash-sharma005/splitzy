@@ -1,18 +1,19 @@
 import { BalanceScale } from '../components/BalanceScale.jsx';
 import { IslandHero } from '../components/IslandHero.jsx';
 import { SetupCard } from '../components/SetupCard.jsx';
-
-// Expenses can't be added yet, so everyone's totals really are zero.
-// When balances are built, replace this with useSummary().
-const NO_EXPENSES_YET = { owedPaise: 0, owePaise: 0 };
+import { useSummary } from '../hooks.js';
 
 export default function DashboardPage() {
+  const { data: totals } = useSummary();
   return (
     <>
       <title>Dashboard · Splitzy</title>
       <IslandHero />
       <div className="db-two">
-        <BalanceScale {...NO_EXPENSES_YET} />
+        {/* Not shown until it's known: ₹0 would look like an answer. */}
+        {totals && (
+          <BalanceScale owedPaise={totals.youAreOwedPaise} owePaise={totals.youOwePaise} />
+        )}
         <SetupCard />
       </div>
     </>

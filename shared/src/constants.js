@@ -33,6 +33,8 @@ export const MEMBER_ROLES = Object.freeze({ ADMIN: 'admin', MEMBER: 'member' });
 export const MEMBER_STATUSES = Object.freeze({ ACTIVE: 'active', LEFT: 'left' });
 export const MAX_GROUP_MEMBERS = 50;
 export const INVITE_DAYS = 7;
+export const MAX_EXPENSE_PAISE = 10_000_000_000; // ₹10 crore
+export const MAX_SHARES = 100; // per person, in a split by shares
 
 export const SETTLEMENT_STATUSES = Object.freeze({
   PENDING: 'pending',

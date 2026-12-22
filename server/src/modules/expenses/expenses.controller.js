@@ -8,10 +8,12 @@ export const create = asyncHandler(async (req, res) =>
 );
 export const list = asyncHandler(async (req, res) => {
   const { category, paidBy, from, to } = req.query;
-  ok(
-    res,
-    await s.listExpenses(req.group, { category, paidBy, from, to }, parsePagination(req.query)),
+  const { items, meta } = await s.listExpenses(
+    req.group,
+    { category, paidBy, from, to },
+    parsePagination(req.query),
   );
+  ok(res, items, { meta });
 });
 export const get = asyncHandler(async (req, res) =>
   ok(res, await s.getExpense(req.group, req.params.expenseId)),

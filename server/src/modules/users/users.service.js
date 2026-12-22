@@ -1,8 +1,11 @@
 import bcrypt from 'bcryptjs';
+import { MEMBER_STATUSES } from '@splitzy/shared';
 import { ApiError } from '../../lib/ApiError.js';
 import { hashPassword } from '../auth/auth.service.js';
 import { Session } from '../auth/session.model.js';
 import { recordAuthEvent } from '../auth/authEvent.model.js';
+import { calculateBalances } from '../balances/balances.service.js';
+import { Group } from '../groups/group.model.js';
 import { User } from './user.model.js';
 
 const EDITABLE = ['name', 'upiId', 'avatarUrl', 'defaultCurrency', 'emailReminders'];
@@ -29,9 +32,22 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
   await recordAuthEvent('password_changed', { user: userId, email: user.email }, meta);
 }
 
-export async function getSummary(_userId) {
-  // TODO: sum balances across all my groups (balances.service) → { youOwePaise, youAreOwedPaise, netPaise }
-  throw ApiError.notImplemented('Account summary');
+/** What I owe and am owed, added up over all my groups. */
+export async function getSummary(userId) {
+  const groups = await Group.find({
+    members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
+  })
+    .select('_id')
+    .lean();
+  const balances = await calculateBalances(groups.map((g) => g._id));
+  let youOwePaise = 0;
+  let youAreOwedPaise = 0;
+  for (const net of balances.values()) {
+    const mine = net[userId] ?? 0;
+    if (mine > 0) youAreOwedPaise += mine;
+    else youOwePaise -= mine;
+  }
+  return { youOwePaise, youAreOwedPaise, netPaise: youAreOwedPaise - youOwePaise };
 }
 
 export async function getFriends(_userId) {
