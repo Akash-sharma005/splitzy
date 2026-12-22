@@ -15,6 +15,10 @@ export const list = asyncHandler(async (req, res) => {
   );
   ok(res, items, { meta });
 });
+export const mine = asyncHandler(async (req, res) => {
+  const { items, meta } = await s.listMyExpenses(req.user.id, parsePagination(req.query));
+  ok(res, items, { meta });
+});
 export const get = asyncHandler(async (req, res) =>
   ok(res, await s.getExpense(req.group, req.params.expenseId)),
 );

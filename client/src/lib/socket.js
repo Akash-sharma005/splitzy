@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { SOCKET_EVENTS as E } from '@splitzy/shared';
-import { qk } from './queryKeys.js';
+import { AFTER_EXPENSE, AFTER_JOIN, qk } from './queryKeys.js';
 
 /**
  * Same origin; the auth cookie is sent with the handshake automatically.
@@ -23,27 +23,16 @@ export function createSocket() {
 export function bindSocketToQueries(socket, queryClient) {
   const invalidate = (...keys) =>
     keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
-  const groupChanged = ({ groupId }) =>
-    invalidate(
-      qk.expenses(groupId),
-      qk.balances(groupId),
-      qk.budget(groupId),
-      qk.groupActivity(groupId),
-      qk.groups,
-      qk.summary,
-    );
+  const moneyChanged = () => invalidate(...AFTER_EXPENSE);
 
   const handlers = {
-    [E.EXPENSE_CREATED]: groupChanged,
-    [E.EXPENSE_UPDATED]: groupChanged,
-    [E.EXPENSE_DELETED]: groupChanged,
+    [E.EXPENSE_CREATED]: moneyChanged,
+    [E.EXPENSE_UPDATED]: moneyChanged,
+    [E.EXPENSE_DELETED]: moneyChanged,
     [E.SETTLEMENT_REQUESTED]: () => invalidate(qk.pendingSettlements),
-    [E.SETTLEMENT_CONFIRMED]: (p) => {
-      groupChanged(p);
-      invalidate(qk.settlements(p.groupId));
-    },
+    [E.SETTLEMENT_CONFIRMED]: moneyChanged,
     [E.SETTLEMENT_REJECTED]: (p) => invalidate(qk.settlements(p.groupId)),
-    [E.MEMBER_JOINED]: ({ groupId }) => invalidate(qk.group(groupId), qk.groups),
+    [E.MEMBER_JOINED]: () => invalidate(...AFTER_JOIN),
     [E.BUDGET_ALERT]: ({ groupId }) => invalidate(qk.budget(groupId)),
     [E.NOTIFICATION_NEW]: () => invalidate(qk.notifications),
   };

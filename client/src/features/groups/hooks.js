@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { qk } from '../../lib/queryKeys.js';
+import { AFTER_JOIN, qk } from '../../lib/queryKeys.js';
 import { groupsApi } from './api.js';
 
 export const useGroups = () => useQuery({ queryKey: qk.groups, queryFn: groupsApi.list });
@@ -25,7 +25,7 @@ export function useCreateGroup() {
   return useMutation({
     mutationFn: groupsApi.create,
     onSuccess: (group) => {
-      qc.invalidateQueries({ queryKey: qk.groups });
+      AFTER_JOIN.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
       qc.setQueryData(qk.group(group.id), group); // the next screen can show it right away
     },
   });
@@ -53,6 +53,7 @@ export function useJoinGroup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: groupsApi.join,
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.groups }),
+    onSuccess: () =>
+      [...AFTER_JOIN, qk.recentExpenses].forEach((queryKey) => qc.invalidateQueries({ queryKey })),
   });
 }

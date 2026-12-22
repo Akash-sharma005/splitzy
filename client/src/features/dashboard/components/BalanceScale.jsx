@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatPaise } from '@splitzy/shared';
+import { rupees } from '../../../lib/money.js';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { balanceTilt } from '../lib/balanceTilt.js';
@@ -75,7 +76,7 @@ export function BalanceScale({ owedPaise, owePaise }) {
       <div className="db-sums">
         <div>
           <small>You owe</small>
-          <b className={owePaise > 0 ? 'neg' : undefined}>{formatPaise(owePaise)}</b>
+          <b className={owePaise > 0 ? 'neg' : undefined}>{rupees(owePaise)}</b>
         </div>
         {settled ? (
           <span className="ui-badge ui-badge-success">
@@ -84,12 +85,12 @@ export function BalanceScale({ owedPaise, owePaise }) {
           </span>
         ) : (
           <span className={`ui-badge ui-badge-${net < 0 ? 'warn' : 'success'}`}>
-            Net {formatPaise(net, { showSign: true })}
+            Net {formatPaise(net, { showSign: true }).replace(/\.00$/, '')}
           </span>
         )}
         <div>
           <small>You are owed</small>
-          <b className={owedPaise > 0 ? 'pos' : undefined}>{formatPaise(owedPaise)}</b>
+          <b className={owedPaise > 0 ? 'pos' : undefined}>{rupees(owedPaise)}</b>
         </div>
       </div>
     </Card>

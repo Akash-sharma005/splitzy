@@ -9,6 +9,7 @@ import { dashboardIslands } from '../../groups/lib/people.js';
 import ThreeBoundary from '../../landing/components/ThreeBoundary.jsx';
 import { useOnScreen } from '../../landing/lib/motion.js';
 import { canUse3D } from '../../landing/lib/webgl.js';
+import { signedRupees, toneOf } from '../../../lib/money.js';
 import { firstName, greetingFor } from '../lib/greeting.js';
 import { JoinModal } from './JoinModal.jsx';
 
@@ -46,7 +47,11 @@ export function IslandHero() {
   );
 
   return (
-    <section ref={box} className="db-hero" aria-labelledby="db-title">
+    <section
+      ref={box}
+      className={`db-hero ${hasGroups && use3D ? 'has-groups' : ''}`}
+      aria-labelledby="db-title"
+    >
       {isPending ? null : use3D ? (
         <ThreeBoundary>
           <Suspense fallback={null}>
@@ -54,6 +59,7 @@ export function IslandHero() {
               <IslandScene
                 key={kindList}
                 kinds={kinds}
+                compact={hasGroups}
                 hover={hover}
                 pins={pins}
                 paused={!onScreen || covered}
@@ -75,6 +81,7 @@ export function IslandHero() {
                 >
                   {isIdea && hasGroups && <Icon name="plus" size={16} />}
                   <span>{label}</span>
+                  <Money paise={groups?.find((g) => g.id === key)?.myBalancePaise} />
                 </Link>
               </div>
             ))}
@@ -124,4 +131,9 @@ export function IslandHero() {
       <JoinModal open={joining} onClose={() => setJoining(false)} />
     </section>
   );
+}
+
+/** What I get back (+) or owe (−) in that group. Nothing when it's even. */
+function Money({ paise }) {
+  return paise ? <b className={toneOf(paise)}>{signedRupees(paise)}</b> : null;
 }

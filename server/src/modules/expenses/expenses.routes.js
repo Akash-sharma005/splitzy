@@ -1,6 +1,7 @@
 import { Router } from 'express';
+import { requireAuth } from '../../middleware/auth.js';
 import { uploadBillImage } from '../../middleware/upload.js';
-import { validate } from '../../middleware/validate.js';
+import { paginationQuery, validate } from '../../middleware/validate.js';
 import * as c from './expenses.controller.js';
 import * as v from './expenses.validators.js';
 
@@ -8,6 +9,7 @@ import * as v from './expenses.validators.js';
 const router = Router();
 const base = '/groups/:groupId/expenses';
 
+router.get('/expenses', requireAuth, validate(paginationQuery), c.mine); // from all my groups
 router.post(base, validate(v.createExpenseRules), c.create);
 router.get(base, validate(v.listExpenseRules), c.list);
 router.get(`${base}/:expenseId`, validate(v.expenseIdRules), c.get);

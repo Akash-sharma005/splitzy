@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { MEMBER_ROLES } from '@splitzy/shared';
+import { GROUP_TYPES, MEMBER_ROLES } from '@splitzy/shared';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
@@ -53,6 +53,7 @@ function GroupView({ group, money }) {
   const [params] = useSearchParams();
   const wide = useMediaQuery('(min-width: 860px)');
   const covered = ['invite', 'add', 'expense'].some((p) => params.has(p)); // a pop-up is open
+  const justTwo = group.type === GROUP_TYPES.DIRECT; // hidden group: nobody else can join
   const spent = money?.spentPaise > 0;
   const mine = money?.balances[user?.id] ?? 0;
   const people = useMemo(() => toFigures(group.members), [group.members]);
@@ -69,7 +70,7 @@ function GroupView({ group, money }) {
           {...framing(wide, spent)}
         />
         <div className="gr-banner-copy">
-          {!spent && <TypeBadge type={group.type} />}
+          {!spent && !justTwo && <TypeBadge type={group.type} />}
           <h1>{group.name}</h1>
           {spent && (
             <p className="ex-net">
@@ -79,10 +80,12 @@ function GroupView({ group, money }) {
               </b>
             </p>
           )}
-          <Button to="?invite" variant={spent ? 'frost' : 'primary'}>
-            <Icon name="link" size={20} />
-            Invite friends
-          </Button>
+          {!justTwo && (
+            <Button to="?invite" variant={spent ? 'frost' : 'primary'}>
+              <Icon name="link" size={20} />
+              Invite friends
+            </Button>
+          )}
         </div>
       </section>
 
@@ -121,7 +124,7 @@ function GroupView({ group, money }) {
                     {m.name}
                     {m.id === user?.id && ' (you)'}
                   </b>
-                  {m.role === MEMBER_ROLES.ADMIN && (
+                  {m.role === MEMBER_ROLES.ADMIN && !justTwo && (
                     <span className="ui-badge ui-badge-info">Admin</span>
                   )}
                 </li>

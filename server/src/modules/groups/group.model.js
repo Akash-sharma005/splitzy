@@ -56,3 +56,20 @@ export const Group = mongoose.model('Group', groupSchema);
 export function directKeyFor(userIdA, userIdB) {
   return [String(userIdA), String(userIdB)].sort().join('_');
 }
+
+export const firstName = (name) => name.trim().split(/\s+/)[0];
+
+/**
+ * The name to show. A hidden two-person group is called after the other person, so it reads
+ * "You and Priya" for one and "You and Akash" for the other. `members.user` must be populated.
+ */
+export function groupNameFor(group, userId) {
+  if (group.type !== GROUP_TYPES.DIRECT) return group.name;
+  const other = group.members.find((m) => m.user && String(m.user._id) !== String(userId));
+  return other ? `You and ${firstName(other.user.name)}` : group.name;
+}
+
+/** Groups someone is in right now, two-person ones included. */
+export const activeGroupsOf = (userId) => ({
+  members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
+});

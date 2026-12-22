@@ -16,6 +16,17 @@ const WIDE = {
   lookAt: 1.25,
   distance: (aspect) => Math.max(12.5, 29 / aspect),
 };
+const COMPACT = {
+  ...WIDE,
+  at: [
+    [-0.7, 0.25, 0.4],
+    [2.75, 0.35, -0.7],
+    [6.1, 0.15, 0.5],
+  ],
+  size: 0.86,
+  lookAt: 0.55,
+  distance: (aspect) => Math.max(12.9, 32 / aspect),
+};
 const NARROW = {
   at: [
     [-1.22, -0.45, 1.1],
@@ -35,7 +46,7 @@ const COINS = { trip: [0, 2.75], flat: [-0.8, 2.35], food: [0, 2.6] };
  * pointed at (`hover` = 0, 1 or 2), and the world turns a little toward the mouse.
  * `pins` is a ref to three elements that are kept in front of their island.
  */
-export default function IslandScene({ kinds, hover, pins, paused, onReady }) {
+export default function IslandScene({ kinds, hover, pins, paused, onReady, compact }) {
   return (
     <Canvas
       aria-hidden="true"
@@ -50,12 +61,12 @@ export default function IslandScene({ kinds, hover, pins, paused, onReady }) {
         requestAnimationFrame(() => onReady?.());
       }}
     >
-      <World kinds={kinds} hover={hover} pins={pins} />
+      <World compact={compact} kinds={kinds} hover={hover} pins={pins} />
     </Canvas>
   );
 }
 
-function World({ kinds, hover, pins }) {
+function World({ kinds, hover, pins, compact }) {
   useRoomEnvironment();
   const { scene, size } = useThree();
   const root = useRef();
@@ -64,7 +75,7 @@ function World({ kinds, hover, pins }) {
   const start = useRef(null);
   const point = useMemo(() => new THREE.Vector3(), []);
   const world = useMemo(() => buildWorld(kinds), [kinds]);
-  const layout = size.width < 700 ? NARROW : WIDE;
+  const layout = size.width < 700 ? NARROW : compact ? COMPACT : WIDE;
 
   useEffect(() => {
     // Reflections only on the gold coins; the islands keep their own flat colours.

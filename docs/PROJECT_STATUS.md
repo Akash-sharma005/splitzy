@@ -22,6 +22,7 @@ All code lives on one GitHub branch: `main`.
 | 6   | App shell and dashboard | In progress | – |
 | 7   | Groups and invite link | In progress | – |
 | 8   | Expenses and who pays whom | In progress | – |
+| 9   | Dashboard expenses, Friends and Activity | In progress | – |
 
 ## Working on now
 
@@ -33,6 +34,8 @@ All code lives on one GitHub branch: `main`.
   trying it on the live site.
 - **8. Expenses and who pays whom:** Built and tested (22 Dec 2026). Akash approved
   pushing it to main.
+- **9. Dashboard expenses, Friends and Activity:** Built and tested (22 Dec 2026). Akash
+  approved pushing it to main.
 
 ## Next
 
@@ -987,6 +990,99 @@ Add a shared expense to a group, split it, and see who pays whom.
 ### How to check
 
 - Run `npm run dev`, open a group and press "Add expense".
+- Run `npm test`.
+
+---
+
+## 9. Dashboard expenses, Friends and Activity
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+See your newest expenses on the dashboard, who owes who for each friend, and everything that
+happened in your groups. Akash asked for these three before settling up.
+
+**Where the code is:** `client/src/features/friends/`, `client/src/features/activity/`,
+`client/src/features/dashboard/`, and in `server/src/modules/`: `users`, `activity`, `expenses`
+and `groups`.
+
+### Plan
+
+- [x] Designs – Akash approved all three (22 Dec 2026).
+- [x] Step 1 – Server: recent expenses, friends, activity, and expenses between two people.
+- [x] Step 2 – Dashboard with recent expenses.
+- [x] Step 3 – Friends page and one friend.
+- [x] Step 4 – Activity page.
+- [x] Step 5 – Full test on computer and phone sizes, on a separate test database.
+
+### Step log
+
+**Step 1: server – 22 Dec 2026**
+
+- `GET /expenses`: the newest expenses from all your groups.
+- `GET /users/me/friends`: everyone you share a group with, and what is open between you, in
+  total and per group.
+- `GET /activity`: what happened in all your groups, 20 at a time. It can show only expenses or
+  only people. `GET /groups/:id/activity` does the same for one group (no page uses it yet).
+- `POST /direct/:friendId`: a hidden group for just two people. It is made the first time you add
+  an expense with a friend, and only if you already share a group.
+- Main files: `users.service.js`, `activity.service.js`, `expenses.service.js`,
+  `groups.service.js`, `group.model.js`.
+- Checked: 7 new tests in `users/friends.test.js`. All 66 server tests pass.
+
+**Step 2: dashboard – 22 Dec 2026**
+
+- The banner is shorter once you have a group, and each island shows your balance there.
+- Below it are your five newest expenses, next to the balance scale. "Add" opens the pop-up.
+- Main files: `DashboardPage.jsx`, `RecentExpenses.jsx`, `IslandHero.jsx`.
+
+**Step 3: friends – 22 Dec 2026**
+
+- Every friend stands on an island. Gold coins fly from who owes to who gets money back.
+- Tap a friend to see the total, the amount per group and "Add expense with Priya".
+- Expenses with one friend open as "You and Priya". Nobody else can be invited there.
+- Main files: `FriendsPage.jsx`, `FriendDetail.jsx`, `FriendsScene.jsx`, `ExpenseDialog.jsx`.
+
+**Step 4: activity – 22 Dec 2026**
+
+- A small plane pulls the newest news on a banner. Below is the list by day, with a filter for
+  All, Expenses and People. A changed amount shows the old and the new one.
+- Main files: `ActivityPage.jsx`, `ActivityRow.jsx`, `PlaneScene.jsx`.
+
+**Step 5: full test – 22 Dec 2026**
+
+- Checked in a real browser at computer and phone sizes, on a separate test database: adding,
+  changing and deleting an expense with one friend, totals changing live for the other person,
+  filters, "Show more", Back and close buttons, a brand new account, and the version without 3D.
+- Fixed while testing: expenses on the group page said "undefined" after the amount, and without
+  3D the group names covered the heading.
+- Also fixed: clouds were cut off at the edge of pop-ups.
+- App (83), server (66) and shared (26) tests pass. Build works.
+- Not tested: a real phone, and the live site.
+- Akash approved pushing it to main (22 Dec 2026).
+
+### How it works
+
+- A friend's total adds up the same payments as "Who pays whom" in each group, so the numbers
+  always match the group pages. Nothing extra is stored.
+- Example: Priya owes you ₹1,300 in Goa Trip and you owe Priya ₹820 in Flat 302. The Friends
+  page shows that Priya owes you ₹480.
+- The activity list only gets new lines. Nobody can change or remove one.
+
+### Decisions
+
+- Akash approved building all three as designed (22 Dec 2026).
+- An expense with one friend shows up on the dashboard, in Friends and in Activity, but not in
+  the Groups list.
+
+### Known gaps
+
+- Activity has no Payments filter yet. It comes with settling up.
+- Without 3D, the Activity banner is just the sky.
+
+### How to check
+
+- Run `npm run dev`, then open Dashboard, Friends and Activity.
+- On Friends, tap someone, press "Add expense with ..." and see the total change.
 - Run `npm test`.
 
 ---

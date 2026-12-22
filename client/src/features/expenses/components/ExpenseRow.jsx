@@ -3,16 +3,22 @@ import { rupees } from '../../../lib/money.js';
 import { myPart, nameOf } from '../lib/words.js';
 import { CategoryIcon } from './CategoryIcon.jsx';
 
-/** One expense in the group's list, with what it means for me. Opens the expense. */
-export function ExpenseRow({ expense, myId }) {
+/**
+ * One expense, with what it means for me. Opens the expense. `showGroup` is for a list
+ * with several groups: it says which one it is from (`expense.group` must be filled in).
+ */
+export function ExpenseRow({ expense, myId, showGroup = false }) {
   const part = myPart(expense, myId);
+  const group = showGroup ? expense.group : undefined;
   return (
-    <Link to={`?expense=${expense.id}`} className="ex-row">
+    <Link to={`${group ? `/app/groups/${group.id}` : ''}?expense=${expense.id}`} className="ex-row">
       <CategoryIcon category={expense.category} />
       <span className="ex-row-what">
         <b>{expense.description}</b>
         <small>
-          {nameOf(expense.paidBy, myId)} paid {rupees(expense.amountPaise)}
+          {nameOf(expense.paidBy, myId)} paid
+          <span className={group && 'ex-wide'}> {rupees(expense.amountPaise)}</span>
+          {group && ` · ${group.name}`}
         </small>
       </span>
       <span className="ex-row-me">

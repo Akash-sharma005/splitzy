@@ -1,11 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { MEMBER_STATUSES } from '@splitzy/shared';
+import { GROUP_TYPES, MEMBER_STATUSES, simplifyDebts } from '@splitzy/shared';
 import { ApiError } from '../../lib/ApiError.js';
 import { hashPassword } from '../auth/auth.service.js';
 import { Session } from '../auth/session.model.js';
 import { recordAuthEvent } from '../auth/authEvent.model.js';
 import { calculateBalances } from '../balances/balances.service.js';
-import { Group } from '../groups/group.model.js';
+import { Expense } from '../expenses/expense.model.js';
+import { Group, activeGroupsOf } from '../groups/group.model.js';
 import { User } from './user.model.js';
 
 const EDITABLE = ['name', 'upiId', 'avatarUrl', 'defaultCurrency', 'emailReminders'];
@@ -34,11 +35,7 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
 
 /** What I owe and am owed, added up over all my groups. */
 export async function getSummary(userId) {
-  const groups = await Group.find({
-    members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
-  })
-    .select('_id')
-    .lean();
+  const groups = await Group.find(activeGroupsOf(userId)).select('_id').lean();
   const balances = await calculateBalances(groups.map((g) => g._id));
   let youOwePaise = 0;
   let youAreOwedPaise = 0;
@@ -50,7 +47,53 @@ export async function getSummary(userId) {
   return { youOwePaise, youAreOwedPaise, netPaise: youAreOwedPaise - youOwePaise };
 }
 
-export async function getFriends(_userId) {
-  // TODO: people I share active groups with + my net balance with each (across groups).
-  throw ApiError.notImplemented('Friends list');
+/**
+ * Everyone I share a group with, and what is open between us: in total and per group.
+ * It adds up the same "who pays whom" payments the group pages show, so the numbers always
+ * match. Above zero they owe me, below zero I owe them. Biggest amounts come first.
+ */
+export async function getFriends(userId) {
+  const me = String(userId);
+  const groups = await Group.find(activeGroupsOf(userId))
+    .sort({ createdAt: -1 })
+    .populate('members.user', 'name avatarUrl')
+    .lean();
+  const ids = groups.map((g) => g._id);
+  const directIds = groups.filter((g) => g.type === GROUP_TYPES.DIRECT).map((g) => g._id);
+  const [balances, used] = await Promise.all([
+    calculateBalances(ids),
+    Expense.distinct('group', { group: { $in: directIds }, isDeleted: false }),
+  ]);
+  const usedDirect = new Set(used.map(String));
+
+  const friends = new Map();
+  for (const group of groups) {
+    const isDirect = group.type === GROUP_TYPES.DIRECT;
+    if (isDirect && !usedDirect.has(String(group._id))) continue; // made, but still empty
+
+    const mine = new Map();
+    for (const { from, to, amountPaise } of simplifyDebts(balances.get(String(group._id)))) {
+      if (to === me) mine.set(from, amountPaise);
+      if (from === me) mine.set(to, -amountPaise);
+    }
+    for (const { user, status } of group.members) {
+      const id = String(user?._id);
+      const paise = mine.get(id) ?? 0;
+      // Someone who left still counts while there is money between us.
+      if (!user || id === me || (status !== MEMBER_STATUSES.ACTIVE && !paise)) continue;
+      const { name, avatarUrl } = user;
+      if (!friends.has(id)) friends.set(id, { id, name, avatarUrl, balancePaise: 0, groups: [] });
+      const friend = friends.get(id);
+      friend.balancePaise += paise;
+      friend.groups.push({
+        id: group._id,
+        name: isDirect ? 'Just you two' : group.name,
+        type: group.type,
+        balancePaise: paise,
+      });
+    }
+  }
+  return [...friends.values()].sort(
+    (a, b) => Math.abs(b.balancePaise) - Math.abs(a.balancePaise) || a.name.localeCompare(b.name),
+  );
 }

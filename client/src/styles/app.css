@@ -6,7 +6,7 @@
  * mode later, give the --c-* values below a dark version.
  *
  * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard, gr- = groups,
- *        ex- = expenses.
+ *        ex- = expenses, fr- = friends, ac- = activity.
  */
 @layer app, theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
@@ -2130,6 +2130,347 @@
     }
     .app-root .ex-banner .ui-btn {
       right: auto;
+    }
+  }
+
+  /* ---------- dashboard with groups: shorter banner, and recent expenses ---------- */
+  .app-root .db-hero.has-groups {
+    height: 430px;
+  }
+  .app-root .has-groups .db-pins a {
+    white-space: nowrap;
+  }
+  .app-root .db-pins a b {
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .db-pins a.on b {
+    color: #fff;
+  }
+  .app-root .db-money {
+    align-items: start;
+  }
+  .app-root .db-recent .ui-card-head {
+    margin-bottom: 10px;
+  }
+  .app-root .db-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+
+  /* ---------- friends ---------- */
+  .app-root .fr-hero {
+    height: 430px;
+  }
+  .app-root .fr-copy {
+    width: 36%;
+    pointer-events: none;
+  }
+  .fr-pins {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .fr-pins > div {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .app-root .fr-pins a {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 17px;
+    border-radius: 999px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #fff;
+    box-shadow: 0 12px 24px -10px rgb(22 56 138 / 0.6);
+    pointer-events: auto;
+    translate: -50% -50%;
+    transition: scale 0.25s var(--spring);
+  }
+  .app-root .fr-pins a:hover {
+    scale: 1.1;
+  }
+  .fr-pins a span {
+    overflow: hidden;
+    max-width: 110px;
+    text-overflow: ellipsis;
+  }
+  .fr-pins b {
+    font-variant-numeric: tabular-nums;
+  }
+  .app-root .fr-list {
+    padding: 12px 26px 20px;
+  }
+  .app-root .fr-list .ex-row {
+    min-height: 74px;
+  }
+  .app-root .fr-list .ex-row-what small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-root .fr-list > .ui-btn {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .app-root .ex-row .fr-face,
+  .app-root .fr-face {
+    display: block;
+    flex: none;
+  }
+  .app-root .fr-modal h2 {
+    padding-bottom: 0;
+  }
+  .app-root .fr-big small {
+    font-size: 16px;
+    text-align: left;
+  }
+  .app-root .fr-big b {
+    font-size: 52px;
+  }
+  .app-root .fr-groups {
+    display: grid;
+    margin: 4px 0 6px;
+    list-style: none;
+  }
+  .app-root .fr-groups a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 66px;
+    margin: 0 -10px;
+    padding: 6px 10px;
+    border-radius: 18px;
+  }
+  .app-root .fr-groups a:hover {
+    background: var(--c-soft);
+  }
+  .fr-groups img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+  }
+  .app-root .fr-pair {
+    display: flex;
+    width: 50px;
+  }
+  .app-root .fr-pair > * + * {
+    margin-left: -8px;
+  }
+  .fr-groups b {
+    flex: 1;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .fr-groups strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- activity ---------- */
+  .app-root .ac-sky {
+    height: 210px;
+  }
+  .app-root .ac-sky h1 {
+    position: absolute;
+    top: 50%;
+    left: 44px;
+    translate: 0 -50%;
+  }
+  .app-root .ac-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(360px, 100%);
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--c-soft);
+  }
+  .ac-tabs::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px -4px rgb(22 32 58 / 0.35);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.35s var(--smooth);
+  }
+  .app-root .ac-tabs button {
+    position: relative;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .app-root .ac-tabs [aria-pressed='true'] {
+    color: var(--c-primary);
+  }
+  .app-root .ac-none {
+    padding: 34px 0 20px;
+    text-align: center;
+  }
+  .ac-none p {
+    color: var(--c-muted);
+  }
+  .app-root .ac-line {
+    list-style: none;
+  }
+  .app-root .ac-line li {
+    position: relative;
+  }
+  .app-root .ac-line li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 60px;
+    bottom: -12px;
+    left: 22px;
+    width: 2px;
+    background: var(--c-line);
+  }
+  .app-root .ac-line .ex-row {
+    min-height: 72px;
+  }
+  .app-root .ac-face {
+    position: relative;
+    flex: none;
+  }
+  .app-root .ac-badge {
+    position: absolute;
+    right: -5px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--c-pos);
+  }
+  .app-root .ac-badge.edit {
+    background: #b45309;
+  }
+  .app-root .ac-badge.del {
+    background: var(--c-danger);
+  }
+  .app-root .ac-badge.people {
+    background: var(--c-primary);
+  }
+  .app-root .ac-say {
+    display: block;
+    font-size: 16px;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+  .app-root .ac-say b {
+    white-space: normal;
+    color: var(--c-ink);
+  }
+  .app-root .ex-row > span.ac-sum {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ac-sum s {
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .app-root .ac-sum .gone {
+    text-decoration: line-through;
+    color: var(--c-muted);
+  }
+
+  @media (min-width: 860px) {
+    /* Words and buttons on the left, islands on the right. */
+    .app-root .has-groups .db-copy {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      padding-top: 0;
+      translate: 0 -92%;
+    }
+    .app-root .has-groups .db-cta {
+      top: 58%;
+      right: auto;
+      bottom: auto;
+      left: 44px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  @media (max-width: 859px) {
+    .app-root .db-hero.has-groups,
+    .app-root .fr-hero {
+      height: 500px;
+    }
+    .app-root .has-groups .db-pins a {
+      padding: 0 12px;
+      font-size: 13.5px;
+    }
+    .ex-wide {
+      display: none;
+    }
+    .app-root .fr-copy {
+      width: auto;
+    }
+    .app-root .fr-list {
+      padding: 8px 20px 18px;
+    }
+    .app-root .fr-pins a {
+      padding: 0 13px;
+      font-size: 14px;
+    }
+    .app-root .fr-modal h2 {
+      padding-bottom: 4px;
+    }
+    .app-root .fr-big b {
+      font-size: 46px;
+    }
+    .app-root .ac-sky {
+      height: 200px;
+    }
+    .app-root .ac-sky h1 {
+      top: 22px;
+      left: 22px;
+      translate: none;
+      font-size: 34px;
+    }
+    .app-root .ac-tabs {
+      width: 100%;
+    }
+    .app-root .ex-row > span.ac-sum {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .app-root .has-groups .db-cta {
+      flex-direction: row;
+    }
+    .app-root .has-groups .db-cta .ui-btn {
+      padding: 0 15px;
+      font-size: 14px;
     }
   }
 

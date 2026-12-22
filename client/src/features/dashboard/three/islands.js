@@ -15,7 +15,7 @@ function seeded(seed) {
 const matte = (color, extra) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, ...extra });
 
-function makeMaterials() {
+export function makeMaterials() {
   return {
     grass: matte('#7fd1a0'),
     sand: matte('#f6dfa6'),
@@ -43,7 +43,7 @@ function makeMaterials() {
   };
 }
 
-function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) {
+export function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) {
   const m = new THREE.Mesh(geometry, material);
   m.position.set(...position);
   m.rotation.set(...rotation);
@@ -58,7 +58,7 @@ const tube = (top, bottom, h, material, position, sides = 14) =>
   mesh(new THREE.CylinderGeometry(top, bottom, h, sides), material, position);
 
 /** A flat-topped chunk of land with a rocky underside. */
-function land({ radius, height, top, rock, seed }) {
+export function land({ radius, height, top, rock, seed }) {
   const group = new THREE.Group();
   const random = seeded(seed);
   const SIDES = 26;
@@ -112,7 +112,7 @@ function land({ radius, height, top, rock, seed }) {
   return group;
 }
 
-function palm(M, x, z, height, lean) {
+export function palm(M, x, z, height, lean) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const PARTS = 6;
@@ -155,7 +155,7 @@ function palm(M, x, z, height, lean) {
   return { group, crown };
 }
 
-function tree(M, x, z, size) {
+export function tree(M, x, z, size) {
   const group = new THREE.Group();
   group.add(
     tube(0.06, 0.08, 0.4, M.trunk, [0, 0.2, 0], 6),
@@ -239,7 +239,7 @@ function foodStall(M) {
   return g;
 }
 
-function aeroplane(M) {
+export function aeroplane(M) {
   const g = new THREE.Group();
   g.add(
     mesh(new THREE.CapsuleGeometry(0.17, 0.8, 6, 14), M.white, [0, 0, 0], [0, 0, Math.PI / 2]),
@@ -252,7 +252,7 @@ function aeroplane(M) {
   return g;
 }
 
-function cloud(M, x, y, z, size) {
+export function cloud(M, x, y, z, size) {
   const g = new THREE.Group();
   [
     [0, 0, 0, 0.5],
@@ -329,6 +329,18 @@ function foodIsland(M) {
 const BUILD = { trip: tripIsland, flat: flatIsland, food: foodIsland };
 
 /**
+ * Frees the GPU memory of everything in `root`, plus `extra` textures and materials. `keep` is a
+ * geometry other scenes still use.
+ */
+export function freeWorld(root, { keep, extra = [] } = {}) {
+  root.traverse((o) => {
+    if (o.geometry && o.geometry !== keep) o.geometry.dispose();
+    [o.material ?? []].flat().forEach((m) => m.dispose());
+  });
+  extra.forEach((x) => x.dispose());
+}
+
+/**
  * Builds the whole world once: one island per entry in `kinds`, in that order. Call dispose()
  * when leaving the page to free GPU memory.
  */
@@ -362,10 +374,10 @@ export function buildWorld(kinds = ['trip', 'flat', 'food']) {
     gold,
     dispose() {
       const coinGeometry = coins[0].userData.mesh.geometry; // shared with the homepage
-      root.traverse((o) => {
-        if (o.isMesh && o.geometry !== coinGeometry) o.geometry.dispose();
+      freeWorld(root, {
+        keep: coinGeometry,
+        extra: [...Object.values(M), ...gold.list, ...gold.textures],
       });
-      [...Object.values(M), ...gold.list, ...gold.textures].forEach((x) => x.dispose());
     },
   };
 }

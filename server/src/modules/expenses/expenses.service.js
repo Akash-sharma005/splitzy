@@ -1,5 +1,6 @@
 import {
   BASE_CURRENCY,
+  GROUP_TYPES,
   MEMBER_ROLES,
   MEMBER_STATUSES,
   SOCKET_EVENTS,
@@ -12,6 +13,7 @@ import { ApiError } from '../../lib/ApiError.js';
 import { pageMeta } from '../../lib/pagination.js';
 import { emitToGroup } from '../../socket/emit.js';
 import { logActivity } from '../activity/activity.service.js';
+import { Group, activeGroupsOf, groupNameFor } from '../groups/group.model.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
 import { User } from '../users/user.model.js';
 import { Expense } from './expense.model.js';
@@ -105,11 +107,12 @@ async function notifyInvolved({ group, actorId, type, verb, expense, people }, {
   others.delete(String(actorId));
   if (!others.size) return [];
   const amount = formatPaise(expense.amountPaise).replace(/\.00$/, '');
+  const where = group.type === GROUP_TYPES.DIRECT ? 'with you' : `in ${group.name}`;
   return createNotifications(
     [...others].map((user) => ({
       user,
       type,
-      message: `${actor.name} ${verb} ${expense.description} (${amount}) in ${group.name}`,
+      message: `${actor.name} ${verb} ${expense.description} (${amount}) ${where}`,
       link: `/app/groups/${group._id}?expense=${expense._id}`,
     })),
     { session },
@@ -192,6 +195,31 @@ export async function listExpenses(group, { category, paidBy, from, to }, { page
     Expense.countDocuments(filter),
   ]);
   return { items: items.map(toExpenseView), meta: pageMeta({ page, limit }, total) };
+}
+
+/** The newest expenses from all my groups, each with its group's name. */
+export async function listMyExpenses(userId, { page, limit, skip }) {
+  const groups = await Group.find(activeGroupsOf(userId)).populate('members.user', 'name').lean();
+  const filter = { group: { $in: groups.map((g) => g._id) }, isDeleted: false };
+  const [items, total] = await Promise.all([
+    populated(Expense.find(filter))
+      .sort({ date: -1, createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Expense.countDocuments(filter),
+  ]);
+  const byId = new Map(groups.map((g) => [String(g._id), g]));
+  return {
+    items: items.map((e) => {
+      const group = byId.get(String(e.group));
+      return {
+        ...toExpenseView(e),
+        group: { id: group._id, name: groupNameFor(group, userId), type: group.type },
+      };
+    }),
+    meta: pageMeta({ page, limit }, total),
+  };
 }
 
 /** Deleted expenses can still be opened, so they can be restored. */

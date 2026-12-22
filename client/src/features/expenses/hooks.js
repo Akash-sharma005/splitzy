@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { qk } from '../../lib/queryKeys.js';
+import { AFTER_EXPENSE, qk } from '../../lib/queryKeys.js';
 import { expensesApi } from './api.js';
 
 /** The group's expenses, 20 at a time. `data` is the flat list. */
@@ -15,6 +15,10 @@ export const useExpenses = (groupId) =>
     ],
   });
 
+/** The newest five from all my groups, each with its `group`. */
+export const useRecentExpenses = () =>
+  useQuery({ queryKey: qk.recentExpenses, queryFn: expensesApi.recent });
+
 export const useExpense = (groupId, expenseId) =>
   useQuery({
     queryKey: qk.expense(groupId, expenseId),
@@ -28,15 +32,14 @@ export const useExpenseHistory = (groupId, expenseId) =>
     queryFn: () => expensesApi.history(groupId, expenseId),
   });
 
-/** Any change to an expense moves the list, the balances and my totals. */
+/** Any change to an expense moves the lists, the balances and my totals. */
 function useExpenseChange(groupId, mutationFn) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: (expense) => {
       qc.setQueryData(qk.expense(groupId, expense.id), expense);
-      qc.invalidateQueries({ queryKey: qk.groups });
-      qc.invalidateQueries({ queryKey: qk.summary });
+      AFTER_EXPENSE.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
     },
   });
 }

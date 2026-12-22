@@ -12,9 +12,14 @@ export const qk = {
   balances: (groupId) => ['groups', groupId, 'balances'],
   settlements: (groupId) => ['groups', groupId, 'settlements'],
   budget: (groupId) => ['groups', groupId, 'budget'],
-  groupActivity: (groupId) => ['groups', groupId, 'activity'],
+  recentExpenses: ['expenses', 'recent'],
   pendingSettlements: ['settlements', 'pending'],
   notifications: ['notifications'],
   activity: ['activity'],
   insights: (month) => ['insights', month],
 };
+
+/** Everything an expense changes. `groups` covers each group's own lists and balances too. */
+export const AFTER_EXPENSE = [qk.groups, qk.summary, qk.friends, qk.recentExpenses, qk.activity];
+/** Everything a new group, or someone joining one, changes. */
+export const AFTER_JOIN = [qk.groups, qk.friends, qk.activity];

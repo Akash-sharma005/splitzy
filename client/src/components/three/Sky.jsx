@@ -1,0 +1,39 @@
+import { Suspense, useRef, useState } from 'react';
+import ThreeBoundary from '../../features/landing/components/ThreeBoundary.jsx';
+import { useOnScreen } from '../../features/landing/lib/motion.js';
+import { canUse3D } from '../../features/landing/lib/webgl.js';
+
+/**
+ * A bright sky with a lazy 3D `scene` in it. Fills its (positioned) parent. The `still` picture
+ * is shown while it loads, or instead of it without 3D. Decorative: say the same in text nearby.
+ */
+export function Sky({ scene, still, paused, onReady, ...props }) {
+  const Scene = scene;
+  const box = useRef(null);
+  const onScreen = useOnScreen(box);
+  const [use3D] = useState(canUse3D);
+  const [ready, setReady] = useState(false);
+  return (
+    <div ref={box} className="gr-sky" aria-hidden="true">
+      {!ready && still && (
+        <div className="gr-still">
+          <img src={still} alt="" />
+        </div>
+      )}
+      {use3D && (
+        <ThreeBoundary>
+          <Suspense fallback={null}>
+            <Scene
+              paused={paused || !onScreen}
+              onReady={() => {
+                setReady(true);
+                onReady?.();
+              }}
+              {...props}
+            />
+          </Suspense>
+        </ThreeBoundary>
+      )}
+    </div>
+  );
+}

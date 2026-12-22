@@ -11,12 +11,14 @@ import '../../styles/app.css';
 export function AppLayout() {
   useHideDevtools(); // its button sits on top of your profile
   const { pathname } = useLocation();
+  // One friend opens on top of the Friends page, so that page must stay as it is.
+  const page = pathname.startsWith('/app/friends') ? '/app/friends' : pathname;
   return (
     <div className="app-root sh">
       <Sidebar />
       <div className="sh-col">
         <Topbar />
-        <main key={pathname} className="sh-main">
+        <main key={page} className="sh-main">
           <Outlet />
         </main>
       </div>

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
-import { MEMBER_ROLES } from '@splitzy/shared';
+import { GROUP_TYPES, MEMBER_ROLES } from '@splitzy/shared';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
@@ -69,7 +69,10 @@ export function ExpenseDialog() {
   };
   const onSaved = (saved) => {
     setToast({ text: `${saved.description} ${editing ? 'updated' : 'added'}` });
-    navigate(`/app/groups/${groupId}`, { replace: true });
+    // Added with one friend: back to that friend, where the new total is.
+    const friend =
+      adding && group.type === GROUP_TYPES.DIRECT && group.members.find((m) => m.id !== user?.id);
+    navigate(friend ? `/app/friends/${friend.id}` : `/app/groups/${groupId}`, { replace: true });
   };
   const onDeleted = (gone) => {
     setToast({ text: `${gone.description} deleted`, groupId, deletedId: gone.id });

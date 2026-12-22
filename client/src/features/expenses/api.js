@@ -4,6 +4,7 @@ const base = (groupId) => `/groups/${groupId}/expenses`;
 
 export const expensesApi = {
   list: (groupId, params) => api.getPage(base(groupId), params),
+  recent: () => api.get('/expenses', { limit: 5 }), // from all my groups
   get: (groupId, id) => api.get(`${base(groupId)}/${id}`),
   create: (groupId, body) => api.post(base(groupId), body),
   update: (groupId, id, body) => api.patch(`${base(groupId)}/${id}`, body), // body must include `version`

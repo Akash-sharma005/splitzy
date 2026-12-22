@@ -13,7 +13,7 @@ import { logActivity } from '../activity/activity.service.js';
 import { calculateBalances } from '../balances/balances.service.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
 import { User } from '../users/user.model.js';
-import { Group } from './group.model.js';
+import { Group, activeGroupsOf, directKeyFor, firstName, groupNameFor } from './group.model.js';
 import { inviteTokenOf, newInvite } from './groups.invite.js';
 
 // Groups, members, invite links, trip budget, direct (2-person) groups.
@@ -34,7 +34,7 @@ function toGroupView(group, userId) {
   const members = group.members.filter((m) => isActive(m) && m.user);
   return {
     id: group._id,
-    name: group.name,
+    name: groupNameFor(group, userId),
     type: group.type,
     budgetPaise: group.budgetPaise ?? null,
     isArchived: group.isArchived,
@@ -85,7 +85,7 @@ export async function createGroup(userId, { name, type, budgetPaise }) {
 export async function listMyGroups(userId) {
   const groups = await Group.find({
     type: { $ne: GROUP_TYPES.DIRECT },
-    members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
+    ...activeGroupsOf(userId),
   })
     .sort({ createdAt: -1 })
     .populate('members.user', MEMBER_FIELDS)
@@ -152,8 +152,6 @@ const byToken = (token) => ({
   inviteExpiresAt: { $gt: new Date() },
   isArchived: false,
 });
-const firstName = (name) => name.trim().split(/\s+/)[0];
-
 /** Public, so it only shows what an invited friend needs: first names, no emails or UPI IDs. */
 export async function previewInvite(token) {
   const group = await Group.findOne(byToken(token))
@@ -242,7 +240,35 @@ export async function leaveGroup(_group, _userId) {
   throw ApiError.notImplemented('Leave group');
 }
 
-export async function getOrCreateDirectGroup(_userId, _friendId) {
-  // TODO: friend must share at least one group with me.
-  throw ApiError.notImplemented('Direct expenses');
+/**
+ * The hidden group for expenses between two people. Made the first time it is needed, and only
+ * for people who already share a group, so nobody can add expenses to a stranger.
+ */
+export async function getOrCreateDirectGroup(userId, friendId) {
+  if (String(userId) === String(friendId)) throw ApiError.badRequest('Pick a friend');
+  const directKey = directKeyFor(userId, friendId);
+  const existing = await Group.findOne({ directKey });
+  if (existing) return getGroup(existing, userId);
+
+  const active = (user) => ({ $elemMatch: { user, status: MEMBER_STATUSES.ACTIVE } });
+  const shared = await Group.exists({
+    $and: [{ members: active(userId) }, { members: active(friendId) }],
+  });
+  if (!shared) throw ApiError.notFound('Friend');
+
+  let group;
+  try {
+    group = await Group.create({
+      name: 'Just you two',
+      type: GROUP_TYPES.DIRECT,
+      directKey,
+      createdBy: userId,
+      members: [{ user: userId }, { user: friendId }],
+    });
+  } catch (err) {
+    if (err.code !== 11000) throw err; // both of them tapped at the same moment
+    group = await Group.findOne({ directKey });
+  }
+  [userId, friendId].forEach((id) => joinUserToGroupRoom(id, group._id));
+  return getGroup(group, userId);
 }

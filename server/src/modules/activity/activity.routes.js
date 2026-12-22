@@ -1,7 +1,9 @@
 import { Router } from 'express';
+import { query } from 'express-validator';
 import { requireAuth } from '../../middleware/auth.js';
 import { idParam, paginationQuery, validate } from '../../middleware/validate.js';
 import * as c from './activity.controller.js';
+import { KINDS } from './activity.service.js';
 
 const router = Router();
 
@@ -11,6 +13,11 @@ router.get(
   validate([idParam('expenseId')]),
   c.expenseHistory,
 );
-router.get('/activity', requireAuth, validate(paginationQuery), c.mine);
+router.get(
+  '/activity',
+  requireAuth,
+  validate([...paginationQuery, query('kind').optional().isIn(Object.keys(KINDS))]),
+  c.mine,
+);
 
 export default router;
