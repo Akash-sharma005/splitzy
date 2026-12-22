@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://splitzy-xhli.onrender.com/api/:path*" },
+    { "source": "/socket.io", "destination": "https://splitzy-xhli.onrender.com/socket.io/" },
     {
       "source": "/socket.io/:path*",
       "destination": "https://splitzy-xhli.onrender.com/socket.io/:path*"
