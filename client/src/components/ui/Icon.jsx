@@ -17,6 +17,11 @@ const PATHS = {
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
+  camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z',
+  mail: 'M4 6h16v12H4zM4.5 7l7.5 6 7.5-6',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2',
+  laptop: 'M5 6h14v10H5zM2.5 19h19',
+  phone: 'M7.5 3h9v18h-9zM11 18h2',
   compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
 };
 

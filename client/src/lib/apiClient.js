@@ -68,6 +68,7 @@ const unwrap = (res) => res.data?.data;
 export const api = {
   get: (url, params) => client.get(url, { params }).then(unwrap),
   post: (url, body, config) => client.post(url, body, config).then(unwrap),
+  put: (url, body) => client.put(url, body).then(unwrap),
   patch: (url, body) => client.patch(url, body).then(unwrap),
   delete: (url) => client.delete(url).then(unwrap),
   /** For list endpoints that also return `meta` (pagination). */

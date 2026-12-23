@@ -6,7 +6,7 @@
  * mode later, give the --c-* values below a dark version.
  *
  * Names: ui- = shared pieces, sh- = menus and bars, db- = dashboard, gr- = groups,
- *        ex- = expenses, fr- = friends, ac- = activity.
+ *        ex- = expenses, fr- = friends, ac- = activity, pf- = profile.
  */
 @layer app, theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
@@ -2674,6 +2674,244 @@
     }
     .app-root .st-modal .ex-amount {
       font-size: 48px;
+    }
+  }
+
+  /* ---------- profile and settings ---------- */
+  .app-root .pf-copy {
+    gap: 10px;
+    width: 46%;
+  }
+  .pf-copy p {
+    font-size: 17px;
+    color: #3d4a63;
+    overflow-wrap: anywhere;
+  }
+  .app-root .pf-copy .ui-btn {
+    margin-top: 12px;
+  }
+  .app-root .pf-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .app-root .pf-pay {
+    display: grid;
+    gap: 16px;
+  }
+  .pf-pay p {
+    font-size: 16px;
+    color: var(--c-muted);
+  }
+  .app-root .pf-upi {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 8px 16px 18px;
+    border-radius: 18px;
+    background: var(--c-soft);
+  }
+  .pf-upi span {
+    flex: 1;
+  }
+  .pf-upi small,
+  .pf-upi b {
+    display: block;
+  }
+  .pf-upi small {
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .pf-upi b {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .app-root .pf-upi button {
+    min-height: 44px;
+    padding: 0 12px;
+    font-weight: 700;
+    color: var(--c-primary);
+  }
+  .app-root .pf-account .ui-card-head {
+    margin-bottom: 8px;
+  }
+  .app-root .pf-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: calc(100% + 20px);
+    min-height: 62px;
+    margin: 0 -10px;
+    padding: 8px 10px;
+    border-radius: 18px;
+    font-size: 16px;
+    text-align: left;
+  }
+  .app-root a.pf-row:hover,
+  .app-root button.pf-row:hover {
+    background: var(--c-soft);
+  }
+  .pf-row > b {
+    flex: none;
+  }
+  .pf-row > svg {
+    flex: none;
+    color: var(--c-muted);
+  }
+  .app-root .pf-value {
+    flex: 1;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--c-muted);
+  }
+  .app-root .pf-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: var(--c-primary);
+    background: var(--c-primary-soft);
+  }
+  .app-root .pf-row.out {
+    color: var(--c-danger);
+  }
+  .app-root .pf-row.out .pf-tile {
+    color: var(--c-danger);
+    background: #fee2e2;
+  }
+  .app-root .pf-modal h2 {
+    padding-bottom: 8px;
+  }
+  .app-root .pf-drop {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    min-height: 210px;
+    border: 2px dashed #b9cbf6;
+    border-radius: 24px;
+    font-size: 17px;
+    color: var(--c-primary);
+    background: #f7f9ff;
+  }
+  .app-root .pf-drop:hover {
+    background: var(--c-primary-soft);
+  }
+  .app-root .pf-drop span {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--c-primary-soft);
+  }
+  .app-root .pf-crop {
+    position: relative;
+    justify-self: center;
+    overflow: hidden;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px #fff,
+      0 0 0 7px #cfdcfb;
+    cursor: grab;
+    touch-action: none;
+  }
+  .app-root .pf-crop img {
+    position: absolute;
+    max-width: none;
+    user-select: none;
+  }
+  .app-root .pf-zoom {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .app-root .pf-zoom input {
+    flex: 1;
+    height: 44px;
+    accent-color: var(--c-primary);
+  }
+  .app-root .pf-show {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 28px;
+    font-size: 15px;
+  }
+  .app-root .pf-show input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--c-primary);
+  }
+  .app-root .pf-devices {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0 14px;
+    text-align: left;
+  }
+  .app-root .pf-devices li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 62px;
+  }
+  .pf-devices li > span + span {
+    flex: 1;
+  }
+  .pf-devices b,
+  .pf-devices small {
+    display: block;
+  }
+  .pf-devices small {
+    font-size: 14px;
+    color: var(--c-muted);
+  }
+  .app-root .pf-devices i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #14b8a6;
+    box-shadow: 0 0 0 5px var(--c-pos-soft);
+  }
+  @media (max-width: 859px) {
+    .app-root .pf-hero {
+      height: 460px;
+    }
+    .app-root .pf-hero .gr-sky {
+      inset: 0 0 150px;
+      background: none;
+    }
+    .app-root .pf-hero {
+      background:
+        radial-gradient(60% 34% at 82% 8%, #fff3cf, rgb(255 226 168 / 0.6) 34%, transparent 72%),
+        linear-gradient(180deg, #8fbcff, #c5dcff 45%, #ffe6d6 85%, #fff3e6);
+    }
+    .app-root .pf-copy {
+      align-content: end;
+      justify-items: center;
+      gap: 4px;
+      width: 100%;
+      padding: 0 20px 22px;
+      text-align: center;
+    }
+    .app-root .pf-copy .ui-btn {
+      position: static;
+      width: auto;
+    }
+    .app-root .pf-crop {
+      margin-top: 8px;
+    }
+    .app-root .pf-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

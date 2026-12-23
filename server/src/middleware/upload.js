@@ -16,3 +16,9 @@ const upload = multer({
 
 /** Expects multipart field name "bill". */
 export const uploadBillImage = upload.single('bill');
+
+/** Multipart field "photo". The app shrinks it to a small JPEG first, so it is never big. */
+export const uploadProfilePhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 300 * 1024, files: 1 },
+}).single('photo');

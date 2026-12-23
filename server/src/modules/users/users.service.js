@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { GROUP_TYPES, MEMBER_STATUSES, simplifyDebts } from '@splitzy/shared';
 import { ApiError } from '../../lib/ApiError.js';
-import { hashPassword } from '../auth/auth.service.js';
+import { createSession, hashPassword } from '../auth/auth.service.js';
 import { Session } from '../auth/session.model.js';
 import { recordAuthEvent } from '../auth/authEvent.model.js';
 import { calculateBalances } from '../balances/balances.service.js';
@@ -9,7 +9,7 @@ import { Expense } from '../expenses/expense.model.js';
 import { Group, activeGroupsOf } from '../groups/group.model.js';
 import { User } from './user.model.js';
 
-const EDITABLE = ['name', 'upiId', 'avatarUrl', 'defaultCurrency', 'emailReminders'];
+const EDITABLE = ['name', 'upiId', 'defaultCurrency', 'emailReminders'];
 
 export async function updateProfile(userId, input) {
   const update = Object.fromEntries(EDITABLE.filter((k) => k in input).map((k) => [k, input[k]]));
@@ -21,7 +21,7 @@ export async function updateProfile(userId, input) {
   return user;
 }
 
-/** Changing the password logs out every other device. */
+/** Logs out every device, then gives this one a new login. Returns its tokens. */
 export async function changePassword(userId, { currentPassword, newPassword }, meta = {}) {
   const user = await User.findById(userId).select('+passwordHash');
   if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
@@ -31,6 +31,7 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
   await user.save();
   await Session.deleteMany({ user: userId });
   await recordAuthEvent('password_changed', { user: userId, email: user.email }, meta);
+  return createSession(userId, meta.userAgent);
 }
 
 /** What I owe and am owed, added up over all my groups. */

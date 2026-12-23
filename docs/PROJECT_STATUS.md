@@ -6,7 +6,7 @@ If the chat history or a laptop is ever lost, start here.
 How to keep this file up to date is explained in `AGENTS.md`.
 All code lives on one GitHub branch: `main`.
 
-**Last updated:** 22 Dec 2026
+**Last updated:** 23 Dec 2026
 
 ---
 
@@ -24,6 +24,7 @@ All code lives on one GitHub branch: `main`.
 | 8   | Expenses and who pays whom | In progress | – |
 | 9   | Dashboard expenses, Friends and Activity | In progress | – |
 | 10  | Settle up | In progress | – |
+| 11  | Profile and settings | In progress | – |
 
 ## Working on now
 
@@ -39,6 +40,8 @@ All code lives on one GitHub branch: `main`.
   is trying it on the live site.
 - **10. Settle up:** Built and tested (22 Dec 2026). Akash approved pushing it to main. A real ₹1
   payment on a phone still has to be tried.
+- **11. Profile and settings:** Built and tested (23 Dec 2026). Akash approved pushing it to
+  main and is trying it on the live site.
 
 ## Next
 
@@ -1174,6 +1177,81 @@ Pay a friend by UPI or in cash. The friend says "Yes, got it", and only then the
 
 - Run `npm run dev` and log in as two people in two browsers.
 - Add an expense, press "Pay", then "I've paid". Press "Yes, got it" as the other person.
+- Run `npm test`.
+
+---
+
+## 11. Profile and settings
+
+**Status:** In progress · **Started:** 22 Dec 2026
+
+Change your photo, name, UPI ID and password, and see where you are logged in.
+
+**Where the code is:** `client/src/features/settings/`, `server/src/modules/users/` and
+`server/src/modules/auth/`.
+
+### Plan
+
+- [x] Designs – Akash approved them (23 Dec 2026).
+- [x] Step 1 – Server: photos, list of devices, password change.
+- [x] Step 2 – Screens: your island, photo, UPI ID, name, password, devices.
+- [x] Step 3 – Full test in browsers on a separate test database.
+- [ ] Step 4 – Push to main and try it on the live site.
+
+### Step log
+
+**Step 1: server – 23 Dec 2026**
+
+- `PUT /users/me/photo` saves your photo, `DELETE /users/me/photo` removes it, and
+  `GET /photos/:key` shows it. Photos are in a new `photos` collection, one per person.
+- `GET /auth/sessions` lists the devices you are logged in on.
+- Fixed: changing your password also logged out the device you were using. Now you stay
+  logged in there, and only the other devices are logged out.
+- A photo address can no longer be typed in through `PATCH /users/me`. It only comes from an upload.
+- Main files: `photo.model.js`, `photos.service.js`, `users.service.js`, `deviceName.js`,
+  `auth.service.js`, `upload.js`.
+- Checked: 7 new tests in `profile.test.js`.
+
+**Step 2: screens – 23 Dec 2026**
+
+- `/app/profile` shows your own island: your photo in a frame, your UPI stand and your name.
+- Each detail opens in a pop-up. What you type or pick shows on the island right away.
+- You drag and zoom the photo in a circle. The app makes it small before sending it.
+- Friends see your photo in groups, friends and activity. If a photo can't load, your first
+  letter shows.
+- Main files: `SettingsPage.jsx`, `PhotoEditor.jsx`, `PasswordForm.jsx`, `TextForm.jsx`,
+  `Devices.jsx`, `ProfileScene.jsx`, `Avatar.jsx`, `app.css`.
+
+**Step 3: full test – 23 Dec 2026**
+
+- Three browsers: you on a computer, you at phone size, and a friend. Photo, name, UPI ID,
+  wrong UPI ID, wrong password, new password, devices, removing the photo, log out everywhere.
+- App (87) and server (83) tests pass. Build works.
+- Not tested: a real phone and the live site.
+- Akash approved pushing it to main, including the new `photos` collection in Atlas (23 Dec 2026).
+
+### How it works
+
+- The photo is cut to 320 × 320 in your browser, so it is only about 20 to 40 KB.
+- Its address has a long random part that nobody can guess, and it changes with every new photo.
+- The QR code on the island is only a drawing. The real one is made when a friend pays you.
+
+### Decisions
+
+- Akash chose to keep photos in our own database, not in Cloudinary (23 Dec 2026).
+- No switches for email reminders and budget alerts yet, because those emails don't exist yet.
+- No default currency yet: other currencies come later.
+
+### Known gaps
+
+- After a password change or "Log out everywhere", another open device can keep working for up to
+  15 minutes, until its short login pass runs out.
+- You can't change your email.
+
+### How to check
+
+- Run `npm run dev`, log in and open your profile from your photo or name.
+- Add a photo, then look at a group you are in.
 - Run `npm test`.
 
 ---

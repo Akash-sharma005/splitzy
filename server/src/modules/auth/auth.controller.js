@@ -10,7 +10,7 @@ const refreshCookie = { ...baseCookie, path: '/api/v1/auth' };
 
 const requestMeta = (req) => ({ ip: req.ip, userAgent: req.get('user-agent') });
 
-function setAuthCookies(res, { accessToken, refreshToken }) {
+export function setAuthCookies(res, { accessToken, refreshToken }) {
   res.cookie(ACCESS_COOKIE, accessToken, { ...baseCookie, maxAge: 15 * 60 * 1000 });
   res.cookie(REFRESH_COOKIE, refreshToken, {
     ...refreshCookie,
@@ -56,6 +56,10 @@ export const logoutAll = asyncHandler(async (req, res) => {
   await authService.logoutAll(req.user.id, requestMeta(req));
   clearAuthCookies(res);
   ok(res, { loggedOut: true });
+});
+
+export const sessions = asyncHandler(async (req, res) => {
+  ok(res, await authService.getSessions(req.user.id, req.cookies[REFRESH_COOKIE]));
 });
 
 export const me = asyncHandler(async (req, res) => {

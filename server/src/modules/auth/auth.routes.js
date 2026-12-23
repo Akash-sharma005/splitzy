@@ -19,6 +19,7 @@ router.post('/auth/logout', c.logout);
 router.post('/auth/logout-all', requireAuth, c.logoutAll);
 router.post('/auth/forgot-password', resetLimiter, validate(forgotPasswordRules), c.forgotPassword);
 router.post('/auth/reset-password', resetLimiter, validate(resetPasswordRules), c.resetPassword);
+router.get('/auth/sessions', requireAuth, c.sessions);
 router.get('/auth/me', requireAuth, c.me);
 
 export default router;

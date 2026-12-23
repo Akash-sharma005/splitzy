@@ -62,6 +62,15 @@ export function useLogout() {
   });
 }
 
+/** Every device, this one too. Only when the server said yes: else the others are still in. */
+export function useLogoutAll() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.logoutAll,
+    onSuccess: () => showLoggedOut(qc),
+  });
+}
+
 /** Ask for a reset link. The reply is the same whether or not the email has an account. */
 export const useForgotPassword = () => useMutation({ mutationFn: authApi.forgotPassword });
 

@@ -3,6 +3,7 @@ export const qk = {
   me: ['me'],
   summary: ['me', 'summary'],
   friends: ['me', 'friends'],
+  devices: ['me', 'devices'],
   groups: ['groups'],
   group: (groupId) => ['groups', groupId],
   invite: (groupId) => ['groups', groupId, 'invite'],

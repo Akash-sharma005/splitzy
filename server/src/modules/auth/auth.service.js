@@ -14,6 +14,7 @@ import {
   verifyRefreshToken,
 } from '../../lib/tokens.js';
 import { User } from '../users/user.model.js';
+import { deviceName, isPhone } from './deviceName.js';
 import { Session } from './session.model.js';
 import { recordAuthEvent } from './authEvent.model.js';
 
@@ -113,6 +114,28 @@ export async function logoutAll(userId, meta = {}) {
   await recordAuthEvent('logout_all', { user: userId }, meta);
 }
 
+/** The devices this person is logged in on, this one first. `refreshToken` tells which one that is. */
+export async function getSessions(userId, refreshToken) {
+  let current;
+  try {
+    current = verifyRefreshToken(refreshToken).sid;
+  } catch {
+    // No login cookie: then no device is marked as this one.
+  }
+  const sessions = await Session.find({ user: userId, expiresAt: { $gt: new Date() } })
+    .sort({ updatedAt: -1 })
+    .lean();
+  return sessions
+    .map((s) => ({
+      id: s._id,
+      name: deviceName(s.userAgent),
+      isPhone: isPhone(s.userAgent),
+      isCurrent: String(s._id) === current,
+      lastActiveAt: s.updatedAt,
+    }))
+    .sort((a, b) => b.isCurrent - a.isCurrent);
+}
+
 /**
  * Emails a single-use reset link if the account exists. The caller always answers the same
  * way, so this can't be used to find out who has an account. Returns the raw token (or
@@ -178,7 +201,8 @@ export async function getMe(userId) {
   return user;
 }
 
-async function createSession(userId, userAgent) {
+/** Log one device in. */
+export async function createSession(userId, userAgent) {
   const sessionId = new mongoose.Types.ObjectId();
   const refreshToken = signRefreshToken(userId, sessionId);
   await Session.create({
