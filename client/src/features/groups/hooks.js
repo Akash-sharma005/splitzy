@@ -84,6 +84,8 @@ function useGoodbye(groupId, mutationFn) {
     mutationFn,
     onSuccess: () => {
       const isIt = (query) => query.queryKey[1] === groupId;
+      // Off the list at once, not only when the server's new list arrives.
+      qc.setQueryData(qk.groups, (list) => list?.filter((g) => g.id !== groupId));
       AFTER_GROUP.forEach((queryKey) =>
         qc.invalidateQueries({ queryKey, predicate: (q) => !isIt(q) }),
       );

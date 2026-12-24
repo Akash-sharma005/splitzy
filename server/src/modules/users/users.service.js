@@ -1,8 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { GROUP_TYPES, MEMBER_STATUSES, simplifyDebts } from '@splitzy/shared';
 import { ApiError } from '../../lib/ApiError.js';
-import { createSession, hashPassword } from '../auth/auth.service.js';
-import { Session } from '../auth/session.model.js';
+import { createSession, endAllSessions, hashPassword } from '../auth/auth.service.js';
 import { recordAuthEvent } from '../auth/authEvent.model.js';
 import { calculateBalances } from '../balances/balances.service.js';
 import { Expense } from '../expenses/expense.model.js';
@@ -28,8 +27,9 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
     throw ApiError.badRequest('Current password is incorrect', undefined, 'INVALID_PASSWORD');
   }
   user.passwordHash = await hashPassword(newPassword);
+  user.set({ resetTokenHash: undefined, resetExpiresAt: undefined }); // an emailed link stops working
   await user.save();
-  await Session.deleteMany({ user: userId });
+  await endAllSessions(userId);
   await recordAuthEvent('password_changed', { user: userId, email: user.email }, meta);
   return createSession(userId, meta.userAgent);
 }

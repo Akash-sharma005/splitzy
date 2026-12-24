@@ -1,11 +1,8 @@
-import { button, emailColors as C, emailLayout, escapeHtml } from './layout.js';
+import { button, emailColors as C, emailLayout, escapeHtml, firstNameOf } from './layout.js';
 
 /** The "reset your password" email, as subject + plain text + HTML. */
 export function resetPasswordEmail({ name, link, minutes }) {
-  const firstName =
-    String(name || '')
-      .trim()
-      .split(/\s+/)[0] || 'there';
+  const firstName = firstNameOf(name);
 
   const text = [
     `Hi ${firstName},`,

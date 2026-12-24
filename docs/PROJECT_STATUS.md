@@ -29,6 +29,7 @@ All code lives on one GitHub branch: `main`.
 | 13  | A different picture for each page | In progress | – |
 | 14  | Manage groups | In progress | – |
 | 15  | Reminders and budget alerts | In progress | – |
+| 16  | Testing and security check | In progress | – |
 
 ## Working on now
 
@@ -51,6 +52,8 @@ All code lives on one GitHub branch: `main`.
 - **14. Manage groups:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
 - **15. Reminders and budget alerts:** Built and tested. Akash approved pushing it to main
   (24 Dec 2026). The Monday email still needs its two GitHub secrets checked.
+- **16. Testing and security check:** Bugs found and fixed, all tests pass (24 Dec 2026). Waiting
+  for Akash's yes to push.
 
 ## Next
 
@@ -1577,6 +1580,92 @@ is running out of budget.
 - Open a group where a friend owes you and tap "Remind".
 - Give a trip a small budget and add expenses until it passes 80%.
 - Run `npm test`.
+
+---
+
+## 16. Testing and security check
+
+**Status:** In progress · **Started:** 24 Dec 2026
+
+Every feature was tested the way an attacker, or two people tapping at the same moment, would.
+Done on a copy with its own database, never on the live site.
+
+**Where the code is:** `server/src/test/` (the attack tests), and small fixes in most features.
+
+### Plan
+
+- [x] Step 1 – Attack the server: logins, groups, expenses, payments, photos, strange input
+- [x] Step 2 – Fix what was found
+- [x] Step 3 – Try the screens in real browsers on computer and phone sizes
+- [x] Step 4 – Run all tests again
+- [ ] Step 5 – Push to main (needs Akash's yes) and check the login limit on the live site
+
+### Step log
+
+**Steps 1 and 2: Bugs found and fixed – 24 Dec 2026**
+
+Logins
+
+- The login limit read the address of the hosting company, so all visitors very likely shared
+  one limit. Now it reads the visitor's own address. Only wrong passwords count, and there is
+  also a limit for each account (`middleware/rateLimit.js`, `app.js`).
+- A copied login kept working up to 15 minutes after logging out or changing the password. Now
+  it stops at once, live updates too.
+- A reset link from an old email still worked after changing the password.
+- Two open tabs could log you out by themselves.
+- Logging in as someone else in the same tab could show the last person's groups for a moment.
+- `asha-work@yahoo.com` was saved as `asha@yahoo.com`, which can be another person.
+- The time a login took told whether an email has an account.
+
+Groups and money
+
+- An admin could leave a group without any admin, and someone could get a two-person group with
+  themself, by typing an id in capital letters.
+- Leaving or deleting a group at the same moment as someone adds an expense could leave a person
+  who is gone with a debt. Changes to a group's money now wait for each other (`holdGroup`).
+- Deleting or changing an old expense could give someone who already settled up and left a new
+  debt they can never pay. This is now refused, with a clear message.
+- An expense in the year 0002 or 9999 could freeze the group's Insights for everybody.
+
+Other
+
+- Invisible names are refused. Website names inside a person's or group's name no longer become
+  links in our emails.
+- Broken addresses, very big requests and lists instead of numbers got "Something went wrong"
+  (500). Now they get a proper "no".
+- Extra browser protection for the site (`client/vercel.json`).
+
+**Step 3: Screens – 24 Dec 2026**
+
+- About 50 addresses, odd ones included, at 1200, 390 and 320 pixels wide: no crash and no empty page.
+- Fixed: a very long name pushed phone pages sideways; a group you left stayed on the list for a
+  moment; logging out without a connection looked like it worked, but didn't.
+
+**Step 4: All tests – 24 Dec 2026**
+
+- Server 150, app 106, shared 30. Also the browser tests of Manage groups and Reminders.
+
+### Decisions
+
+- Made while testing, Akash can change them: amounts of an old expense can't change when that
+  gives a debt to someone who left. If it was wrong, invite them back first.
+
+### Known gaps
+
+- The new limits can only be checked for real on the live site.
+- Someone who calls the Render server directly can hide their address. The limit for each account
+  still stops them from guessing a password.
+- Emails are not verified at signup, so anyone can sign up with someone else's email.
+- If the internet drops just after saving an expense, saving again can add it twice.
+- The email library (nodemailer) is old and has known problems. We send it one plain address at a
+  time, which avoids many of them, but it should be updated, with a real test email.
+- Not tested: real UPI payments, real emails, a real phone.
+
+### How to check
+
+- Run `npm test`.
+- After a push: log in on two devices, change the password on one, the other goes to the
+  homepage by itself.
 
 ---
 

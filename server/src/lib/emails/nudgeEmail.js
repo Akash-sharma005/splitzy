@@ -3,6 +3,7 @@ import {
   emailLayout,
   escapeHtml,
   firstNameOf,
+  plainName,
   switchOffHtml,
   switchOffText,
 } from './layout.js';
@@ -10,7 +11,7 @@ import {
 /** A friend tapped "Remind". `groupName` is null for expenses between just the two of them. */
 export function nudgeEmail({ name, from, amount, groupName, appUrl, link }) {
   const friend = firstNameOf(from);
-  const line = `${from} is waiting for ${amount}${groupName ? ` in ${groupName}` : ''}.`;
+  const line = `${plainName(from)} is waiting for ${amount}${groupName ? ` in ${plainName(groupName)}` : ''}.`;
   const href = appUrl + link;
 
   const text = [

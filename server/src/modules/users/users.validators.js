@@ -1,14 +1,16 @@
 import { body } from 'express-validator';
 import { CURRENCIES } from '@splitzy/shared';
+import { shortText, single } from '../../middleware/validate.js';
 
 export const updateProfileRules = [
-  body('name').optional().isString().trim().isLength({ min: 1, max: 80 }),
+  shortText(body('name').optional(), 80, 'Name is required'),
   body('upiId')
     .optional({ values: 'null' })
+    .isString()
     .matches(/^[\w.-]{2,256}@[a-zA-Z][a-zA-Z]{2,64}$/)
     .withMessage('Enter a valid UPI ID, e.g. name@okaxis'),
-  body('defaultCurrency').optional().isIn(CURRENCIES),
-  body('emailReminders').optional().isBoolean({ strict: true }),
+  single(body('defaultCurrency').optional()).isIn(CURRENCIES),
+  single(body('emailReminders').optional()).isBoolean({ strict: true }),
 ];
 
 export const changePasswordRules = [

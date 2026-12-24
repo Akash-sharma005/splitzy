@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { query } from 'express-validator';
 import { CATEGORIES } from '@splitzy/shared';
 import { requireAuth } from '../../middleware/auth.js';
-import { validate } from '../../middleware/validate.js';
+import { single, validate } from '../../middleware/validate.js';
 import * as c from './insights.controller.js';
 
 const router = Router();
@@ -18,7 +18,7 @@ router.get('/users/me/insights', requireAuth, validate([month]), c.mine);
 router.get(
   '/users/me/insights/expenses',
   requireAuth,
-  validate([month, query('category').isIn(CATEGORIES).withMessage('Unknown category')]),
+  validate([month, single(query('category')).isIn(CATEGORIES).withMessage('Unknown category')]),
   c.mineByCategory,
 );
 

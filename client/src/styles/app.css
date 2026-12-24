@@ -803,6 +803,33 @@
   .db-sums > :last-child {
     text-align: right;
   }
+  /* One endless word in a name must not push the page sideways. Not for amounts: they stay whole. */
+  .app-root
+    :is(.sh-main, .ui-modal)
+    :is(
+      h1,
+      .gr-modal h2,
+      .st-ask h2,
+      p,
+      .db-names a,
+      .ex-members b,
+      .ex-row-what > *,
+      .ex-history li,
+      .ex-net small
+    ),
+  .app-root .gr-side > .ui-btn,
+  .app-root .ex-pays .ui-btn,
+  .app-root .in-people .in-bar b:first-child,
+  .app-root .gr-still b {
+    overflow-wrap: anywhere;
+  }
+  .app-root .ex-net b {
+    overflow-wrap: break-word;
+  }
+  /* Amounts in crores go on their own line. */
+  .app-root .db-sums {
+    flex-wrap: wrap;
+  }
   .db-setup {
     display: grid;
     align-content: center;

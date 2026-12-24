@@ -71,10 +71,17 @@ export function keepSocketAuthed(socket, refresh) {
   const onConnect = () => {
     retried = false;
   };
+  // The server hangs up when a password changes or a device is logged out. Try once: with a
+  // good login it connects again, without one it gets UNAUTHORIZED above.
+  const onDisconnect = (reason) => {
+    if (reason === 'io server disconnect') socket.connect();
+  };
   socket.on('connect_error', onError);
   socket.on('connect', onConnect);
+  socket.on('disconnect', onDisconnect);
   return () => {
     socket.off('connect_error', onError);
     socket.off('connect', onConnect);
+    socket.off('disconnect', onDisconnect);
   };
 }

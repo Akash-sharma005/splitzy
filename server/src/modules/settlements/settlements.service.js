@@ -12,7 +12,7 @@ import { pageMeta } from '../../lib/pagination.js';
 import { emitToGroup } from '../../socket/emit.js';
 import { logActivity } from '../activity/activity.service.js';
 import { calculateGroupBalances } from '../balances/balances.service.js';
-import { Group, activeGroupsOf, groupNameFor } from '../groups/group.model.js';
+import { Group, activeGroupsOf, groupNameFor, holdGroup } from '../groups/group.model.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
 import { User } from '../users/user.model.js';
 import { Settlement } from './settlement.model.js';
@@ -130,11 +130,12 @@ const alreadyWaiting = () =>
   ApiError.conflict('Your last payment is still waiting for an answer', 'ALREADY_PENDING');
 
 export async function createSettlement(group, payerId, { to, amountPaise, method, note }) {
-  assertCanReceive(group, payerId, to);
-
   let saved;
   try {
     saved = await withTransaction(async (session) => {
+      const now = await holdGroup(group._id, payerId, session);
+      if (!now) throw ApiError.notFound('Group');
+      assertCanReceive(now, payerId, to);
       const pair = { group: group._id, from: payerId, to };
       if (await Settlement.exists({ ...pair, status: PENDING }).session(session)) {
         throw alreadyWaiting();

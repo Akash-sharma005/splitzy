@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from '../features/auth/AuthContext.jsx';
 import { HideDevtoolsContext } from './devtoolsVisibility.js';
 import { queryClient } from '../lib/queryClient.js';
 import { refreshSession } from '../lib/apiClient.js';
+import { qk } from '../lib/queryKeys.js';
 import { bindSocketToQueries, createSocket, keepSocketAuthed } from '../lib/socket.js';
 
 /**
@@ -19,7 +20,13 @@ function SocketBridge({ children }) {
     if (!user) return undefined;
     const socket = createSocket();
     const unbind = bindSocketToQueries(socket, qc);
-    const unauth = keepSocketAuthed(socket, refreshSession);
+    const unauth = keepSocketAuthed(socket, () =>
+      refreshSession().catch((err) => {
+        // This device was logged out somewhere else: find that out now, not at the next tap.
+        qc.invalidateQueries({ queryKey: qk.me, exact: true });
+        throw err;
+      }),
+    );
     socket.connect();
     return () => {
       unbind();

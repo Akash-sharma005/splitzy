@@ -4,12 +4,18 @@ import {
   emailLayout,
   escapeHtml,
   firstNameOf,
+  plainName,
   switchOffHtml,
   switchOffText,
 } from './layout.js';
 
 /** The Monday email. `items` is [{ to, groupName, amount }], biggest first. */
-export function weeklyReminderEmail({ name, total, items, appUrl }) {
+export function weeklyReminderEmail({ name, total, items: dues, appUrl }) {
+  const items = dues.map((i) => ({
+    ...i,
+    to: plainName(i.to),
+    groupName: i.groupName && plainName(i.groupName),
+  }));
   const href = `${appUrl}/app/friends`;
   const where = (i) => (i.groupName ? `${i.to}, ${i.groupName}` : i.to);
 

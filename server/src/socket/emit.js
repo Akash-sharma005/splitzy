@@ -5,6 +5,7 @@ let io = null;
 export const rooms = {
   user: (id) => `user:${id}`,
   group: (id) => `group:${id}`,
+  session: (id) => `session:${id}`,
 };
 
 export function setIO(instance) {
@@ -26,4 +27,14 @@ export function joinUserToGroupRoom(userId, groupId) {
 
 export function removeUserFromGroupRoom(userId, groupId) {
   io?.in(rooms.user(userId)).socketsLeave(rooms.group(groupId));
+}
+
+/** A device was logged out: stop its live updates. */
+export function disconnectSession(sessionId) {
+  io?.in(rooms.session(sessionId)).disconnectSockets();
+}
+
+/** Every device of this person was logged out. */
+export function disconnectUser(userId) {
+  io?.in(rooms.user(userId)).disconnectSockets();
 }

@@ -73,3 +73,15 @@ export function groupNameFor(group, userId) {
 export const activeGroupsOf = (userId) => ({
   members: { $elemMatch: { user: userId, status: MEMBER_STATUSES.ACTIVE } },
 });
+
+/**
+ * The group as it is right now, held until the transaction ends. Everything that moves money
+ * starts with this. Otherwise someone could leave, or the group be deleted, at the very moment
+ * an expense is saved, and a person who is gone would owe money. Null when `userId` isn't in it.
+ */
+export const holdGroup = (groupId, userId, session) =>
+  Group.findOneAndUpdate(
+    { _id: groupId, ...activeGroupsOf(userId) },
+    { $set: { updatedAt: new Date() } },
+    { new: true, session },
+  );

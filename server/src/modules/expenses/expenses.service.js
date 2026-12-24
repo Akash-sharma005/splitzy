@@ -13,7 +13,14 @@ import { ApiError } from '../../lib/ApiError.js';
 import { pageMeta } from '../../lib/pagination.js';
 import { emitToGroup } from '../../socket/emit.js';
 import { logActivity } from '../activity/activity.service.js';
-import { Group, activeGroupsOf, groupNameFor } from '../groups/group.model.js';
+import {
+  Group,
+  activeGroupsOf,
+  firstName,
+  groupNameFor,
+  holdGroup,
+} from '../groups/group.model.js';
+import { calculateGroupBalances } from '../balances/balances.service.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
 import { checkBudget } from '../reminders/budgetAlerts.js';
 import { User } from '../users/user.model.js';
@@ -25,6 +32,7 @@ import { Expense } from './expense.model.js';
 //  - Edit: the caller sends the version they saw; if it changed meanwhile → 409 VERSION_CONFLICT.
 //  - Edit/delete/restore: creator or group admin only. Delete is soft, restore flips it back.
 //  - The expense and its activity entry are saved in ONE transaction; sockets hear after it.
+//  - Someone who left at ₹0 stays at ₹0: a change that would open their money again is refused.
 //  - After an expense is saved, the trip's budget is checked (reminders/budgetAlerts.js).
 // Not built yet: bill photos, other currencies.
 
@@ -65,8 +73,40 @@ async function viewOf(expenseId) {
   return toExpenseView(await populated(Expense.findById(expenseId)).lean());
 }
 
-function assertOpen(group) {
+/** The group, held for this transaction, when this person may still change its expenses. */
+async function openGroup({ _id }, userId, session) {
+  const group = await holdGroup(_id, userId, session);
+  if (!group) throw ApiError.notFound('Group');
   if (group.isArchived) throw ApiError.conflict('This group is archived', 'GROUP_ARCHIVED');
+  return group;
+}
+
+/** What each person gets back (above zero) or owes for one expense. Nothing when it is deleted. */
+function effectOf(expense) {
+  const net = new Map();
+  if (expense.isDeleted) return net;
+  const add = (user, paise) => net.set(String(user), (net.get(String(user)) ?? 0) + paise);
+  add(expense.paidBy, expense.amountPaise);
+  expense.splits.forEach((s) => add(s.user, -s.amountPaise));
+  return net;
+}
+
+/** People who left can't open the group any more, so they could never pay or be paid. */
+async function assertGoneStaySettled(group, before, after, session) {
+  const [was, will] = [effectOf(before), effectOf(after)];
+  const changeFor = (id) => (will.get(id) ?? 0) - (was.get(id) ?? 0);
+  const gone = group.members
+    .filter((m) => m.status !== MEMBER_STATUSES.ACTIVE && changeFor(String(m.user)))
+    .map((m) => String(m.user));
+  if (!gone.length) return;
+  const net = await calculateGroupBalances(group._id, { session });
+  const reopened = gone.find((id) => (net[id] ?? 0) + changeFor(id) !== 0);
+  if (!reopened) return;
+  const person = await User.findById(reopened).select('name').session(session).lean();
+  throw ApiError.conflict(
+    `${firstName(person.name)} settled up and left, so this can’t change what they paid or owe`,
+    'MEMBER_LEFT',
+  );
 }
 
 function assertRupees({ currency }) {
@@ -128,13 +168,13 @@ function announce(event, group, expenseId, notes) {
   emitNotifications(notes);
 }
 
-export async function createExpense(group, userId, input) {
-  assertOpen(group);
+export async function createExpense({ _id }, userId, input) {
   assertRupees(input);
   const { description, category, date, notes, paidBy, amountPaise, splitType } = input;
-  const splits = shareOut(group, input);
 
-  const { expense, sent } = await withTransaction(async (session) => {
+  const { group, expense, sent } = await withTransaction(async (session) => {
+    const group = await openGroup({ _id }, userId, session);
+    const splits = shareOut(group, input);
     const [doc] = await Expense.create(
       [
         {
@@ -174,7 +214,7 @@ export async function createExpense(group, userId, input) {
       },
       { session },
     );
-    return { expense: doc, sent: told };
+    return { group, expense: doc, sent: told };
   });
 
   announce(SOCKET_EVENTS.EXPENSE_CREATED, group, expense._id, sent);
@@ -232,13 +272,15 @@ export async function getExpense(group, expenseId) {
   return toExpenseView(expense);
 }
 
-async function findToChange(group, membership, expenseId, session) {
-  const expense = await Expense.findOne({ _id: expenseId, group: group._id }).session(session);
+async function findToChange({ _id }, userId, expenseId, session) {
+  const group = await openGroup({ _id }, userId, session);
+  const expense = await Expense.findOne({ _id: expenseId, group: _id }).session(session);
   if (!expense) throw ApiError.notFound('Expense');
-  if (membership.role !== MEMBER_ROLES.ADMIN && !expense.createdBy.equals(membership.user)) {
+  const { role } = group.members.find((m) => m.user.equals(userId));
+  if (role !== MEMBER_ROLES.ADMIN && !expense.createdBy.equals(userId)) {
     throw ApiError.forbidden('Only the person who added this, or a group admin, can change it');
   }
-  return expense;
+  return { group, expense };
 }
 
 const same = (a, b) => String(a?.getTime?.() ?? a ?? '') === String(b?.getTime?.() ?? b ?? '');
@@ -258,13 +300,11 @@ function changesBetween(before, after) {
   return changes;
 }
 
-export async function updateExpense(group, membership, expenseId, input) {
-  assertOpen(group);
+export async function updateExpense(group, { user: actorId }, expenseId, input) {
   assertRupees(input);
-  const actorId = membership.user;
 
   const notes = await withTransaction(async (session) => {
-    const expense = await findToChange(group, membership, expenseId, session);
+    const { group: now, expense } = await findToChange(group, actorId, expenseId, session);
     if (expense.isDeleted) throw ApiError.conflict('This expense was deleted', 'EXPENSE_DELETED');
     if (expense.version !== input.version) {
       throw ApiError.conflict('Someone else edited this expense', 'VERSION_CONFLICT');
@@ -278,7 +318,8 @@ export async function updateExpense(group, membership, expenseId, input) {
     if (next.splitType !== before.splitType && !input.splits) {
       throw ApiError.validation([{ field: 'splits', message: 'Send how it is split' }]);
     }
-    next.splits = shareOut(group, next, involved(before));
+    next.splits = shareOut(now, next, involved(before));
+    await assertGoneStaySettled(now, before, next, session);
 
     const changes = changesBetween(before, next);
     if (!changes.length && next.splitType === before.splitType) return null;
@@ -319,12 +360,12 @@ export async function updateExpense(group, membership, expenseId, input) {
 }
 
 /** Delete and restore. Doing the same one twice changes nothing. */
-async function setDeleted(group, membership, expenseId, isDeleted) {
-  assertOpen(group);
-  const actorId = membership.user;
+async function setDeleted(group, { user: actorId }, expenseId, isDeleted) {
   const notes = await withTransaction(async (session) => {
-    const expense = await findToChange(group, membership, expenseId, session);
+    const { group: now, expense } = await findToChange(group, actorId, expenseId, session);
     if (expense.isDeleted === isDeleted) return null;
+    const before = expense.toObject();
+    await assertGoneStaySettled(now, before, { ...before, isDeleted }, session);
     expense.set({
       isDeleted,
       deletedAt: isDeleted ? new Date() : undefined,

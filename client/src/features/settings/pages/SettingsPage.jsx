@@ -8,6 +8,7 @@ import { Sky } from '../../../components/three/Sky.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useLogout } from '../../auth/hooks.js';
+import { authErrorMessage } from '../../auth/lib/errors.js';
 import { Devices } from '../components/Devices.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
 import { PhotoEditor } from '../components/PhotoEditor.jsx';
@@ -116,6 +117,11 @@ export default function SettingsPage() {
             </span>
             <b>{logout.isPending ? 'Logging out…' : 'Log out'}</b>
           </button>
+          {logout.error && (
+            <p className="gr-error" role="alert">
+              {authErrorMessage(logout.error)}
+            </p>
+          )}
         </Card>
       </div>
 

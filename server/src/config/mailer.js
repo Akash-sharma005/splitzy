@@ -64,7 +64,13 @@ if (!env.isTest) {
 }
 
 export async function sendMail({ to, subject, text, html }) {
-  const info = await transport.sendMail({ from: env.mailFrom, to, subject, text, html });
+  const info = await transport.sendMail({
+    from: env.mailFrom,
+    to: { name: '', address: to }, // as it is: never read as a list of addresses
+    subject,
+    text,
+    html,
+  });
   if (mode === 'log') logger.debug({ to, subject }, 'Email (not sent, no SES or SMTP configured)');
   else logger.info({ to, subject, messageId: info.messageId, mailMode: mode }, 'Email sent');
   return info;

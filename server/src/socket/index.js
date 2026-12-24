@@ -15,8 +15,8 @@ export function initSocket(httpServer) {
   io.use(socketAuth);
 
   io.on('connection', async (socket) => {
-    const { userId } = socket.data;
-    socket.join(rooms.user(userId));
+    const { userId, sessionId } = socket.data;
+    socket.join([rooms.user(userId), rooms.session(sessionId)]);
 
     try {
       const groups = await Group.find({

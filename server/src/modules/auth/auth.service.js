@@ -13,6 +13,7 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from '../../lib/tokens.js';
+import { disconnectSession, disconnectUser } from '../../socket/emit.js';
 import { User } from '../users/user.model.js';
 import { deviceName, isPhone } from './deviceName.js';
 import { Session } from './session.model.js';
@@ -23,11 +24,20 @@ const RESET_MINUTES = 30;
 const refreshExpiry = () => new Date(Date.now() + env.refreshTokenDays * 24 * 60 * 60 * 1000);
 
 export const hashPassword = (password) => bcrypt.hash(password, BCRYPT_ROUNDS);
+const NOBODYS_HASH = bcrypt.hashSync('nobody has this password', BCRYPT_ROUNDS);
+const emailTaken = () =>
+  ApiError.conflict('An account with this email already exists', 'EMAIL_TAKEN');
+
+/** Logs out every device of someone, at once. */
+export async function endAllSessions(userId) {
+  await Session.deleteMany({ user: userId });
+  disconnectUser(userId);
+}
 
 /** `meta` is { ip, userAgent } from the request, used for sessions and the activity record. */
 export async function signup({ name, email, password, upiId }, meta = {}) {
   const existing = await User.exists({ email });
-  if (existing) throw ApiError.conflict('An account with this email already exists', 'EMAIL_TAKEN');
+  if (existing) throw emailTaken();
 
   const now = new Date();
   const user = await User.create({
@@ -37,6 +47,8 @@ export async function signup({ name, email, password, upiId }, meta = {}) {
     upiId: upiId || undefined,
     lastLoginAt: now,
     lastActiveAt: now,
+  }).catch((err) => {
+    throw err.code === 11000 ? emailTaken() : err; // tapped twice at the same moment
   });
   const tokens = await createSession(user._id, meta.userAgent);
   await recordAuthEvent('signup', { user: user._id, email }, meta);
@@ -56,8 +68,9 @@ function sendWelcomeEmail(user) {
 export async function login({ email, password }, meta = {}) {
   const user = await User.findOne({ email, isDeleted: false }).select('+passwordHash');
   // Same error for "no such user" and "wrong password" so emails can't be probed.
-  const valid = user && (await bcrypt.compare(password, user.passwordHash));
-  if (!valid) {
+  // It also takes as long, so the time can't tell either.
+  const matches = await bcrypt.compare(password, user?.passwordHash ?? NOBODYS_HASH);
+  if (!user || !matches) {
     await recordAuthEvent('login_failed', { user: user?._id, email }, meta);
     throw ApiError.unauthorized('Email or password is incorrect.', 'INVALID_CREDENTIALS');
   }
@@ -95,7 +108,7 @@ export async function refresh(refreshToken) {
   // The app refreshes about every 15 minutes while open, so this is a cheap "last seen".
   await User.updateOne({ _id: payload.sub }, { lastActiveAt: new Date() });
 
-  return { accessToken: signAccessToken(payload.sub), refreshToken: newRefresh };
+  return { accessToken: signAccessToken(payload.sub, session._id), refreshToken: newRefresh };
 }
 
 export async function logout(refreshToken, meta = {}) {
@@ -103,6 +116,7 @@ export async function logout(refreshToken, meta = {}) {
   try {
     const { sid, sub } = verifyRefreshToken(refreshToken);
     const { deletedCount } = await Session.deleteOne({ _id: sid });
+    disconnectSession(sid);
     if (deletedCount) await recordAuthEvent('logout', { user: sub }, meta);
   } catch {
     // Already invalid: nothing to do.
@@ -110,7 +124,7 @@ export async function logout(refreshToken, meta = {}) {
 }
 
 export async function logoutAll(userId, meta = {}) {
-  await Session.deleteMany({ user: userId });
+  await endAllSessions(userId);
   await recordAuthEvent('logout_all', { user: userId }, meta);
 }
 
@@ -155,19 +169,16 @@ export async function forgotPassword({ email }, meta = {}) {
   );
 
   const link = `${env.clientUrl}/reset-password/${token}`;
-  try {
-    await sendMail({
-      to: user.email,
-      ...resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES }),
-    });
-  } catch (err) {
-    // Swallow the error so the reply is the same whether or not the account exists.
-    // In the SES sandbox this happens when the address is not verified yet.
+  // Not awaited: waiting only when the account exists would give away that it does.
+  sendMail({
+    to: user.email,
+    ...resetPasswordEmail({ name: user.name, link, minutes: RESET_MINUTES }),
+  }).catch((err) =>
     logger.error(
       { err: err.message, email: user.email, mailMode },
       'Could not send password reset email',
-    );
-  }
+    ),
+  );
   // No email service in development: print the link so it can be opened by hand.
   if (mailMode === 'log' && !env.isProd && !env.isTest) {
     logger.info({ email: user.email, link }, 'Password reset link (dev only, email not sent)');
@@ -191,7 +202,7 @@ export async function resetPassword({ token, newPassword }, meta = {}) {
       'RESET_TOKEN_INVALID',
     );
   }
-  await Session.deleteMany({ user: user._id });
+  await endAllSessions(user._id);
   await recordAuthEvent('password_reset', { user: user._id, email: user.email }, meta);
 }
 
@@ -212,5 +223,5 @@ export async function createSession(userId, userAgent) {
     userAgent: userAgent?.slice(0, 200),
     expiresAt: refreshExpiry(),
   });
-  return { accessToken: signAccessToken(userId), refreshToken };
+  return { accessToken: signAccessToken(userId, sessionId), refreshToken };
 }

@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { forgetData, showLoggedOut } from '../../lib/queryClient.js';
 import { qk } from '../../lib/queryKeys.js';
 import { authApi } from './api.js';
+import { tellOtherTabs } from './lib/tabs.js';
 
 /** Current user, or null when logged out (401 is not an error here). */
 export function useMe() {
@@ -16,13 +18,16 @@ export function useMe() {
   });
 }
 
-/**
- * Forget everything cached for the old user and mark "me" as logged out. Not qc.clear():
- * that detaches the live "me" query, so the page kept showing the old user after logout.
- */
-function showLoggedOut(qc) {
-  qc.setQueryData(qk.me, null);
-  qc.removeQueries({ predicate: (q) => q.queryKey.length !== 1 || q.queryKey[0] !== qk.me[0] });
+/** Shows the app for this person, without anything left from who was here before. */
+function showLoggedIn(qc, user) {
+  forgetData(qc);
+  qc.setQueryData(qk.me, user);
+  tellOtherTabs(user.id);
+}
+
+function leave(qc) {
+  showLoggedOut(qc);
+  tellOtherTabs(null);
 }
 
 /**
@@ -37,7 +42,7 @@ export function useLogin({ beforeEnter } = {}) {
       await beforeEnter?.(user);
       return user;
     },
-    onSuccess: (user) => qc.setQueryData(qk.me, user),
+    onSuccess: (user) => showLoggedIn(qc, user),
   });
 }
 
@@ -50,15 +55,16 @@ export function useSignup({ beforeEnter } = {}) {
       await beforeEnter?.(user);
       return user;
     },
-    onSuccess: (user) => qc.setQueryData(qk.me, user),
+    onSuccess: (user) => showLoggedIn(qc, user),
   });
 }
 
+/** Only when the server said yes: without internet you would still be logged in. */
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: authApi.logout,
-    onSettled: () => showLoggedOut(qc),
+    onSuccess: () => leave(qc),
   });
 }
 
@@ -67,7 +73,7 @@ export function useLogoutAll() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: authApi.logoutAll,
-    onSuccess: () => showLoggedOut(qc),
+    onSuccess: () => leave(qc),
   });
 }
 
@@ -79,6 +85,6 @@ export function useResetPassword() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: authApi.resetPassword,
-    onSuccess: () => showLoggedOut(qc),
+    onSuccess: () => leave(qc),
   });
 }

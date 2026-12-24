@@ -248,8 +248,12 @@ describe('edit', () => {
     );
     await akash.agent
       .patch(`${url}/expenses/${e.id}`)
-      .send({ version: 1, amountPaise: 100000 })
+      .send({ version: 1, description: 'Dinner by the beach' })
       .expect(200);
+    await akash.agent
+      .patch(`${url}/expenses/${e.id}`)
+      .send({ version: 2, amountPaise: 100000 })
+      .expect(409); // it would change what someone who is gone owes
     await akash.agent
       .post(`${url}/expenses`)
       .send(dinner(akash, [akash, priya]))

@@ -9,6 +9,7 @@ export function DayField({ value, onChange }) {
         type="date"
         aria-label="Date"
         value={value}
+        min="2000-01-01"
         max={toDateInput(new Date())}
         onClick={(e) => {
           try {

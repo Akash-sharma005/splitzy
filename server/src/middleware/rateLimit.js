@@ -1,25 +1,48 @@
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-const make = (windowMinutes, limit, message = 'Too many attempts, please try again later') =>
+/** One visitor. A home gets a whole block of IPv6 addresses, so those count as one. */
+const visitor = (req) => {
+  const ip = String(req.ip ?? '').slice(0, 45);
+  return ip.includes(':') && !ip.includes('.') ? ip.split(':').slice(0, 4).join(':') : ip;
+};
+/** One account, whoever is asking. Use it after the email was checked. */
+const account = (req) => `email:${req.body.email}`;
+
+const make = (
+  windowMinutes,
+  limit,
+  message = 'Too many attempts, please try again later',
+  options = {},
+) =>
   rateLimit({
     windowMs: windowMinutes * 60 * 1000,
     limit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    skip: () => env.isTest,
+    keyGenerator: visitor,
+    skip: () => env.isTest && !process.env.TEST_RATE_LIMITS,
     handler: (_req, res) =>
       res.status(429).json({
         success: false,
         error: { code: 'RATE_LIMITED', message },
       }),
+    ...options,
   });
 
-export const authLimiter = make(15, 20, 'Too many attempts. Please wait 15 minutes and try again.'); // login, signup
-export const resetLimiter = make(
-  15,
-  5,
-  'Too many reset requests. Please wait 15 minutes and try again.',
-); // forgot / reset password
+const WAIT = 'Too many attempts. Please wait 15 minutes and try again.';
+const WAIT_RESET = 'Too many reset requests. Please wait 15 minutes and try again.';
+const onlyWrong = { skipSuccessfulRequests: true };
+
+export const signupLimiter = make(15, 20, WAIT);
+// Only wrong passwords count, so friends on one Wi-Fi don't lock each other out.
+export const loginLimiter = make(15, 20, WAIT, onlyWrong);
+export const accountLoginLimiter = make(15, 20, WAIT, { ...onlyWrong, keyGenerator: account });
+export const resetLimiter = make(15, 5, WAIT_RESET); // forgot / reset password
+export const accountResetLimiter = make(15, 5, WAIT_RESET, { keyGenerator: account }); // emails to one person
+export const passwordLimiter = make(15, 10, WAIT, {
+  ...onlyWrong,
+  keyGenerator: (req) => `user:${req.user.id}`,
+}); // change password
 export const inviteLimiter = make(15, 60); // invite preview / join
-export const apiLimiter = make(1, 300); // general safety net
+export const apiLimiter = make(1, 600); // general safety net; phones on one mobile network share an address

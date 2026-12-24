@@ -15,7 +15,11 @@ const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 
 export function createApp() {
   const app = express();
-  app.set('trust proxy', 1);
+  // Visitors come through Vercel and then Render, and each adds an address to X-Forwarded-For.
+  // The first one is the visitor. (Trusting one hop gave everyone the address of a proxy, so
+  // all visitors shared one login limit.) Someone who skips Vercel can make that address up:
+  // that's why logins are also counted per account in rateLimit.js. Only used for limits and logs.
+  app.set('trust proxy', () => true);
   app.disable('x-powered-by');
 
   app.use(
@@ -33,6 +37,11 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
+  // Answers are personal: no browser or proxy may keep them. (Photos set their own rule.)
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use('/api/v1', apiRoutes);
   app.use('/api', notFoundHandler);
 

@@ -38,5 +38,11 @@ function toApiError(err) {
   if (err instanceof multer.MulterError)
     return ApiError.badRequest(err.message, undefined, 'UPLOAD_ERROR');
   if (err?.type === 'entity.parse.failed') return ApiError.badRequest('Invalid JSON body');
+  if (err?.type === 'entity.too.large') {
+    return new ApiError(413, 'TOO_LARGE', 'That is too much to send at once');
+  }
+  // Broken addresses (/photos/%E0%A4%A) and odd headers: the caller's mistake, not ours.
+  if (err?.status >= 400 && err.status < 500)
+    return new ApiError(err.status, 'BAD_REQUEST', 'Bad request');
   return new ApiError(500, 'INTERNAL_ERROR', 'Something went wrong');
 }

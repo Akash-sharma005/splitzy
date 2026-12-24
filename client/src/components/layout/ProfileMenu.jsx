@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { useLogout } from '../../features/auth/hooks.js';
+import { authErrorMessage } from '../../features/auth/lib/errors.js';
 import { Avatar } from '../ui/Avatar.jsx';
 import { Icon } from '../ui/Icon.jsx';
 
@@ -62,6 +63,11 @@ export function ProfileMenu({ full = false }) {
             <Icon name="logout" size={20} />
             {logout.isPending ? 'Logging out…' : 'Log out'}
           </button>
+          {logout.error && (
+            <p className="gr-error" role="alert">
+              {authErrorMessage(logout.error)}
+            </p>
+          )}
         </div>
       )}
     </div>

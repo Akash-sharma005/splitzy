@@ -1,11 +1,8 @@
-import { button, emailColors as C, emailLayout, escapeHtml } from './layout.js';
+import { button, emailColors as C, emailLayout, escapeHtml, firstNameOf } from './layout.js';
 
 /** The short email a new user gets right after signing up: subject + plain text + HTML. */
 export function welcomeEmail({ name, appUrl }) {
-  const firstName =
-    String(name || '')
-      .trim()
-      .split(/\s+/)[0] || 'there';
+  const firstName = firstNameOf(name);
   const dashboard = `${appUrl}/dashboard`;
   const line =
     'Split bills with your flatmates, trips and friends, and settle up with UPI in one tap.';

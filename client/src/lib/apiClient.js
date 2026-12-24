@@ -15,9 +15,16 @@ export class ApiError extends Error {
 // Single-flight refresh: if 5 requests hit 401 at once, only one /auth/refresh call is made.
 let refreshing = null;
 
+/**
+ * One tab at a time. Each refresh swaps the login cookie for a new one, and the server ends the
+ * login when it sees an old one again. Two open tabs asking together did exactly that.
+ */
+const oneTabAtATime = (work) =>
+  globalThis.navigator?.locks ? navigator.locks.request('splitzy:refresh', work) : work();
+
 /** Gets a fresh access cookie. Shared by API retries and the socket (one call at a time). */
 export function refreshSession() {
-  refreshing ??= client.post('/auth/refresh').finally(() => {
+  refreshing ??= oneTabAtATime(() => client.post('/auth/refresh')).finally(() => {
     refreshing = null;
   });
   return refreshing;

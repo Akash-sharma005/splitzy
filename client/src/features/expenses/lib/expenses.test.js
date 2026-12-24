@@ -185,3 +185,12 @@ describe('words', () => {
     expect(line('expense_edited', [{ field: 'splits' }])).toBe('Priya changed the split');
   });
 });
+
+it('a day typed wrong is caught before it is sent', () => {
+  const people = [{ id: 'a', name: 'Akash' }];
+  const form = { ...blankForm(people, 'a'), what: 'Chai', amount: '10' };
+  for (const date of ['0026-12-20', '9999-01-01']) {
+    expect(readExpenseForm({ ...form, date }, people).errors.date).toBe('Pick a day up to today');
+  }
+  expect(readExpenseForm(form, people).body).toBeTruthy();
+});

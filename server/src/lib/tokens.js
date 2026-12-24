@@ -5,8 +5,11 @@ import { env } from '../config/env.js';
 export const ACCESS_COOKIE = 'access_token';
 export const REFRESH_COOKIE = 'refresh_token';
 
-export function signAccessToken(userId) {
-  return jwt.sign({ sub: String(userId) }, env.jwtAccessSecret, { expiresIn: env.accessTokenTtl });
+/** Names its session, so it stops working the moment that device is logged out. */
+export function signAccessToken(userId, sessionId) {
+  return jwt.sign({ sub: String(userId), sid: String(sessionId) }, env.jwtAccessSecret, {
+    expiresIn: env.accessTokenTtl,
+  });
 }
 
 export function verifyAccessToken(token) {

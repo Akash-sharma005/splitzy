@@ -168,6 +168,10 @@ export function readExpenseForm(form, people) {
   if (!totalPaise) errors.amountPaise = 'Type the amount';
   else if (totalPaise > MAX_EXPENSE_PAISE) errors.amountPaise = 'That’s over ₹10 crore';
   if (!description) errors.description = 'Say what it was for';
+  // The calendar has these limits too, but a year can also be typed: "0026".
+  if (form.date < '2000-01-01' || form.date > toDateInput(new Date())) {
+    errors.date = 'Pick a day up to today';
+  }
   if (!ready && note) errors.splits = `The split doesn’t add up: ${note}`;
   if (Object.keys(errors).length) return { errors };
   return {

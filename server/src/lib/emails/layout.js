@@ -20,10 +20,18 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * A name someone typed, for in an email. Mail apps turn "evil.com" into a link by themselves, so
+ * an invisible space after each dot, slash, colon and @ keeps it plain text.
+ */
+export const plainName = (name) => String(name ?? '').replace(/[.:/@\\](?=\S)/g, '$&\u200b');
+
 export const firstNameOf = (name) =>
-  String(name || '')
-    .trim()
-    .split(/\s+/)[0] || 'there';
+  plainName(
+    String(name || '')
+      .trim()
+      .split(/\s+/)[0],
+  ) || 'there';
 
 /** Every reminder says how to stop them. */
 export const switchOffText = (appUrl) => `Turn reminder emails off: ${appUrl}/app/profile`;

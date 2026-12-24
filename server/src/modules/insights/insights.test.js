@@ -90,13 +90,13 @@ describe('my month', () => {
 
   test('months and days follow the clock in India', async () => {
     const { akash, trip } = await world();
-    await add(trip, akash, [akash], 'Late chai', 'food', 100, '2026-11-30T18:29:00Z'); // 23:59
-    await add(trip, akash, [akash], 'Early chai', 'food', 200, '2026-11-30T18:30:00Z'); // 00:00
-    await add(trip, akash, [akash], 'New year', 'food', 400, '2026-12-31T18:30:00Z');
+    await add(trip, akash, [akash], 'Late chai', 'food', 100, '2025-11-30T18:29:00Z'); // 23:59
+    await add(trip, akash, [akash], 'Early chai', 'food', 200, '2025-11-30T18:30:00Z'); // 00:00
+    await add(trip, akash, [akash], 'New year', 'food', 400, '2025-12-31T18:30:00Z');
 
-    const dec = await mine(akash, '2026-12');
+    const dec = await mine(akash, '2025-12');
     expect([dec.totalPaise, dec.daily[0], dec.lastDaily[29]]).toEqual([200, 200, 100]);
-    const jan = await mine(akash, '2027-01');
+    const jan = await mine(akash, '2026-01');
     expect([jan.totalPaise, jan.daily[0], total(jan.lastDaily)]).toEqual([400, 400, 200]);
   });
 

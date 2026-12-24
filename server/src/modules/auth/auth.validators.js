@@ -1,8 +1,21 @@
 import { body } from 'express-validator';
+import { shortText } from '../../middleware/validate.js';
 
 // Factories, not shared chains: express-validator chains are mutable, so reusing one
 // would leak signup's rules (e.g. min length) into login.
-const email = () => body('email').isEmail().withMessage('Enter a valid email').normalizeEmail();
+// No quotes or brackets: "a@x.com"@y.com is allowed by the rules of email, but mail programs
+// disagree on who gets it. A dash at Yahoo stays: it can be someone else's address without it.
+const email = () =>
+  body('email')
+    .isString()
+    .withMessage('Enter a valid email')
+    .bail()
+    .isEmail()
+    .withMessage('Enter a valid email')
+    .bail()
+    .matches(/^[^\s"(),:;<>[\]\\]+$/)
+    .withMessage('Enter a valid email')
+    .normalizeEmail({ yahoo_remove_subaddress: false });
 const password = () => body('password').isString().withMessage('Password is required');
 const newPassword = (field) =>
   body(field)
@@ -12,11 +25,12 @@ const newPassword = (field) =>
     .withMessage('Password must be 8–128 characters');
 
 export const signupRules = [
-  body('name').isString().trim().isLength({ min: 1, max: 80 }).withMessage('Name is required'),
+  shortText(body('name'), 80, 'Name is required'),
   email(),
   newPassword('password'),
   body('upiId')
     .optional({ values: 'falsy' })
+    .isString()
     .trim()
     .matches(/^[\w.-]{2,256}@[a-zA-Z][a-zA-Z]{2,64}$/)
     .withMessage('Enter a valid UPI ID, e.g. name@okaxis'),

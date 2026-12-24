@@ -66,6 +66,7 @@ export function ExpenseForm({
     errors.description ||
     errors.splits ||
     errors.paidBy ||
+    errors.date ||
     (save.error && authErrorMessage(save.error));
   const outOfDate = save.error?.code === 'VERSION_CONFLICT';
 
