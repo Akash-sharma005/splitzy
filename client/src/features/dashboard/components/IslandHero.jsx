@@ -11,7 +11,8 @@ import ThreeBoundary from '../../landing/components/ThreeBoundary.jsx';
 import { useOnScreen } from '../../landing/lib/motion.js';
 import { canUse3D } from '../../landing/lib/webgl.js';
 import { signedRupees, toneOf } from '../../../lib/money.js';
-import { firstName, greetingFor } from '../lib/greeting.js';
+import { firstName } from '../../../lib/names.js';
+import { greetingFor } from '../lib/greeting.js';
 import { JoinModal } from './JoinModal.jsx';
 
 // three.js is only downloaded when the 3D scene is actually shown.

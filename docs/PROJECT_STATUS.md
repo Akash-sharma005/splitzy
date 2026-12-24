@@ -30,6 +30,7 @@ All code lives on one GitHub branch: `main`.
 | 14  | Manage groups | In progress | – |
 | 15  | Reminders and budget alerts | In progress | – |
 | 16  | Testing and security check | In progress | – |
+| 17  | Email verification at signup | In progress | – |
 
 ## Working on now
 
@@ -52,8 +53,10 @@ All code lives on one GitHub branch: `main`.
 - **14. Manage groups:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
 - **15. Reminders and budget alerts:** Built and tested. Akash approved pushing it to main
   (24 Dec 2026). The Monday email still needs its two GitHub secrets checked.
-- **16. Testing and security check:** Bugs found and fixed, all tests pass (24 Dec 2026). Waiting
-  for Akash's yes to push.
+- **16. Testing and security check:** First round pushed and tested live (24 Dec 2026). The second round
+  is built and tested on a copy. Real UPI, real emails and a real phone still have to be tried.
+- **17. Email verification at signup:** Built and tested on a copy (24 Dec 2026). Goes to main
+  together with the second round of 16.
 
 ## Next
 
@@ -1588,7 +1591,7 @@ is running out of budget.
 **Status:** In progress · **Started:** 24 Dec 2026
 
 Every feature was tested the way an attacker, or two people tapping at the same moment, would.
-Done on a copy with its own database, never on the live site.
+The attacks ran on a copy with its own database, never on the live site.
 
 **Where the code is:** `server/src/test/` (the attack tests), and small fixes in most features.
 
@@ -1598,7 +1601,10 @@ Done on a copy with its own database, never on the live site.
 - [x] Step 2 – Fix what was found
 - [x] Step 3 – Try the screens in real browsers on computer and phone sizes
 - [x] Step 4 – Run all tests again
-- [ ] Step 5 – Push to main (needs Akash's yes) and check the login limit on the live site
+- [x] Step 5 – Push to main and check the limits on the live site
+- [x] Step 6 – Try every feature on the live site, with test accounts
+- [x] Step 7 – Second round: fix what was left, and look for more
+- [ ] Step 8 – Push the second round to main
 
 ### Step log
 
@@ -1645,6 +1651,36 @@ Other
 
 - Server 150, app 106, shared 30. Also the browser tests of Manage groups and Reminders.
 
+**Steps 5 and 6: Live – 24 Dec 2026**
+
+- Pushed with Akash's yes (`fb04019`). Vercel and Render both run it.
+- Every feature tried on www.splitzy.space with 4 test accounts: 117 of 117 checks pass. Two
+  visitors each get their own request count.
+- Some pages took more than 2 seconds to fill in, slowest the group's Insights tab and the
+  category details in Insights.
+- Left in the live database: 4 accounts (`success+spz…@simulator.amazonses.com`, Amazon's test
+  mailbox) and their test groups "TEST Goa 2026", "TEST Flat" (deleted in the app) and one
+  two-person group. Akash decides if they are removed.
+
+**Step 7: Second round – 24 Dec 2026**
+
+- **Saved twice:** when the internet dropped just after saving, saving again added the expense a
+  second time. The app now picks the id of a new expense, group or payment itself (`lib/newId.js`)
+  and sends the same one again, so the server knows it has it. If something was changed in between,
+  it says what was already saved. No new field in the database. Tests: `server/src/test/again.test.js`.
+- **Insights:** the page and its numbers are now asked for together, and the server asks the
+  database fewer times in a row. With a slow connection on the copy (0.3 s per answer), a group's
+  Insights came in 0.85 s instead of 1.35 s, and in 0.2 s instead of 0.8 s after a tap on the tab.
+- **Same first name:** two friends called Rahul now show as "Rahul Sharma" and "Rahul Singh"
+  (`client/src/lib/names.js`). Paying, reminding and two-person groups always show the whole name.
+- **Photos:** a small file could say it is 60,000 pixels wide and use up the memory of friends'
+  phones. Only pictures up to 1024 pixels are accepted now; the app sends 320.
+- Also tried, nothing found: forms on other websites, hidden fields, the last place in a group taken
+  twice, other people's notes, very long or deep text, Back after logging out.
+- `server/src/test/money.test.js` does 150 random things with four people, three times. After every
+  step the balances add up to ₹0, and nobody who left owes money. 18 more random runs found nothing.
+- Together with section 17: server 189, app 108, shared 30, and the browser tests pass.
+
 ### Decisions
 
 - Made while testing, Akash can change them: amounts of an old expense can't change when that
@@ -1652,13 +1688,11 @@ Other
 
 ### Known gaps
 
-- The new limits can only be checked for real on the live site.
 - Someone who calls the Render server directly can hide their address. The limit for each account
   still stops them from guessing a password.
-- Emails are not verified at signup, so anyone can sign up with someone else's email.
-- If the internet drops just after saving an expense, saving again can add it twice.
-- The email library (nodemailer) is old and has known problems. We send it one plain address at a
-  time, which avoids many of them, but it should be updated, with a real test email.
+- If you close the form after the connection dropped, look at the list before adding it again: a new
+  form counts as a new expense.
+- Someone removed from a group can come back with the old invite link, until an admin makes a new one.
 - Not tested: real UPI payments, real emails, a real phone.
 
 ### How to check
@@ -1666,6 +1700,80 @@ Other
 - Run `npm test`.
 - After a push: log in on two devices, change the password on one, the other goes to the
   homepage by itself.
+
+---
+
+## 17. Email verification at signup
+
+**Status:** In progress · **Started:** 24 Dec 2026
+
+After the signup form you type a 6-digit code from your email. Only then is the account made, so
+nobody can get an account with an email that isn't theirs.
+
+**Where the code is:** `server/src/modules/auth/signup.service.js` and `pendingSignup.model.js`,
+`client/src/features/auth/components/SignupCode.jsx`, and `server/src/config/mailer.js`.
+
+### Plan
+
+- [x] Step 1 – Server: signups that wait for a code, send again, limits
+- [x] Step 2 – Screens: the code page, and logging in before the code was typed
+- [x] Step 3 – Update the old email library
+- [x] Step 4 – Test it on a copy
+- [ ] Step 5 – Push to main and send a real code
+
+### Step log
+
+**Step 1: Server – 24 Dec 2026**
+
+- The form saves a waiting signup, not an account. The right code makes the account and logs you
+  in. A waiting signup deletes itself after a day.
+- The code works for 30 minutes and 5 tries. "Resend code" sends the same code again, so a late
+  first email still works. After 5 wrong tries, or when it is too old, you get a new code.
+- One email address gets at most 10 codes an hour.
+- Tests: `modules/auth/signup.test.js`. Other tests now sign up with `test/signup.js`.
+
+**Step 2: Screens – 24 Dec 2026**
+
+- The code page looks like "Check your email" of the reset password page. It survives a reload, says
+  so when the email could not be sent, and has "Use a different email" (the form stays filled in).
+- Logging in before typing the code opens the code page, also on another phone or computer.
+- An invite link still brings you to the group afterwards.
+- Fixed on the way: on phones, going to a field could move the whole card sideways (`auth.css`).
+
+**Step 3: Email library – 24 Dec 2026**
+
+- nodemailer 6 → 11, which fixes the known problems. The new version can't send with our Amazon
+  package, so nodemailer now only writes the email and we hand it to Amazon ourselves, with the
+  same request as before. Nothing changes in AWS or in the Render settings.
+
+**Step 4: Tests – 24 Dec 2026**
+
+- Server tests 166, app tests, and the signup screens in a real browser on computer and phone sizes.
+- The Amazon part was tried with a pretend Amazon: a good answer, a "no" and no answer at all.
+
+### How it works
+
+- **Database:** one new collection, `pendingSignups`. Nothing changes in the existing ones.
+- **Existing accounts** log in as before and are never asked for a code.
+- **A code, not a link:** with a link, the owner of an email could tap "confirm" on an account a
+  stranger made with their address. The code only works in the browser that filled in the form, or
+  where someone logs in with that password.
+- **Someone else used your email?** Just sign up. The first one who types their code gets it.
+
+### Known gaps
+
+- Accounts made before this were never checked.
+- Someone who keeps asking for codes for your address can stop you from getting one, for up to an
+  hour at a time.
+- Without working email nobody new can sign up. The page says so, and Render's log has the reason.
+- `npm audit` also reports the MongoDB library. One problem applies to us, but only if an attacker
+  controls the internet address lookups (DNS) of our server at Render, which is very unlikely. The
+  fix is mongoose 9. It needs small changes first (the check in `expense.model.js`).
+
+### How to check
+
+- Sign up with a new email: the code comes from hello@splitzy.space. Type it, and you are in.
+- On your own computer without email keys, the code is printed in the terminal.
 
 ---
 

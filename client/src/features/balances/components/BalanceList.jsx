@@ -6,6 +6,7 @@ import { Faces } from '../../groups/components/Faces.jsx';
 
 /** The fewest payments that settle the group. Mine have a Pay button, and money I get a Remind button. */
 export function BalanceList({ transfers, members, myId, groupId, payments = [] }) {
+  const people = [...members, ...transfers.flatMap((t) => [t.from, t.to])]; // some may have left
   const face = (person) => (
     <Faces
       people={[person]}
@@ -33,19 +34,20 @@ export function BalanceList({ transfers, members, myId, groupId, payments = [] }
             </span>
             {face(to)}
             <small>
-              {nameOf(from, myId)} {from.id === myId ? 'pay' : 'pays'} {nameIn(to, myId)}
+              {nameOf(from, myId, people)} {from.id === myId ? 'pay' : 'pays'}{' '}
+              {nameIn(to, myId, people)}
             </small>
             {from.id === myId &&
               (waiting(from, to) ? (
                 <Button variant="soft" to={`?pay=${groupId}.${to.id}`}>
-                  Waiting for {nameIn(to, myId)}
+                  Waiting for {nameIn(to, myId, people)}
                 </Button>
               ) : (
                 <Button to={`?pay=${groupId}.${to.id}`}>Pay {rupees(amountPaise)}</Button>
               ))}
             {to.id === myId && !waiting(from, to) && members.some((m) => m.id === from.id) && (
               <Button variant="soft" to={`?remind=${groupId}.${from.id}`}>
-                Remind {nameIn(from, myId)}
+                Remind {nameIn(from, myId, people)}
               </Button>
             )}
           </li>

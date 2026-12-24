@@ -1,6 +1,7 @@
 // Friendly words for the errors the auth endpoints can return.
 const BY_CODE = {
   INVALID_CREDENTIALS: 'Email or password is incorrect.',
+  CODE_EXPIRED: 'This code doesn’t work any more. Send a new one.',
   RATE_LIMITED: 'Too many attempts. Please wait a few minutes and try again.',
   EMAIL_TAKEN: 'An account with this email already exists. Try logging in.',
   RESET_TOKEN_INVALID: 'This link has expired or was already used.',

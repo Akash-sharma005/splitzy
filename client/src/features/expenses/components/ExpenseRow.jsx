@@ -6,8 +6,9 @@ import { CategoryIcon } from './CategoryIcon.jsx';
 /**
  * One expense, with what it means for me. Opens the expense. `showGroup` is for a list
  * with several groups: it says which one it is from (`expense.group` must be filled in).
+ * `people` is everyone in the list.
  */
-export function ExpenseRow({ expense, myId, showGroup = false }) {
+export function ExpenseRow({ expense, people, myId, showGroup = false }) {
   const part = myPart(expense, myId);
   const group = showGroup ? expense.group : undefined;
   return (
@@ -16,7 +17,7 @@ export function ExpenseRow({ expense, myId, showGroup = false }) {
       <span className="ex-row-what">
         <b>{expense.description}</b>
         <small>
-          {nameOf(expense.paidBy, myId)} paid
+          {nameOf(expense.paidBy, myId, people)} paid
           <span className={group && 'ex-wide'}> {rupees(expense.amountPaise)}</span>
           {group && ` · ${group.name}`}
         </small>

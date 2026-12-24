@@ -44,7 +44,7 @@ export function SplitEditor({ people, myId, form, onChange, onDone }) {
       <ul className="ex-shares">
         {people.map((p, i) => {
           const isIn = form.included.includes(p.id);
-          const name = nameOf(p, myId);
+          const name = nameOf(p, myId, people);
           const share = <small>{rupees(shares[p.id] ?? 0)}</small>;
           const value = form.values[p.id] ?? '';
           return (

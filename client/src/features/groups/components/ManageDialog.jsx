@@ -1,3 +1,4 @@
+import { shortName } from '../../../lib/names.js';
 import { lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
 import { GROUP_TYPES, MEMBER_ROLES } from '@splitzy/shared';
@@ -147,7 +148,8 @@ function Menu({ group, myId }) {
       </nav>
       {!isAdmin(group) && (
         <p>
-          {namesText(admins.map((m) => m.name.split(' ')[0]))} can change the name and the members.
+          {namesText(admins.map((m) => shortName(m, group.members)))} can change the name and the
+          members.
         </p>
       )}
     </div>

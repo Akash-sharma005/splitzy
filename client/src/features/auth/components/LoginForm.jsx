@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useLogin } from '../hooks.js';
+import { useLogin, useOpenSignup } from '../hooks.js';
 import { useAuthFx } from '../lib/authFx.js';
 import { authErrorMessage, fieldErrors } from '../lib/errors.js';
 import { safeRedirect } from '../lib/redirect.js';
@@ -16,6 +16,7 @@ const schema = z.object({
 export function LoginForm() {
   const fx = useAuthFx();
   const login = useLogin({ beforeEnter: () => fx.celebrate('login') });
+  const openSignup = useOpenSignup();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const {
@@ -28,7 +29,12 @@ export function LoginForm() {
   const onSubmit = (values) =>
     login.mutate(values, {
       onSuccess: () => navigate(safeRedirect(params.get('redirect')), { replace: true }),
-      onError: (err) => {
+      onError: async (err) => {
+        if (err.code === 'EMAIL_NOT_VERIFIED') {
+          await openSignup();
+          navigate({ pathname: '/signup', search: params.toString() }, { replace: true });
+          return;
+        }
         if (err.code === 'INVALID_CREDENTIALS') fx.shake();
         Object.entries(fieldErrors(err)).forEach(([field, message]) =>
           setError(field, { message }),

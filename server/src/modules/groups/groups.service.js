@@ -60,32 +60,58 @@ function toGroupView(group, userId) {
   };
 }
 
-/** Creates the group with its first invite link. The creator is the admin. */
-export async function createGroup(userId, { name, type, budgetPaise }) {
+/** A group from an earlier try whose answer got lost, or null. */
+async function savedBefore(userId, { id, name, type = GROUP_TYPES.NORMAL, budgetPaise }) {
+  const saved =
+    id && (await Group.findOne({ _id: id, createdBy: userId, ...activeGroupsOf(userId) }));
+  if (!saved) return null;
+  const isSame =
+    saved.name === name &&
+    saved.type === type &&
+    (saved.budgetPaise ?? null) === (budgetPaise ?? null);
+  if (!isSame) throw ApiError.alreadySaved(`“${saved.name}”`);
+  return getGroup(saved, userId);
+}
+
+/**
+ * Creates the group with its first invite link. The creator is the admin. Sent again with the
+ * same id, because the answer got lost, it gives back the group that was made the first time.
+ */
+export async function createGroup(userId, input) {
+  const { id, name, type, budgetPaise } = input;
   if (budgetPaise && type !== GROUP_TYPES.TRIP) {
     throw ApiError.validation([{ field: 'budgetPaise', message: 'Only trips can have a budget' }]);
   }
-  const _id = new mongoose.Types.ObjectId();
-  await mongoose.connection.transaction(async (session) => {
-    await Group.create(
-      [
-        {
-          _id,
-          name,
-          type,
-          budgetPaise: budgetPaise ?? undefined,
-          createdBy: userId,
-          members: [{ user: userId, role: MEMBER_ROLES.ADMIN }],
-          ...newInvite(_id),
-        },
-      ],
-      { session },
-    );
-    await logActivity(
-      { group: _id, actor: userId, action: 'group_created', targetType: 'group', targetId: _id },
-      { session },
-    );
-  });
+  const before = await savedBefore(userId, input);
+  if (before) return before;
+  const _id = new mongoose.Types.ObjectId(id);
+  try {
+    await mongoose.connection.transaction(async (session) => {
+      await Group.create(
+        [
+          {
+            _id,
+            name,
+            type,
+            budgetPaise: budgetPaise ?? undefined,
+            createdBy: userId,
+            members: [{ user: userId, role: MEMBER_ROLES.ADMIN }],
+            ...newInvite(_id),
+          },
+        ],
+        { session },
+      );
+      await logActivity(
+        { group: _id, actor: userId, action: 'group_created', targetType: 'group', targetId: _id },
+        { session },
+      );
+    });
+  } catch (err) {
+    // Both tries arrived at the same moment: the other one made it.
+    const made = err.code === 11000 && (await savedBefore(userId, input));
+    if (made) return made;
+    throw err;
+  }
   joinUserToGroupRoom(userId, _id);
   return getGroup(await Group.findById(_id), userId);
 }

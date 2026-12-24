@@ -4,5 +4,3 @@ export function greetingFor(hour) {
   if (hour >= 12 && hour < 17) return 'Good afternoon';
   return 'Good evening';
 }
-
-export const firstName = (name) => name?.trim().split(/\s+/)[0] || 'there';

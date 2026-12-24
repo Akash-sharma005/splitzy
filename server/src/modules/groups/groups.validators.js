@@ -1,6 +1,6 @@
 import { body, param } from 'express-validator';
 import { GROUP_TYPES, MEMBER_ROLES } from '@splitzy/shared';
-import { idParam, shortText, single } from '../../middleware/validate.js';
+import { idParam, newIdRule, shortText, single } from '../../middleware/validate.js';
 
 // Direct (two-person) groups are made by the app, never picked.
 const PICKABLE_TYPES = Object.values(GROUP_TYPES).filter((t) => t !== GROUP_TYPES.DIRECT);
@@ -11,6 +11,7 @@ const budget = single(body('budgetPaise').optional({ values: 'null' }))
   .toInt();
 
 export const createGroupRules = [
+  newIdRule(),
   shortText(body('name'), 80, 'Group name is required'),
   single(body('type').optional()).isIn(PICKABLE_TYPES),
   budget,

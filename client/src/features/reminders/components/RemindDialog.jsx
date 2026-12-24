@@ -8,7 +8,6 @@ import { Sky } from '../../../components/three/Sky.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { rupees } from '../../../lib/money.js';
 import { authErrorMessage } from '../../auth/lib/errors.js';
-import { firstName } from '../../dashboard/lib/greeting.js';
 import { useReminder, useSendReminder } from '../hooks.js';
 
 const PostScene = lazy(() => import('../three/PostScene.jsx'));
@@ -29,7 +28,7 @@ function Remind({ groupId, friendId }) {
   const send = useSendReminder(groupId, friendId);
   const close = () => groupId && navigate(pathname, { replace: true });
 
-  const name = firstName(data?.to.name);
+  const name = data?.to.name ?? '';
   let stage = 'ask';
   if (error && !data) stage = 'error';
   else if (send.isSuccess) stage = 'sent';

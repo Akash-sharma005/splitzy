@@ -168,16 +168,39 @@ function announce(event, group, expenseId, notes) {
   emitNotifications(notes);
 }
 
+/** This expense from an earlier try whose answer got lost, or null. */
+async function savedBefore(group, userId, input, session) {
+  const mine = { _id: input.id, group: group._id, createdBy: userId };
+  const saved = input.id && (await Expense.findOne(mine).session(session));
+  if (!saved) return null;
+  const now = { ...input, category: input.category ?? 'other' };
+  const isSame =
+    !saved.isDeleted &&
+    ['description', 'category', 'paidBy', 'amountPaise', 'splitType'].every((f) =>
+      same(saved[f], now[f]),
+    ) &&
+    (!input.date || same(saved.date, input.date)) &&
+    sameSplits(saved.splits, shareOut(group, input, involved(saved)));
+  if (!isSame) {
+    const amount = formatPaise(saved.amountPaise).replace(/\.00$/, '');
+    throw ApiError.alreadySaved(`“${saved.description}” for ${amount}`);
+  }
+  return saved;
+}
+
 export async function createExpense({ _id }, userId, input) {
   assertRupees(input);
-  const { description, category, date, notes, paidBy, amountPaise, splitType } = input;
+  const { id, description, category, date, notes, paidBy, amountPaise, splitType } = input;
 
   const { group, expense, sent } = await withTransaction(async (session) => {
     const group = await openGroup({ _id }, userId, session);
+    const before = await savedBefore(group, userId, input, session);
+    if (before) return { expense: before };
     const splits = shareOut(group, input);
     const [doc] = await Expense.create(
       [
         {
+          ...(id && { _id: id }),
           group: group._id,
           description,
           category,
@@ -217,8 +240,10 @@ export async function createExpense({ _id }, userId, input) {
     return { group, expense: doc, sent: told };
   });
 
-  announce(SOCKET_EVENTS.EXPENSE_CREATED, group, expense._id, sent);
-  await checkBudget(group);
+  if (sent) {
+    announce(SOCKET_EVENTS.EXPENSE_CREATED, group, expense._id, sent);
+    await checkBudget(group);
+  }
   return viewOf(expense._id);
 }
 
@@ -286,6 +311,7 @@ async function findToChange({ _id }, userId, expenseId, session) {
 const same = (a, b) => String(a?.getTime?.() ?? a ?? '') === String(b?.getTime?.() ?? b ?? '');
 const plainSplits = (splits) =>
   splits.map(({ user, amountPaise }) => ({ user: String(user), amountPaise }));
+const sameSplits = (a, b) => JSON.stringify(plainSplits(a)) === JSON.stringify(plainSplits(b));
 
 function changesBetween(before, after) {
   const changes = TRACKED.filter((f) => !same(before[f], after[f])).map((field) => ({
@@ -293,12 +319,18 @@ function changesBetween(before, after) {
     oldValue: before[field],
     newValue: after[field],
   }));
-  const [oldValue, newValue] = [plainSplits(before.splits), plainSplits(after.splits)];
-  if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
-    changes.push({ field: 'splits', oldValue, newValue });
+  if (!sameSplits(before.splits, after.splits)) {
+    changes.push({
+      field: 'splits',
+      oldValue: plainSplits(before.splits),
+      newValue: plainSplits(after.splits),
+    });
   }
   return changes;
 }
+
+const editedMeanwhile = () =>
+  ApiError.conflict('Someone else edited this expense', 'VERSION_CONFLICT');
 
 export async function updateExpense(group, { user: actorId }, expenseId, input) {
   assertRupees(input);
@@ -306,9 +338,10 @@ export async function updateExpense(group, { user: actorId }, expenseId, input) 
   const notes = await withTransaction(async (session) => {
     const { group: now, expense } = await findToChange(group, actorId, expenseId, session);
     if (expense.isDeleted) throw ApiError.conflict('This expense was deleted', 'EXPENSE_DELETED');
-    if (expense.version !== input.version) {
-      throw ApiError.conflict('Someone else edited this expense', 'VERSION_CONFLICT');
-    }
+    // My own change from a moment ago, sent again because the answer got lost, is fine.
+    const mineAgain =
+      expense.version === input.version + 1 && expense.updatedBy?.equals(actorId) === true;
+    if (expense.version !== input.version && !mineAgain) throw editedMeanwhile();
 
     const before = expense.toObject();
     const next = { ...before };
@@ -323,6 +356,7 @@ export async function updateExpense(group, { user: actorId }, expenseId, input) 
 
     const changes = changesBetween(before, next);
     if (!changes.length && next.splitType === before.splitType) return null;
+    if (mineAgain) throw editedMeanwhile();
 
     for (const field of [...TRACKED, 'splitType', 'splits']) expense.set(field, next[field]);
     expense.updatedBy = actorId;

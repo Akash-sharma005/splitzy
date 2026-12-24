@@ -5,7 +5,7 @@ import { Icon } from '../../../components/ui/Icon.jsx';
 import { rupees, signedRupees, toneOf } from '../../../lib/money.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { authErrorMessage } from '../../auth/lib/errors.js';
-import { firstName } from '../../dashboard/lib/greeting.js';
+import { firstName } from '../../../lib/names.js';
 import { islandPicture } from '../../groups/lib/groupTypes.js';
 import { useDirectGroup } from '../hooks.js';
 import { MY_COLOR, owesWords } from '../lib/friends.js';

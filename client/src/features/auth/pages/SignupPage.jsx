@@ -1,10 +1,19 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import AuthSwitch from '../components/AuthSwitch.jsx';
 import FormArt from '../components/FormArt.jsx';
+import SignupCode from '../components/SignupCode.jsx';
 import { SignupForm } from '../components/SignupForm.jsx';
+import { usePendingSignup } from '../hooks.js';
 
+/** The form, and after it the code from the email. */
 export default function SignupPage() {
   const { search } = useLocation();
+  const { data: pending } = usePendingSignup();
+  const [draft, setDraft] = useState();
+
+  if (pending?.email) return <SignupCode email={pending.email} emailSent={pending.emailSent} />;
+
   return (
     <>
       <FormArt name="signup" />
@@ -16,7 +25,11 @@ export default function SignupPage() {
       </p>
       <AuthSwitch mode="signup" />
       <div className="mt-7">
-        <SignupForm />
+        <SignupForm
+          draft={draft}
+          onDraft={setDraft}
+          notice={pending?.expired && 'That took too long. Please sign up again.'}
+        />
       </div>
       <p className="mt-6 text-center text-[14px] text-[#5c667a]">
         Already have an account?{' '}

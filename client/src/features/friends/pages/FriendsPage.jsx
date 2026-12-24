@@ -8,7 +8,7 @@ import { Sky } from '../../../components/three/Sky.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { rupees, signedRupees, toneOf } from '../../../lib/money.js';
 import { authErrorMessage } from '../../auth/lib/errors.js';
-import { firstName } from '../../dashboard/lib/greeting.js';
+import { shortName } from '../../../lib/names.js';
 import { Face } from '../components/Face.jsx';
 import { FriendDetail } from '../components/FriendDetail.jsx';
 import { useFriends } from '../hooks.js';
@@ -90,7 +90,7 @@ function Friends({ list }) {
                   onPointerEnter={() => setHover(i)}
                   onPointerLeave={() => setHover(-1)}
                 >
-                  <span>{firstName(f.name)}</span>
+                  <span>{shortName(f, list)}</span>
                   {f.balancePaise !== 0 && (
                     <b className={toneOf(f.balancePaise)}>{signedRupees(f.balancePaise)}</b>
                   )}

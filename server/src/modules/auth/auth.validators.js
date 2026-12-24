@@ -36,6 +36,15 @@ export const signupRules = [
     .withMessage('Enter a valid UPI ID, e.g. name@okaxis'),
 ];
 
+export const signupCodeRules = [
+  body('code')
+    .isString()
+    .bail()
+    .customSanitizer((v) => v.replace(/[\s-]/g, ''))
+    .matches(/^\d{6}$/)
+    .withMessage('Type the 6 numbers from the email'),
+];
+
 export const loginRules = [email(), password().notEmpty()];
 
 export const forgotPasswordRules = [email()];

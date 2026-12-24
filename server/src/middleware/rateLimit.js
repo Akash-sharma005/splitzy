@@ -31,10 +31,16 @@ const make = (
   });
 
 const WAIT = 'Too many attempts. Please wait 15 minutes and try again.';
+const WAIT_CODES = 'We sent too many codes to this email. Please wait an hour and try again.';
 const WAIT_RESET = 'Too many reset requests. Please wait 15 minutes and try again.';
 const onlyWrong = { skipSuccessfulRequests: true };
 
 export const signupLimiter = make(15, 20, WAIT);
+// Codes emailed to one person: signing up and "Send again" together.
+export const accountSignupLimiter = make(60, 10, WAIT_CODES, {
+  keyGenerator: (req) => `email:${req.signup?.email ?? req.body.email}`,
+});
+export const codeLimiter = make(15, 30, WAIT, onlyWrong); // typing the code
 // Only wrong passwords count, so friends on one Wi-Fi don't lock each other out.
 export const loginLimiter = make(15, 20, WAIT, onlyWrong);
 export const accountLoginLimiter = make(15, 20, WAIT, { ...onlyWrong, keyGenerator: account });

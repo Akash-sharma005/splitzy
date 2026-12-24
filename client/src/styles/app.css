@@ -1711,6 +1711,17 @@
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
+  /* Names get two lines, so "Rahul Sharma" and "Rahul Singh" stay different. */
+  .app-root .ex-payer b,
+  .app-root .ex-faces small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .app-root .ex-faces small {
     margin-bottom: -6px;
     font-size: 13px;

@@ -3,6 +3,8 @@ import { requireAuth } from '../../middleware/auth.js';
 import {
   accountLoginLimiter,
   accountResetLimiter,
+  accountSignupLimiter,
+  codeLimiter,
   loginLimiter,
   resetLimiter,
   signupLimiter,
@@ -13,12 +15,29 @@ import {
   forgotPasswordRules,
   loginRules,
   resetPasswordRules,
+  signupCodeRules,
   signupRules,
 } from './auth.validators.js';
 
 const router = Router();
 
-router.post('/auth/signup', signupLimiter, validate(signupRules), c.signup);
+router.post('/auth/signup', signupLimiter, validate(signupRules), accountSignupLimiter, c.signup);
+router.get('/auth/signup', c.pendingSignup);
+router.delete('/auth/signup', c.cancelSignup);
+router.post(
+  '/auth/signup/resend',
+  signupLimiter,
+  c.requireSignup,
+  accountSignupLimiter,
+  c.resendCode,
+);
+router.post(
+  '/auth/signup/verify',
+  codeLimiter,
+  validate(signupCodeRules),
+  c.requireSignup,
+  c.verifySignup,
+);
 router.post('/auth/login', loginLimiter, validate(loginRules), accountLoginLimiter, c.login);
 router.post('/auth/refresh', c.refresh);
 router.post('/auth/logout', c.logout);

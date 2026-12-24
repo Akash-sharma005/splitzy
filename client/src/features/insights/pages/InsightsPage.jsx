@@ -13,7 +13,7 @@ import { CATEGORY_INFO } from '../../expenses/lib/categories.js';
 import { dayLabel } from '../../expenses/lib/dates.js';
 import { Bar, CategoryBars } from '../components/CategoryBars.jsx';
 import { SpendLine } from '../components/SpendLine.jsx';
-import { useCategoryExpenses, useMyInsights } from '../hooks.js';
+import { useCategoryExpenses, useInsightsAhead, useMyInsights } from '../hooks.js';
 import { runningTotal } from '../lib/chart.js';
 import { monthFrom, monthName, shiftMonth, todayInIndia } from '../lib/months.js';
 
@@ -31,6 +31,8 @@ export default function InsightsPage() {
   const asked = params.get('category');
   const category = CATEGORIES.includes(asked) ? asked : null;
   const { data, error, isPlaceholderData, refetch } = useMyInsights(month);
+  useCategoryExpenses(month, category); // asked now, so it doesn't wait for the page
+  const ahead = useInsightsAhead();
   if (error && !data) {
     return (
       <div className="gr-problem" role="alert">
@@ -99,7 +101,10 @@ export default function InsightsPage() {
             <CategoryBars
               parts={data.byCategory}
               linkTo={(c) => `?month=${month}&category=${c}`}
-              onHover={setHover}
+              onHover={(c) => {
+                setHover(c);
+                if (c) ahead.category(month, c);
+              }}
             />
           </Card>
           <div className="ex-side in-side">

@@ -29,6 +29,13 @@ export class ApiError extends Error {
   static conflict(message, code = 'CONFLICT', details) {
     return new ApiError(409, code, message, details);
   }
+  /** The first try did arrive, but what is sent now is something else. */
+  static alreadySaved(what) {
+    return ApiError.conflict(
+      `${what} was saved the first time. Close this to see it`,
+      'ALREADY_SAVED',
+    );
+  }
   static notImplemented(feature = 'This endpoint') {
     return new ApiError(501, 'NOT_IMPLEMENTED', `${feature} is not implemented yet`);
   }

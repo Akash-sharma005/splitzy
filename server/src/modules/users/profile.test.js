@@ -1,8 +1,10 @@
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { startTestDb, stopTestDb, clearTestDb } from '../../test/db.js';
+import { jpeg as smallJpeg } from '../../test/helpers.js';
 import { deviceName, isPhone } from '../auth/deviceName.js';
 import { Photo } from './photo.model.js';
+import { signUpWith } from '../../test/signup.js';
 
 const app = createApp();
 const API = '/api/v1';
@@ -10,8 +12,7 @@ const MAC =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
 const PHONE =
   'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
-const jpeg = (fill, size = 2000) =>
-  Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(size, fill)]);
+const jpeg = (fill, size = 2000) => smallJpeg(320, 320, Buffer.alloc(size, fill));
 
 beforeAll(startTestDb);
 afterEach(clearTestDb);
@@ -20,10 +21,7 @@ afterAll(stopTestDb);
 const account = { email: 'asha@example.com', password: 'correct-horse' };
 async function signUp(over = {}) {
   const agent = request.agent(app).set('User-Agent', MAC);
-  await agent
-    .post(`${API}/auth/signup`)
-    .send({ name: 'Asha', ...account, ...over })
-    .expect(201);
+  await signUpWith(agent, { name: 'Asha', ...account, ...over });
   return agent;
 }
 const me = async (agent) => (await agent.get(`${API}/auth/me`).expect(200)).body.data.user;

@@ -15,6 +15,7 @@ import { ExpenseList } from '../../expenses/components/ExpenseList.jsx';
 import { ConfirmCard } from '../../settlements/components/ConfirmCard.jsx';
 import { useSettlements } from '../../settlements/hooks.js';
 import { GroupInsights } from '../../insights/components/GroupInsights.jsx';
+import { useGroupInsights, useInsightsAhead } from '../../insights/hooks.js';
 import { Faces } from '../components/Faces.jsx';
 import { GroupIsland } from '../components/GroupIsland.jsx';
 import { JoinToast } from '../components/JoinToast.jsx';
@@ -26,6 +27,8 @@ export default function GroupDetailPage() {
   const { groupId } = useParams();
   const { data: group, error, refetch } = useGroup(groupId);
   const balances = useSimplifiedBalances(groupId);
+  const [params] = useSearchParams();
+  useGroupInsights(groupId, params.get('tab') === 'insights'); // asked now, so it doesn't wait
 
   // Checked first: you may have been removed while the page was open.
   const gone = error?.status === 404;
@@ -57,6 +60,7 @@ function GroupView({ group, money }) {
   const { state } = useLocation();
   const [params] = useSearchParams();
   const { data: payments } = useSettlements(group.id);
+  const ahead = useInsightsAhead();
   const wide = useMediaQuery('(min-width: 860px)');
   const covered = ['invite', 'manage', 'add', 'expense', 'pay', 'got', 'remind'].some((p) =>
     params.has(p),
@@ -114,7 +118,13 @@ function GroupView({ group, money }) {
           <Link to="?" replace aria-current={insights ? undefined : 'page'}>
             Expenses
           </Link>
-          <Link to="?tab=insights" replace aria-current={insights ? 'page' : undefined}>
+          <Link
+            to="?tab=insights"
+            replace
+            aria-current={insights ? 'page' : undefined}
+            onPointerEnter={() => ahead.group(group.id)}
+            onFocus={() => ahead.group(group.id)}
+          >
             Insights
           </Link>
         </nav>

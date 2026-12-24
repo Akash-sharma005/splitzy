@@ -11,6 +11,7 @@ export function ExpenseList({ group, spentPaise, myId }) {
   const { data, error, isPending, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } =
     useExpenses(group.id);
   const budget = group.budgetPaise;
+  const people = [...group.members, ...(data ?? []).map((e) => e.paidBy)]; // some may have left
   return (
     <Card
       title="Expenses"
@@ -33,7 +34,7 @@ export function ExpenseList({ group, spentPaise, myId }) {
           <section key={label} aria-label={label}>
             <h3>{label}</h3>
             {items.map((e) => (
-              <ExpenseRow key={e.id} expense={e} myId={myId} />
+              <ExpenseRow key={e.id} expense={e} people={people} myId={myId} />
             ))}
           </section>
         ))}

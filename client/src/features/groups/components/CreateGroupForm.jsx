@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GROUP_TYPES } from '@splitzy/shared';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
+import { newId } from '../../../lib/newId.js';
 import { authErrorMessage, fieldErrors } from '../../auth/lib/errors.js';
 import { useCreateGroup } from '../hooks.js';
 import { readGroupForm } from '../lib/groupForm.js';
@@ -10,6 +11,7 @@ import { TYPES, islandPicture, typeOf } from '../lib/groupTypes.js';
 /** Type, name and (for trips) a budget. `form` lives in the parent so the island can show it. */
 export function CreateGroupForm({ form, onChange, onCreated }) {
   const create = useCreateGroup();
+  const [id] = useState(newId); // the same when creating is tried again
   const [checked, setChecked] = useState({});
   const errors = { ...fieldErrors(create.error), ...checked };
 
@@ -23,7 +25,7 @@ export function CreateGroupForm({ form, onChange, onCreated }) {
     if (create.isPending) return;
     const { body, errors: found } = readGroupForm(form);
     setChecked(found ?? {});
-    if (body) create.mutate(body, { onSuccess: onCreated });
+    if (body) create.mutate({ id, ...body }, { onSuccess: onCreated });
   };
 
   return (

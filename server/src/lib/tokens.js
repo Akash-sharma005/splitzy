@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 
 export const ACCESS_COOKIE = 'access_token';
 export const REFRESH_COOKIE = 'refresh_token';
+export const SIGNUP_COOKIE = 'signup_token'; // a signup that waits for its emailed code
 
 /** Names its session, so it stops working the moment that device is logged out. */
 export function signAccessToken(userId, sessionId) {

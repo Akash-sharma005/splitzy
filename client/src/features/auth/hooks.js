@@ -46,16 +46,58 @@ export function useLogin({ beforeEnter } = {}) {
   });
 }
 
-export function useSignup({ beforeEnter } = {}) {
+const pendingSignup = { queryKey: qk.signup, queryFn: authApi.pendingSignup, retry: false };
+
+/** `data.email` is set while this browser still has to type a signup code. */
+export const usePendingSignup = () =>
+  useQuery({ ...pendingSignup, staleTime: Infinity, refetchOnWindowFocus: false });
+
+/** After logging in with an email that isn't confirmed: gets the code page ready. */
+export function useOpenSignup() {
+  const qc = useQueryClient();
+  return () => qc.fetchQuery(pendingSignup).catch(() => null);
+}
+
+/** Step 1: the form. The server emails a code; there is no account yet. */
+export function useSignup() {
   const qc = useQueryClient();
   return useMutation({
     // The optional UPI ID is saved by the server as part of signup.
-    mutationFn: async ({ upiId, ...account }) => {
-      const user = await authApi.signup(upiId ? { ...account, upiId } : account);
+    mutationFn: ({ upiId, ...account }) => authApi.signup(upiId ? { ...account, upiId } : account),
+    onSuccess: (started) => qc.setQueryData(qk.signup, started),
+  });
+}
+
+/** Too much time went by: back to the form. */
+const startAgain = (qc) => (err) => {
+  if (err.code === 'SIGNUP_EXPIRED') qc.setQueryData(qk.signup, { email: null, expired: true });
+};
+
+/** Step 2: the code from the email. This makes the account and logs in. */
+export function useVerifySignup({ beforeEnter } = {}) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (code) => {
+      const user = await authApi.verifySignup(code);
       await beforeEnter?.(user);
       return user;
     },
     onSuccess: (user) => showLoggedIn(qc, user),
+    onError: startAgain(qc),
+  });
+}
+
+export function useResendCode() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: authApi.resendCode, onError: startAgain(qc) });
+}
+
+/** "Use a different email". */
+export function useCancelSignup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.cancelSignup,
+    onSettled: () => qc.setQueryData(qk.signup, { email: null }),
   });
 }
 

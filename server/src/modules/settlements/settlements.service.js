@@ -129,12 +129,23 @@ export async function getPayInfo(group, payerId, toUserId) {
 const alreadyWaiting = () =>
   ApiError.conflict('Your last payment is still waiting for an answer', 'ALREADY_PENDING');
 
-export async function createSettlement(group, payerId, { to, amountPaise, method, note }) {
+export async function createSettlement(group, payerId, { id, to, amountPaise, method, note }) {
   let saved;
   try {
     saved = await withTransaction(async (session) => {
       const now = await holdGroup(group._id, payerId, session);
       if (!now) throw ApiError.notFound('Group');
+      // Sent again because the answer got lost: this payment is already there.
+      const before =
+        id &&
+        (await Settlement.findOne({ _id: id, group: group._id, from: payerId }).session(session));
+      if (before) {
+        if (before.amountPaise !== amountPaise || !before.to.equals(to)) {
+          const sent = formatPaise(before.amountPaise).replace(/\.00$/, '');
+          throw ApiError.alreadySaved(`Your payment of ${sent}`);
+        }
+        return { settlement: before };
+      }
       assertCanReceive(now, payerId, to);
       const pair = { group: group._id, from: payerId, to };
       if (await Settlement.exists({ ...pair, status: PENDING }).session(session)) {
@@ -145,9 +156,12 @@ export async function createSettlement(group, payerId, { to, amountPaise, method
         const message = owed ? `You only owe ${formatPaise(owed)}` : 'You don’t owe them anything';
         throw ApiError.validation([{ field: 'amountPaise', message }]);
       }
-      const [settlement] = await Settlement.create([{ ...pair, amountPaise, method, note }], {
-        session,
-      });
+      const [settlement] = await Settlement.create(
+        [{ ...(id && { _id: id }), ...pair, amountPaise, method, note }],
+        {
+          session,
+        },
+      );
       const notes = await record(
         {
           group,
@@ -165,7 +179,9 @@ export async function createSettlement(group, payerId, { to, amountPaise, method
     throw err;
   }
 
-  announce(SOCKET_EVENTS.SETTLEMENT_REQUESTED, group, saved.settlement._id, saved.notes);
+  if (saved.notes) {
+    announce(SOCKET_EVENTS.SETTLEMENT_REQUESTED, group, saved.settlement._id, saved.notes);
+  }
   return viewOf(saved.settlement, group, payerId);
 }
 

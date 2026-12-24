@@ -2,6 +2,7 @@ import request from 'supertest';
 import { createApp } from '../../app.js';
 import { startTestDb, stopTestDb, clearTestDb } from '../../test/db.js';
 import { Notification } from './notification.model.js';
+import { signUpWith } from '../../test/signup.js';
 
 const app = createApp();
 
@@ -11,10 +12,7 @@ afterAll(stopTestDb);
 
 async function signUp(email) {
   const agent = request.agent(app);
-  const res = await agent
-    .post('/api/v1/auth/signup')
-    .send({ name: 'Asha', email, password: 'correct-horse' })
-    .expect(201);
+  const res = await signUpWith(agent, { name: 'Asha', email, password: 'correct-horse' });
   return { agent, userId: res.body.data.user._id ?? res.body.data.user.id };
 }
 

@@ -140,7 +140,7 @@ export function ExpenseForm({
                 onChange={() => set({ ...form, paidBy: p.id })}
               />
               <Faces people={[p]} start={i} size={46} />
-              <b>{nameOf(p, myId)}</b>
+              <b>{nameOf(p, myId, people)}</b>
               {form.paidBy === p.id && <em aria-hidden="true">₹</em>}
             </label>
           ))}
@@ -160,7 +160,7 @@ export function ExpenseForm({
               <label key={p.id} className="ex-sharer">
                 <input
                   type="checkbox"
-                  aria-label={nameOf(p, myId)}
+                  aria-label={nameOf(p, myId, people)}
                   checked={isIn}
                   onChange={() => set(withToggled(form, p.id, people))}
                 />
@@ -170,7 +170,7 @@ export function ExpenseForm({
                     <Icon name="check" size={13} />
                   </u>
                 )}
-                {many && <small>{nameOf(p, myId)}</small>}
+                {many && <small>{nameOf(p, myId, people)}</small>}
                 <b>{isIn ? rupees(shares[p.id] ?? 0) : 'Not in'}</b>
               </label>
             );

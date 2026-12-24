@@ -31,8 +31,8 @@ const clock = (date) =>
   new Date(date).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 /** One thing that happened: "Priya added Dinner", where, when and how much. */
-export function ActivityRow({ entry, myId, color }) {
-  const { who, did, what, end } = sayActivity(entry, myId);
+export function ActivityRow({ entry, people, myId, color }) {
+  const { who, did, what, end } = sayActivity(entry, myId, people);
   const [look, icon] = BADGES[entry.action] ?? BADGES.expense_edited;
   return (
     <Link to={activityLink(entry)} className="ex-row">

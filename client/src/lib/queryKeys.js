@@ -1,6 +1,7 @@
 // One place for query keys, so socket events can invalidate exactly the right data.
 export const qk = {
   me: ['me'],
+  signup: ['signup'], // the email that waits for its code
   summary: ['me', 'summary'],
   friends: ['me', 'friends'],
   devices: ['me', 'devices'],

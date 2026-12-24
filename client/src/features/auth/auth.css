@@ -127,6 +127,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    overflow: clip; /* hidden can still be scrolled: going to a field moved the card sideways */
     background: #fbf9f5;
   }
   .auth-blob {
@@ -426,6 +427,15 @@
   .auth-input[aria-invalid='true'] {
     border-color: #dc2626;
     box-shadow: 0 0 0 4px rgb(220 38 38 / 0.1);
+  }
+  .auth-code {
+    height: 64px;
+    padding: 0 0 0 0.4em; /* evens out the space after the last number */
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.4em;
   }
   .auth-btn {
     position: relative;

@@ -6,7 +6,14 @@ import {
   MAX_SHARES,
   SPLIT_TYPES,
 } from '@splitzy/shared';
-import { idParam, isId, paginationQuery, shortText, single } from '../../middleware/validate.js';
+import {
+  idParam,
+  isId,
+  newIdRule,
+  paginationQuery,
+  shortText,
+  single,
+} from '../../middleware/validate.js';
 
 // A day typed as the year 0002 or 9999 would make the group's Insights draw thousands of years.
 const FIRST_DAY = Date.UTC(2000, 0, 1);
@@ -47,7 +54,7 @@ const expenseFields = (optional) => {
 };
 
 export const expenseIdRules = [idParam('expenseId')];
-export const createExpenseRules = expenseFields(false);
+export const createExpenseRules = [newIdRule(), ...expenseFields(false)];
 export const updateExpenseRules = [
   idParam('expenseId'),
   single(body('version')).isInt({ min: 1 }).withMessage('Send the current version').toInt(),

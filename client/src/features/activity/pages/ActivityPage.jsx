@@ -41,10 +41,10 @@ export default function ActivityPage() {
   const news = useMemo(
     () =>
       (newest ?? []).slice(0, wide ? 2 : 1).map((a) => ({
-        lines: newsLines(sayActivity(a, user?.id)),
+        lines: newsLines(sayActivity(a, user?.id, friends)),
         color: a.actor.id === user?.id ? MY_COLOR : colors[a.actor.id],
       })),
-    [newest, wide, user?.id, colors],
+    [newest, wide, user?.id, colors, friends],
   );
   const days = data && groupByDay(data.map((a) => ({ ...a, date: a.at })));
 
@@ -98,7 +98,12 @@ export default function ActivityPage() {
             <ol className="ac-line">
               {items.map((a) => (
                 <li key={a.id}>
-                  <ActivityRow entry={a} myId={user?.id} color={colorOf(a.actor.id)} />
+                  <ActivityRow
+                    people={friends}
+                    entry={a}
+                    myId={user?.id}
+                    color={colorOf(a.actor.id)}
+                  />
                 </li>
               ))}
             </ol>

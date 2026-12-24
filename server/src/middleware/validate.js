@@ -1,4 +1,4 @@
-import { param, query, validationResult } from 'express-validator';
+import { body, param, query, validationResult } from 'express-validator';
 import { ApiError } from '../lib/ApiError.js';
 
 /** validate([...chains]) → runs express-validator chains, then fails with VALIDATION_ERROR. */
@@ -23,6 +23,11 @@ export const single = (chain) => chain.not().isArray().withMessage('Send one val
 export const isId = (chain, message = 'Invalid id') =>
   chain.isString().bail().isMongoId().withMessage(message).bail().toLowerCase();
 export const idParam = (name) => isId(param(name), `Invalid ${name}`);
+/**
+ * The id the app picked for something new. It keeps the same one when it has to send again, so
+ * a lost answer never saves the same thing twice.
+ */
+export const newIdRule = () => isId(body('id').optional());
 
 // Characters that break a line or turn text around, and what a name needs to be seen.
 const HIDDEN = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;

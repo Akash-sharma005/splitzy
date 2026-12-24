@@ -6,6 +6,7 @@ import {
   toPaise,
 } from '@splitzy/shared';
 import { rupees } from '../../../lib/money.js';
+import { newId } from '../../../lib/newId.js';
 import { fromDateInput, toDateInput } from './dates.js';
 
 const { EQUAL, EXACT, PERCENT, SHARES } = SPLIT_TYPES;
@@ -32,11 +33,12 @@ const asText = (paise) => rupees(paise).slice(1);
 
 /**
  * The form is plain text and ids, so half-typed values are fine:
- * { what, category, picked (chose the category by hand), amount, date, paidBy,
+ * { id (only when adding), what, category, picked (chose the category by hand), amount, date, paidBy,
  *   splitType, included: [userId], values: { [userId]: text }, version (only when editing) }
  */
 export function blankForm(members, myId) {
   return {
+    id: newId(), // stays the same when saving is tried again
     what: '',
     category: 'other',
     picked: false,
@@ -183,6 +185,7 @@ export function readExpenseForm(form, people) {
       date: fromDateInput(form.date),
       splitType: form.splitType,
       splits: participantsOf(form, people),
+      ...(form.id && { id: form.id }),
       ...(form.version && { version: form.version }),
     },
   };

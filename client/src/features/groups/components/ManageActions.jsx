@@ -1,5 +1,6 @@
 import { Button } from '../../../components/ui/Button.jsx';
 import { rupees } from '../../../lib/money.js';
+import { shortName } from '../../../lib/names.js';
 import { authErrorMessage } from '../../auth/lib/errors.js';
 import { useDeleteGroup, useLeaveGroup, useSetArchived } from '../hooks.js';
 import { cantDelete, heldBack, nextAdmin } from '../lib/manage.js';
@@ -58,7 +59,7 @@ export function LeaveGroup({ group, myId, money, payments, onGone }) {
         {held === 'owes' &&
           debts.map(({ to, amountPaise }) => (
             <Button key={to.id} to={`?pay=${group.id}.${to.id}`} replace>
-              Pay {to.name.split(' ')[0]} {rupees(amountPaise)}
+              Pay {shortName(to, group.members)} {rupees(amountPaise)}
             </Button>
           ))}
       </Ask>
@@ -69,7 +70,7 @@ export function LeaveGroup({ group, myId, money, payments, onGone }) {
     <Ask change={leave}>
       <p>
         You’ll need an invite link to come back.
-        {heir && ` ${heir.name.split(' ')[0]} becomes the admin.`}
+        {heir && ` ${shortName(heir, group.members)} becomes the admin.`}
       </p>
       <Button
         variant="danger"

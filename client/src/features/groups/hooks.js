@@ -24,10 +24,9 @@ export function useCreateGroup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: groupsApi.create,
-    onSuccess: (group) => {
-      AFTER_JOIN.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
-      qc.setQueryData(qk.group(group.id), group); // the next screen can show it right away
-    },
+    onSuccess: (group) => qc.setQueryData(qk.group(group.id), group), // the next screen shows it right away
+    // Also after an error: when only the answer got lost, the group is there.
+    onSettled: () => AFTER_JOIN.forEach((queryKey) => qc.invalidateQueries({ queryKey })),
   });
 }
 

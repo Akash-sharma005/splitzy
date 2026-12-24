@@ -26,14 +26,17 @@ function special({ action, role, changed }) {
   return [changed?.includes('name') ? 'renamed' : 'changed the budget of'];
 }
 
-/** Who did what to what: { who: 'You', did: 'added', what: 'Dinner' }, sometimes with an `end`. */
-export function sayActivity(entry, myId) {
+/**
+ * Who did what to what: { who: 'You', did: 'added', what: 'Dinner' }, sometimes with an `end`.
+ * `people` is everyone I know, to tell two Rahuls apart.
+ */
+export function sayActivity(entry, myId, people) {
   const [did, end] = special(entry);
   return {
-    who: nameOf(entry.actor, myId),
+    who: nameOf(entry.actor, myId, people),
     did,
     what: entry.person
-      ? nameIn(entry.person, myId)
+      ? nameIn(entry.person, myId, people)
       : (entry.expense?.description ?? entry.group.name),
     end,
   };

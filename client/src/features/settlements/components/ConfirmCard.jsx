@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { rupees } from '../../../lib/money.js';
-import { firstName } from '../../dashboard/lib/greeting.js';
 import { Face } from '../../friends/components/Face.jsx';
 import { useFriends } from '../../friends/hooks.js';
 import { friendColors } from '../../friends/lib/friends.js';
@@ -35,7 +34,7 @@ export function ConfirmCard({ groupId }) {
           </span>
           <div>
             <h2>
-              {firstName(s.from.name)} paid you <b>{rupees(s.amountPaise)}</b>
+              {s.from.name} paid you <b>{rupees(s.amountPaise)}</b>
             </h2>
             <p>
               {s.group.name}, {HOW[s.method]}. Did you get it?
@@ -47,7 +46,7 @@ export function ConfirmCard({ groupId }) {
               loading={busy(reject, s)}
               onClick={() =>
                 reject.mutate(s, {
-                  onSuccess: () => setTold(`We’ll tell ${firstName(s.from.name)}`),
+                  onSuccess: () => setTold(`We’ll tell ${s.from.name}`),
                   onError,
                 })
               }

@@ -4,7 +4,6 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { mailMode, sendMail } from '../../config/mailer.js';
 import { resetPasswordEmail } from '../../lib/emails/resetPasswordEmail.js';
-import { welcomeEmail } from '../../lib/emails/welcomeEmail.js';
 import { logger } from '../../lib/logger.js';
 import {
   hashToken,
@@ -18,6 +17,7 @@ import { User } from '../users/user.model.js';
 import { deviceName, isPhone } from './deviceName.js';
 import { Session } from './session.model.js';
 import { recordAuthEvent } from './authEvent.model.js';
+import { latestPending, openAgain } from './pendingSignup.model.js';
 
 const BCRYPT_ROUNDS = 12;
 const RESET_MINUTES = 30;
@@ -25,8 +25,6 @@ const refreshExpiry = () => new Date(Date.now() + env.refreshTokenDays * 24 * 60
 
 export const hashPassword = (password) => bcrypt.hash(password, BCRYPT_ROUNDS);
 const NOBODYS_HASH = bcrypt.hashSync('nobody has this password', BCRYPT_ROUNDS);
-const emailTaken = () =>
-  ApiError.conflict('An account with this email already exists', 'EMAIL_TAKEN');
 
 /** Logs out every device of someone, at once. */
 export async function endAllSessions(userId) {
@@ -34,42 +32,18 @@ export async function endAllSessions(userId) {
   disconnectUser(userId);
 }
 
-/** `meta` is { ip, userAgent } from the request, used for sessions and the activity record. */
-export async function signup({ name, email, password, upiId }, meta = {}) {
-  const existing = await User.exists({ email });
-  if (existing) throw emailTaken();
-
-  const now = new Date();
-  const user = await User.create({
-    name,
-    email,
-    passwordHash: await hashPassword(password),
-    upiId: upiId || undefined,
-    lastLoginAt: now,
-    lastActiveAt: now,
-  }).catch((err) => {
-    throw err.code === 11000 ? emailTaken() : err; // tapped twice at the same moment
-  });
-  const tokens = await createSession(user._id, meta.userAgent);
-  await recordAuthEvent('signup', { user: user._id, email }, meta);
-  sendWelcomeEmail(user); // not awaited: signup never waits for, or fails because of, email
-  return { user, tokens };
-}
-
-/** Fire-and-forget welcome email. Errors are only logged. */
-function sendWelcomeEmail(user) {
-  const email = welcomeEmail({ name: user.name, appUrl: env.clientUrl });
-  sendMail({ to: user.email, ...email }).catch((err) => {
-    // In the SES sandbox this happens for any address not verified in SES.
-    logger.error({ err: err.message, email: user.email, mailMode }, 'Could not send welcome email');
-  });
-}
-
+/**
+ * `meta` is { ip, userAgent } from the request, used for sessions and the activity record.
+ * Someone who still has to type their signup code gets `signupToken` instead of a login.
+ */
 export async function login({ email, password }, meta = {}) {
   const user = await User.findOne({ email, isDeleted: false }).select('+passwordHash');
   // Same error for "no such user" and "wrong password" so emails can't be probed.
   // It also takes as long, so the time can't tell either.
-  const matches = await bcrypt.compare(password, user?.passwordHash ?? NOBODYS_HASH);
+  const pending = user ? null : await latestPending(email);
+  const { passwordHash } = user ?? pending ?? { passwordHash: NOBODYS_HASH };
+  const matches = await bcrypt.compare(password, passwordHash);
+  if (pending && matches) return { signupToken: await openAgain(pending) };
   if (!user || !matches) {
     await recordAuthEvent('login_failed', { user: user?._id, email }, meta);
     throw ApiError.unauthorized('Email or password is incorrect.', 'INVALID_CREDENTIALS');

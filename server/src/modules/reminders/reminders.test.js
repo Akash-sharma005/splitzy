@@ -8,6 +8,7 @@ import { Group } from '../groups/group.model.js';
 import { JobRun } from '../jobs/jobRun.model.js';
 import { Notification } from '../notifications/notification.model.js';
 import { findDues } from './weeklyReminders.js';
+import { signUpWith } from '../../test/signup.js';
 
 const app = createApp();
 const API = '/api/v1';
@@ -18,10 +19,11 @@ afterAll(stopTestDb);
 
 async function signUp(name) {
   const agent = request.agent(app);
-  const res = await agent
-    .post(`${API}/auth/signup`)
-    .send({ name, email: `${name.toLowerCase()}@example.com`, password: 'correct-horse' })
-    .expect(201);
+  const res = await signUpWith(agent, {
+    name,
+    email: `${name.toLowerCase()}@example.com`,
+    password: 'correct-horse',
+  });
   return { agent, id: res.body.data.user.id, name };
 }
 

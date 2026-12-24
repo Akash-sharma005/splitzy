@@ -22,7 +22,8 @@ export function ExpenseDetail({ groupId, expense, people, myId, canChange, onDel
           {rupees(expense.amountPaise)}
         </strong>
         <span>
-          {nameOf(expense.paidBy, myId)} paid, {/^\d/.test(day) ? `on ${day}` : day.toLowerCase()}
+          {nameOf(expense.paidBy, myId, people)} paid,{' '}
+          {/^\d/.test(day) ? `on ${day}` : day.toLowerCase()}
         </span>
       </div>
       <ul className="ex-shares">
@@ -34,7 +35,7 @@ export function ExpenseDetail({ groupId, expense, people, myId, canChange, onDel
                 start={people.findIndex((p) => p.id === s.user.id)}
                 size={40}
               />
-              <b>{nameOf(s.user, myId)}</b>
+              <b>{nameOf(s.user, myId, people)}</b>
             </span>
             <strong>{rupees(s.amountPaise)}</strong>
           </li>

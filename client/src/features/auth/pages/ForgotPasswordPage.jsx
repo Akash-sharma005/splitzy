@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { FormAlert, SubmitButton, TextField } from '../components/Fields.jsx';
 import FormArt from '../components/FormArt.jsx';
+import ResendButton from '../components/ResendButton.jsx';
 import StatusIcon from '../components/StatusIcon.jsx';
 import { useForgotPassword } from '../hooks.js';
 import { authErrorMessage } from '../lib/errors.js';
 
-const RESEND_SECONDS = 30;
 const schema = z.object({
   email: z.string().trim().min(1, 'Enter your email').email('Enter a valid email'),
 });
@@ -68,13 +68,6 @@ export default function ForgotPasswordPage() {
 
 /** Shown after sending: same words whether or not the email has an account. */
 function CheckEmail({ email, busy, onResend }) {
-  const [left, setLeft] = useState(RESEND_SECONDS);
-  useEffect(() => {
-    if (left <= 0) return undefined;
-    const id = setTimeout(() => setLeft((n) => n - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left]);
-
   return (
     <div className="text-center" aria-live="polite">
       <StatusIcon name="mail" tone="mint" className="mx-auto" />
@@ -85,17 +78,7 @@ function CheckEmail({ email, busy, onResend }) {
         If an account exists for <b className="font-semibold text-[#161c26]">{email}</b>, a reset
         link is on its way. It works for 30 minutes. Check your spam folder too.
       </p>
-      <button
-        type="button"
-        disabled={left > 0 || busy}
-        onClick={() => {
-          onResend();
-          setLeft(RESEND_SECONDS);
-        }}
-        className="mt-7 h-12 w-full rounded-full border border-[#e2e6ee] bg-white text-[15px] font-semibold text-[#161c26] transition-colors enabled:hover:border-[#2557d6] enabled:hover:text-[#2557d6] disabled:cursor-not-allowed disabled:text-[#98a1b3]"
-      >
-        {left > 0 ? `Resend link in ${left}s` : busy ? 'Sending…' : 'Resend link'}
-      </button>
+      <ResendButton label="Resend link" busy={busy} onResend={onResend} className="mt-7" />
       <Link
         to="/login"
         className="mt-4 inline-block text-[14px] font-semibold text-[#2557d6] hover:underline"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { balanceTilt } from './balanceTilt.js';
-import { firstName, greetingFor } from './greeting.js';
+import { greetingFor } from './greeting.js';
 
 describe('greetingFor', () => {
   it('changes at 5, 12 and 17', () => {
@@ -13,14 +13,6 @@ describe('greetingFor', () => {
       'Good evening',
       'Good evening',
     ]);
-  });
-});
-
-describe('firstName', () => {
-  it('uses the first word, or a friendly fallback', () => {
-    expect(firstName('  Priya  Nair ')).toBe('Priya');
-    expect(firstName('')).toBe('there');
-    expect(firstName(undefined)).toBe('there');
   });
 });
 

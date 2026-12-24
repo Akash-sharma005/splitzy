@@ -4,6 +4,7 @@ import { startTestDb, stopTestDb, clearTestDb } from '../../test/db.js';
 import { User } from '../users/user.model.js';
 import { AuthEvent } from './authEvent.model.js';
 import { Session } from './session.model.js';
+import { hasAccount, signUpWith } from '../../test/signup.js';
 import * as authService from './auth.service.js';
 
 const app = createApp();
@@ -17,7 +18,7 @@ const cookieNames = (res) => (res.headers['set-cookie'] || []).map((c) => c.spli
 
 describe('auth', () => {
   test('signup sets httpOnly cookies and never returns the password hash', async () => {
-    const res = await request(app).post('/api/v1/auth/signup').send(user).expect(201);
+    const res = await hasAccount(user);
     expect(res.body.data.user.email).toBe(user.email);
     expect(res.body.data.user.passwordHash).toBeUndefined();
     expect(cookieNames(res)).toEqual(expect.arrayContaining(['access_token', 'refresh_token']));
@@ -25,7 +26,7 @@ describe('auth', () => {
   });
 
   test('duplicate email → 409', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user).expect(201);
+    await hasAccount(user);
     const res = await request(app).post('/api/v1/auth/signup').send(user).expect(409);
     expect(res.body.error.code).toBe('EMAIL_TAKEN');
   });
@@ -36,7 +37,7 @@ describe('auth', () => {
   });
 
   test('login → me → refresh → logout', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user);
+    await hasAccount(user);
     const agent = request.agent(app);
 
     await agent
@@ -63,10 +64,7 @@ describe('auth', () => {
 
 describe('signup extras and activity', () => {
   test('signup saves an optional UPI ID and rejects a bad one', async () => {
-    const res = await request(app)
-      .post('/api/v1/auth/signup')
-      .send({ ...user, upiId: 'asha@okaxis' })
-      .expect(201);
+    const res = await hasAccount({ ...user, upiId: 'asha@okaxis' });
     expect(res.body.data.user.upiId).toBe('asha@okaxis');
 
     const bad = await request(app)
@@ -79,7 +77,7 @@ describe('signup extras and activity', () => {
   });
 
   test('wrong password uses the friendly message', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user);
+    await hasAccount(user);
     const res = await request(app)
       .post('/api/v1/auth/login')
       .send({ email: user.email, password: 'nope-nope' })
@@ -92,7 +90,7 @@ describe('signup extras and activity', () => {
 
   test('records signup, failed login, login, logout and last seen times', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/v1/auth/signup').send(user).expect(201);
+    await signUpWith(agent, user);
     await agent.post('/api/v1/auth/login').send({ email: user.email, password: 'bad-pass' });
     await agent
       .post('/api/v1/auth/login')
@@ -123,7 +121,7 @@ describe('forgot and reset password', () => {
     request(app).post('/api/v1/auth/reset-password').send({ token, newPassword });
 
   test('same answer for known and unknown emails', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user);
+    await hasAccount(user);
     const known = await forgot(user.email).expect(200);
     const unknown = await forgot('nobody@example.com').expect(200);
     expect(known.body).toEqual(unknown.body);
@@ -132,7 +130,7 @@ describe('forgot and reset password', () => {
 
   test('reset works once, logs out every device, and the new password logs in', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/v1/auth/signup').send(user).expect(201);
+    await signUpWith(agent, user);
     const token = await authService.forgotPassword({ email: user.email });
 
     const stored = await User.findOne({ email: user.email })
@@ -162,7 +160,7 @@ describe('forgot and reset password', () => {
   });
 
   test('expired or made-up links are refused', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user);
+    await hasAccount(user);
     const token = await authService.forgotPassword({ email: user.email });
     await User.updateOne({ email: user.email }, { resetExpiresAt: new Date(Date.now() - 1000) });
     expect((await reset(token).expect(400)).body.error.code).toBe('RESET_TOKEN_INVALID');
@@ -175,7 +173,7 @@ describe('forgot and reset password', () => {
   });
 
   test('a new link replaces the old one', async () => {
-    await request(app).post('/api/v1/auth/signup').send(user);
+    await hasAccount(user);
     const first = await authService.forgotPassword({ email: user.email });
     const second = await authService.forgotPassword({ email: user.email });
     await reset(first).expect(400);
@@ -186,7 +184,7 @@ describe('forgot and reset password', () => {
 describe('group membership guard', () => {
   test("non-member gets 404 for someone else's group", async () => {
     const agent = request.agent(app);
-    await agent.post('/api/v1/auth/signup').send(user).expect(201);
+    await signUpWith(agent, user);
     await agent.get('/api/v1/groups/64b7f0000000000000000000/expenses').expect(404);
   });
 });

@@ -28,9 +28,24 @@ async function buildTransport() {
       },
       maxAttempts: 2,
     });
+    // Nodemailer only writes the email here. We hand it to Amazon ourselves, with the same request
+    // as always: Nodemailer's own SES sending needs another AWS package.
+    const writer = nodemailer.createTransport({ streamTransport: true, buffer: true });
     return {
       mode: 'ses',
-      transport: nodemailer.createTransport({ SES: { ses, aws: { SendRawEmailCommand } } }),
+      transport: {
+        async sendMail(email) {
+          const { message, envelope } = await writer.sendMail(email);
+          const { MessageId } = await ses.send(
+            new SendRawEmailCommand({
+              Source: envelope.from,
+              Destinations: envelope.to,
+              RawMessage: { Data: message },
+            }),
+          );
+          return { envelope, messageId: MessageId };
+        },
+      },
     };
   }
 

@@ -8,10 +8,10 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Sky } from '../../../components/three/Sky.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { rupees } from '../../../lib/money.js';
+import { newId } from '../../../lib/newId.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Confetti from '../../auth/components/Confetti.jsx';
 import { authErrorMessage, fieldErrors } from '../../auth/lib/errors.js';
-import { firstName } from '../../dashboard/lib/greeting.js';
 import { useSimplifiedBalances } from '../../balances/hooks.js';
 import { useFriends } from '../../friends/hooks.js';
 import { MY_COLOR, friendColors } from '../../friends/lib/friends.js';
@@ -72,7 +72,7 @@ export function SettleDialog() {
     setWatching(null);
     if (groupId) navigate(pathname, { replace: true });
   };
-  const name = firstName(other?.name);
+  const name = other?.name ?? ''; // whole, so nobody pays the wrong Rahul
   const meFace = { name: 'You', color: MY_COLOR };
   // A part payment leaves something open.
   const left = money?.transfers.find((t) => t.from.id === last?.from.id && t.to.id === last?.to.id);
@@ -154,6 +154,7 @@ function Pay({ info, name, groupId, wide }) {
   const [way, setWay] = useState(info.upiId ? 'upi' : 'cash');
   const [rupee, setRupee] = useState(String(info.amountPaise / 100));
   const [copied, setCopied] = useState(false);
+  const [paymentId] = useState(newId); // the same when sending is tried again
   const send = useSendPayment(groupId);
   const paise = Math.round(Number(rupee) * 100) || 0;
   const wrong = paise <= 0 || paise > info.amountPaise;
@@ -305,7 +306,7 @@ function Pay({ info, name, groupId, wide }) {
       <Button
         disabled={wrong || (way === 'upi' && !info.upiId)}
         loading={send.isPending}
-        onClick={() => mutate({ to: info.to.id, amountPaise: paise, method: way })}
+        onClick={() => mutate({ id: paymentId, to: info.to.id, amountPaise: paise, method: way })}
       >
         I’ve paid {paise > 0 && rupees(paise)}
       </Button>

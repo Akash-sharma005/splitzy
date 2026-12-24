@@ -1,8 +1,11 @@
 import { env } from '../../config/env.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { ok, created } from '../../lib/respond.js';
-import { ACCESS_COOKIE, REFRESH_COOKIE } from '../../lib/tokens.js';
+import { ApiError } from '../../lib/ApiError.js';
+import { ACCESS_COOKIE, REFRESH_COOKIE, SIGNUP_COOKIE } from '../../lib/tokens.js';
 import * as authService from './auth.service.js';
+import { SIGNUP_HOURS, findPending } from './pendingSignup.model.js';
+import * as signupService from './signup.service.js';
 
 const baseCookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax' };
 // Refresh cookie is only ever sent to the auth endpoints.
@@ -23,14 +26,59 @@ function clearAuthCookies(res) {
   res.clearCookie(REFRESH_COOKIE, refreshCookie);
 }
 
+const setSignupCookie = (res, token) =>
+  res.cookie(SIGNUP_COOKIE, token, { ...refreshCookie, maxAge: SIGNUP_HOURS * 60 * 60 * 1000 });
+const clearSignupCookie = (res) => res.clearCookie(SIGNUP_COOKIE, refreshCookie);
+
 export const signup = asyncHandler(async (req, res) => {
-  const { user, tokens } = await authService.signup(req.body, requestMeta(req));
+  const { token, email, emailSent } = await signupService.startSignup(req.body);
+  setSignupCookie(res, token);
+  created(res, { email, emailSent });
+});
+
+/** Is this browser in the middle of a signup? So the code page survives a reload. */
+export const pendingSignup = asyncHandler(async (req, res) => {
+  const pending = await findPending(req.cookies[SIGNUP_COOKIE]);
+  ok(res, { email: pending?.email ?? null });
+});
+
+/** Before typing or resending a code: sets req.signup. */
+export const requireSignup = asyncHandler(async (req, res, next) => {
+  req.signup = await findPending(req.cookies[SIGNUP_COOKIE]);
+  if (!req.signup) {
+    clearSignupCookie(res);
+    throw ApiError.badRequest('Please sign up again.', undefined, 'SIGNUP_EXPIRED');
+  }
+  next();
+});
+
+export const resendCode = asyncHandler(async (req, res) => {
+  ok(res, await signupService.resendCode(req.signup));
+});
+
+export const verifySignup = asyncHandler(async (req, res) => {
+  const { user, tokens } = await signupService.finishSignup(
+    req.signup,
+    req.body.code,
+    requestMeta(req),
+  );
+  clearSignupCookie(res);
   setAuthCookies(res, tokens);
   created(res, { user });
 });
 
+/** "Use a different email". The signup itself goes away after a day. */
+export const cancelSignup = asyncHandler(async (_req, res) => {
+  clearSignupCookie(res);
+  ok(res, { cancelled: true });
+});
+
 export const login = asyncHandler(async (req, res) => {
-  const { user, tokens } = await authService.login(req.body, requestMeta(req));
+  const { user, tokens, signupToken } = await authService.login(req.body, requestMeta(req));
+  if (signupToken) {
+    setSignupCookie(res, signupToken);
+    throw new ApiError(403, 'EMAIL_NOT_VERIFIED', 'Confirm your email to log in.');
+  }
   setAuthCookies(res, tokens);
   ok(res, { user });
 });

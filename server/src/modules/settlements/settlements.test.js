@@ -6,6 +6,7 @@ import { ActivityLog } from '../activity/activityLog.model.js';
 import { Group } from '../groups/group.model.js';
 import { Notification } from '../notifications/notification.model.js';
 import { Settlement } from './settlement.model.js';
+import { signUpWith } from '../../test/signup.js';
 
 const app = createApp();
 const API = '/api/v1';
@@ -19,10 +20,11 @@ afterAll(stopTestDb);
 
 async function signUp(name) {
   const agent = request.agent(app);
-  const res = await agent
-    .post(`${API}/auth/signup`)
-    .send({ name, email: `${name.toLowerCase()}@example.com`, password: 'correct-horse' })
-    .expect(201);
+  const res = await signUpWith(agent, {
+    name,
+    email: `${name.toLowerCase()}@example.com`,
+    password: 'correct-horse',
+  });
   return { agent, id: res.body.data.user.id, name };
 }
 

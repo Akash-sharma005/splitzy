@@ -1,11 +1,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignup } from '../hooks.js';
-import { useAuthFx } from '../lib/authFx.js';
 import { authErrorMessage, fieldErrors } from '../lib/errors.js';
-import { safeRedirect } from '../lib/redirect.js';
 import { FormAlert, PasswordField, SubmitButton, TextField } from './Fields.jsx';
 import StrengthMeter from './StrengthMeter.jsx';
 
@@ -22,11 +19,11 @@ const schema = z.object({
     .refine((v) => v === '' || UPI.test(v), 'Enter a valid UPI ID, like name@okaxis'),
 });
 
-export function SignupForm() {
-  const fx = useAuthFx();
-  const signup = useSignup({ beforeEnter: () => fx.celebrate('signup') });
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
+const EMPTY = { name: '', email: '', password: '', upiId: '' };
+
+/** Step 1 of signing up. `draft` is what was typed before, for "Use a different email". */
+export function SignupForm({ draft = EMPTY, onDraft, notice }) {
+  const signup = useSignup();
   const {
     register,
     handleSubmit,
@@ -35,19 +32,18 @@ export function SignupForm() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', upiId: '' },
+    defaultValues: draft,
   });
 
-  const done = () => navigate(safeRedirect(params.get('redirect')), { replace: true });
-
-  const onSubmit = (values) =>
+  const onSubmit = (values) => {
+    onDraft?.(values);
     signup.mutate(values, {
-      onSuccess: done,
       onError: (err) =>
         Object.entries(fieldErrors(err)).forEach(([field, message]) =>
           setError(field, { message }),
         ),
     });
+  };
 
   const formError =
     signup.error && !Object.keys(fieldErrors(signup.error)).length
@@ -56,7 +52,7 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-[18px]">
-      <FormAlert>{formError}</FormAlert>
+      <FormAlert>{formError ?? (signup.isIdle ? notice : null)}</FormAlert>
       <TextField
         label="Full name"
         autoComplete="name"
@@ -92,7 +88,7 @@ export function SignupForm() {
         error={errors.upiId?.message}
         {...register('upiId')}
       />
-      <SubmitButton busy={signup.isPending} busyText="Creating your account…">
+      <SubmitButton busy={signup.isPending} busyText="Sending your code…">
         Create account
       </SubmitButton>
       <p className="text-center text-[12px] leading-relaxed text-[#5c667a]">

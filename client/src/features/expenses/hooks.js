@@ -37,10 +37,9 @@ function useExpenseChange(groupId, mutationFn) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: (expense) => {
-      qc.setQueryData(qk.expense(groupId, expense.id), expense);
-      AFTER_EXPENSE.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
-    },
+    onSuccess: (expense) => qc.setQueryData(qk.expense(groupId, expense.id), expense),
+    // Also after an error: when only the answer got lost, the change is there.
+    onSettled: () => AFTER_EXPENSE.forEach((queryKey) => qc.invalidateQueries({ queryKey })),
   });
 }
 

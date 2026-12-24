@@ -1,12 +1,17 @@
+import { randomBytes } from 'node:crypto';
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { calculateGroupBalances } from '../modules/balances/balances.service.js';
 import { Group } from '../modules/groups/group.model.js';
+import { MAX_GROUP_MEMBERS } from '@splitzy/shared';
+import { Notification } from '../modules/notifications/notification.model.js';
 import { Settlement } from '../modules/settlements/settlement.model.js';
 import { Expense } from '../modules/expenses/expense.model.js';
 import { User } from '../modules/users/user.model.js';
 import { forgotPassword } from '../modules/auth/auth.service.js';
 import { startTestDb, stopTestDb, clearTestDb } from './db.js';
-import { API, app, read, signUp, trip } from './helpers.js';
+import { API, app, jpeg, read, signUp, trip } from './helpers.js';
+import { codeFrom, hasAccount } from './signup.js';
 
 // What someone with bad intentions, or two people tapping at the same moment, could try.
 
@@ -65,10 +70,7 @@ describe('a login that has ended', () => {
 
 describe('emails and passwords', () => {
   test('an address with a dash at Yahoo keeps its dash, so it stays that person’s', async () => {
-    await request(app)
-      .post(`${API}/auth/signup`)
-      .send({ name: 'A', email: 'asha-work@yahoo.com', password: 'correct-horse' })
-      .expect(201);
+    await hasAccount({ name: 'A', email: 'asha-work@yahoo.com', password: 'correct-horse' });
     expect((await User.findOne().lean()).email).toBe('asha-work@yahoo.com');
   });
 
@@ -89,11 +91,20 @@ describe('emails and passwords', () => {
   });
 
   test('signing up twice at the same moment makes one account and a clear message', async () => {
-    const go = () =>
+    const started = await Promise.all(
+      [1, 2, 3].map(() =>
+        request(app)
+          .post(`${API}/auth/signup`)
+          .send({ name: 'A', email: 'same@example.com', password: 'correct-horse' })
+          .expect(201),
+      ),
+    );
+    const go = async (res) =>
       request(app)
-        .post(`${API}/auth/signup`)
-        .send({ name: 'A', email: 'same@example.com', password: 'correct-horse' });
-    const all = await Promise.all([go(), go(), go()]);
+        .post(`${API}/auth/signup/verify`)
+        .set('Cookie', res.headers['set-cookie'])
+        .send({ code: await codeFrom(res) });
+    const all = await Promise.all(started.map(go));
     expect(all.map((r) => r.status).sort()).toEqual([201, 409, 409]);
     expect(all.filter((r) => r.status === 409).map((r) => r.body.error.code)).toEqual([
       'EMAIL_TAKEN',
@@ -418,7 +429,22 @@ describe('strange input', () => {
     await put(Buffer.alloc(400 * 1024, 0xff)).expect(400);
     await put(Buffer.from([0xff, 0xd8, 0xff, 0xe0]), 'other').expect(400);
     await u.agent.put(`${API}/users/me/photo`).expect(400);
-    const ok = await put(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1])).expect(200);
+    // A small file that says it is 60,000 pixels wide would fill the memory of friends' phones.
+    for (const [w, h] of [
+      [60000, 60000],
+      [1025, 10],
+      [0, 320],
+    ]) {
+      await put(jpeg(w, h)).expect(400);
+    }
+    for (const broken of [jpeg(320, 320).subarray(0, 22), Buffer.from([0xff, 0xd8, 0xff, 0xe0])]) {
+      await put(broken).expect(400);
+    }
+    for (let i = 0; i < 100; i++) {
+      const noise = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), randomBytes(i)]);
+      expect((await put(noise)).status).toBeLessThan(500);
+    }
+    const ok = await put(jpeg(320, 320)).expect(200);
     const res = await request(app).get(ok.body.data.user.avatarUrl).expect(200);
     expect(res.headers['content-type']).toMatch(/image\/jpeg/);
     expect(res.headers['x-content-type-options']).toBe('nosniff');
@@ -548,5 +574,112 @@ describe('money of someone who left', () => {
       .expect(200);
     const net = await calculateGroupBalances((await Group.findById(id))._id);
     expect(net[priya.id]).toBe(0);
+  });
+});
+
+describe('a second look', () => {
+  test('a form on another website can’t do anything in someone’s name', async () => {
+    const { akash, id, url, body } = await trip();
+    const text = JSON.stringify(body(akash, 100, [akash]));
+    for (const type of ['text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data']) {
+      const res = await akash.agent.post(`${url}/expenses`).set('Content-Type', type).send(text);
+      expect([type, res.status]).toEqual([type, 400]);
+    }
+    expect(await Expense.countDocuments({ group: id })).toBe(0);
+    // And the browser doesn't send the login along with it in the first place.
+    expect(akash.cookies.every((c) => /HttpOnly/.test(c) && /SameSite=Lax/.test(c))).toBe(true);
+    await akash.agent.get(`${url}/leave`).expect(404); // nothing changes by opening a link
+  });
+
+  test('hidden fields can’t change what I am allowed to do', async () => {
+    const { akash, priya, url } = await trip();
+    const send = (path, text) =>
+      priya.agent.post(path).set('Content-Type', 'application/json').send(text);
+    await send(`${API}/groups`, '{"name":"x","__proto__":{"role":"admin"}}').expect(201);
+    await send(`${API}/groups`, '{"name":"x","constructor":{"prototype":{"role":"admin"}}}');
+    expect({}.role).toBeUndefined();
+    await priya.agent.patch(url).send({ name: 'Mine now' }).expect(403);
+    await priya.agent.post(url).set('X-HTTP-Method-Override', 'DELETE').expect(404);
+    const made = await akash.agent
+      .post(`${API}/groups`)
+      .send({ name: 'x', createdBy: priya.id, members: [{ user: priya.id }], isArchived: true })
+      .expect(201);
+    expect(made.body.data).toMatchObject({ isArchived: false, members: [{ id: akash.id }] });
+    const e = await akash.agent
+      .post(`${url}/expenses`)
+      .send({
+        description: 'Tea',
+        amountPaise: 100,
+        paidBy: akash.id,
+        splitType: 'equal',
+        splits: [{ user: akash.id }],
+        createdBy: priya.id,
+        isDeleted: true,
+        version: 99,
+      })
+      .expect(201);
+    expect(e.body.data).toMatchObject({
+      createdBy: { id: akash.id },
+      isDeleted: false,
+      version: 1,
+    });
+  });
+
+  test('a payment can’t be made to look answered, or be sent for someone else', async () => {
+    const { akash, priya, url, spend } = await trip();
+    await spend(akash, 1000, [priya]);
+    const res = await priya.agent
+      .post(`${url}/settlements`)
+      .send({ to: akash.id, amountPaise: 10, status: 'confirmed', from: akash.id })
+      .expect(201);
+    expect(res.body.data).toMatchObject({ status: 'pending', from: { id: priya.id } });
+  });
+
+  test('nobody can read or tick off someone else’s notes', async () => {
+    const { akash, mallory } = await trip();
+    const [note] = await Notification.find({ user: akash.id }).lean();
+    await mallory.agent.patch(`${API}/notifications/${note._id}/read`).expect(404);
+    expect((await read(mallory, '/notifications')).items).toEqual([]);
+  });
+
+  test('the last place in a group goes to one person', async () => {
+    const { mallory, id, token } = await trip();
+    const late = await signUp('Late');
+    const fill = Array.from({ length: MAX_GROUP_MEMBERS - 4 }, () => ({
+      user: new mongoose.Types.ObjectId(),
+    }));
+    await Group.updateOne({ _id: id }, { $push: { members: { $each: fill } } });
+    const res = await Promise.all(
+      [mallory, late].map((u) => u.agent.post(`${API}/invites/${token}/join`).then((r) => r)),
+    );
+    expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+  });
+
+  test('an admin who left comes back as a member', async () => {
+    const { akash, url, token } = await trip();
+    await akash.agent.post(`${url}/leave`).expect(200);
+    await akash.agent.post(`${API}/invites/${token}/join`).expect(200);
+    expect((await read(akash, url.slice(API.length))).myRole).toBe('member');
+  });
+
+  test('very long or deep text is refused quickly', async () => {
+    const { akash, url, body } = await trip();
+    const long = 'a'.repeat(90_000);
+    const deep = `{"name":${'['.repeat(40_000)}${']'.repeat(40_000)}}`;
+    const started = Date.now();
+    const answers = [
+      await request(app)
+        .post(`${API}/auth/login`)
+        .send({ email: `${long}@x.com`, password: 'x' }),
+      await request(app)
+        .post(`${API}/auth/login`)
+        .send({ email: '@'.repeat(90_000), password: 'x' }),
+      await akash.agent.patch(`${API}/users/me`).send({ upiId: `${long}@` }),
+      await akash.agent.patch(`${API}/users/me`).send({ upiId: `a@${long}` }),
+      await akash.agent.post(`${url}/expenses`).send({ ...body(akash, 1, [akash]), date: long }),
+      await akash.agent.post(`${API}/groups`).set('Content-Type', 'application/json').send(deep),
+    ];
+    expect(answers.every((r) => r.status >= 400 && r.status < 500)).toBe(true);
+    expect(Date.now() - started).toBeLessThan(3000);
   });
 });

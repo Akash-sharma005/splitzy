@@ -38,8 +38,18 @@ function perDay(rows, month) {
   return days;
 }
 
-const myGroups = (userId) =>
-  Group.find(activeGroupsOf(userId)).populate('members.user', 'name').lean();
+/**
+ * My groups by id, with the names in them, and what `find` gets for those groups. Both are asked
+ * for together: the database is far from the server, so every step less is felt.
+ */
+async function withMyGroups(userId, find) {
+  const groups = await Group.find(activeGroupsOf(userId)).lean();
+  const [found] = await Promise.all([
+    find(groups.map((g) => g._id)),
+    Group.populate(groups, { path: 'members.user', select: 'name', options: { lean: true } }),
+  ]);
+  return { found, byId: new Map(groups.map((g) => [String(g._id), g])) };
+}
 const toGroup = (group, userId) => ({
   id: group._id,
   name: groupNameFor(group, userId),
@@ -50,29 +60,29 @@ const toGroup = (group, userId) => ({
 export async function getMyMonthlyInsights(userId, month) {
   const before = shiftMonth(month, -1);
   const me = new mongoose.Types.ObjectId(String(userId));
-  const groups = await myGroups(userId);
-  const found = await Expense.aggregate([
-    {
-      $match: {
-        group: { $in: groups.map((g) => g._id) },
-        isDeleted: false,
-        date: { $gte: startOf(before), $lt: startOf(shiftMonth(month, 1)) },
-        'splits.user': me,
+  const { found, byId } = await withMyGroups(userId, (groupIds) =>
+    Expense.aggregate([
+      {
+        $match: {
+          group: { $in: groupIds },
+          isDeleted: false,
+          date: { $gte: startOf(before), $lt: startOf(shiftMonth(month, 1)) },
+          'splits.user': me,
+        },
       },
-    },
-    { $unwind: '$splits' },
-    { $match: { 'splits.user': me } },
-    {
-      $group: {
-        _id: { day: dayOf, category: '$category', group: '$group' },
-        paise: { $sum: '$splits.amountPaise' },
+      { $unwind: '$splits' },
+      { $match: { 'splits.user': me } },
+      {
+        $group: {
+          _id: { day: dayOf, category: '$category', group: '$group' },
+          paise: { $sum: '$splits.amountPaise' },
+        },
       },
-    },
-  ]);
+    ]),
+  );
   const rows = found.map(({ _id, paise }) => ({ ..._id, group: String(_id.group), paise }));
   const now = rows.filter((r) => r.day.startsWith(month));
   const last = rows.filter((r) => r.day.startsWith(before));
-  const byId = new Map(groups.map((g) => [String(g._id), g]));
 
   return {
     month,
@@ -89,18 +99,18 @@ export async function getMyMonthlyInsights(userId, month) {
 
 /** The expenses behind one category of my month, newest first, each with my share. */
 export async function getMyCategoryExpenses(userId, month, category) {
-  const groups = await myGroups(userId);
-  const byId = new Map(groups.map((g) => [String(g._id), g]));
-  const expenses = await Expense.find({
-    group: { $in: groups.map((g) => g._id) },
-    isDeleted: false,
-    date: { $gte: startOf(month), $lt: startOf(shiftMonth(month, 1)) },
-    category,
-    'splits.user': userId,
-  })
-    .sort({ date: -1, createdAt: -1, _id: -1 })
-    .lean();
-  return expenses.map((e) => ({
+  const { found, byId } = await withMyGroups(userId, (groupIds) =>
+    Expense.find({
+      group: { $in: groupIds },
+      isDeleted: false,
+      date: { $gte: startOf(month), $lt: startOf(shiftMonth(month, 1)) },
+      category,
+      'splits.user': userId,
+    })
+      .sort({ date: -1, createdAt: -1, _id: -1 })
+      .lean(),
+  );
+  return found.map((e) => ({
     id: e._id,
     description: e.description,
     date: e.date,
@@ -111,7 +121,7 @@ export async function getMyCategoryExpenses(userId, month, category) {
 
 /** Everything a group has spent since its first expense: on what, when, and who paid. */
 export async function getGroupInsights(group, userId) {
-  const found = await Expense.aggregate([
+  const spent = Expense.aggregate([
     { $match: { group: group._id, isDeleted: false } },
     {
       $group: {
@@ -137,6 +147,13 @@ export async function getGroupInsights(group, userId) {
       },
     },
   ]);
+  // Whoever paid is, or was, a member: people who left stay in the group's list.
+  const [found, people] = await Promise.all([
+    spent,
+    User.find({ _id: { $in: group.members.map((m) => m.user) } })
+      .select('name avatarUrl')
+      .lean(),
+  ]);
   const rows = found.map(({ _id, paise, mine }) => ({
     ..._id,
     payer: String(_id.payer),
@@ -148,9 +165,6 @@ export async function getGroupInsights(group, userId) {
   const paid = new Map(totals(rows, 'payer'));
   const active = group.members.filter((m) => m.status === MEMBER_STATUSES.ACTIVE);
   const ids = [...new Set([...paid.keys(), ...active.map((m) => String(m.user))])];
-  const people = await User.find({ _id: { $in: ids } })
-    .select('name avatarUrl')
-    .lean();
   const byId = new Map(people.map((p) => [String(p._id), p]));
 
   return {
