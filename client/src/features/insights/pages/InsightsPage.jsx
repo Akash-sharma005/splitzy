@@ -12,6 +12,7 @@ import { CategoryIcon } from '../../expenses/components/CategoryIcon.jsx';
 import { CATEGORY_INFO } from '../../expenses/lib/categories.js';
 import { dayLabel } from '../../expenses/lib/dates.js';
 import { Bar, CategoryBars } from '../components/CategoryBars.jsx';
+import { JarStill } from '../components/JarStill.jsx';
 import { SpendLine } from '../components/SpendLine.jsx';
 import { useCategoryExpenses, useInsightsAhead, useMyInsights } from '../hooks.js';
 import { runningTotal } from '../lib/chart.js';
@@ -66,6 +67,7 @@ export default function InsightsPage() {
         <Sky
           look="jars"
           scene={JarScene}
+          drawing={JarStill}
           parts={data.byCategory}
           hover={hover}
           wideX={0.225}
@@ -169,7 +171,15 @@ export default function InsightsPage() {
         onClose={() => category && setParams({ month }, { replace: true })}
         className="gr-modal in-modal"
         title={CATEGORY_INFO[category]?.label}
-        art={<Sky look="jars" scene={JarScene} parts={data.byCategory} only={category} />}
+        art={
+          <Sky
+            look="jars"
+            scene={JarScene}
+            drawing={JarStill}
+            parts={data.byCategory}
+            only={category}
+          />
+        }
       >
         {category && (
           <CategoryDetail

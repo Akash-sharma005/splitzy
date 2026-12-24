@@ -23,7 +23,11 @@ export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: (error) => onApiError(error, queryClient) }),
   mutationCache: new MutationCache({ onError: (error) => onApiError(error, queryClient) }),
   defaultOptions: {
+    // 'always': without internet, say so at once. The default waits silently until it is back.
+    mutations: { networkMode: 'always' },
     queries: {
+      networkMode: 'always',
+      refetchOnReconnect: true,
       staleTime: 30_000,
       retry: (failureCount, error) => error?.status >= 500 && failureCount < 2,
       refetchOnWindowFocus: true,

@@ -17,10 +17,11 @@ import '../../../styles/app.css';
 export default function JoinGroupPage() {
   const { token } = useParams();
   const invite = useInvitePreview(token);
-  const { isLoading } = useAuth();
+  const { isLoading, error, retry } = useAuth();
 
   let content;
-  if (invite.data && !isLoading) content = <Invite token={token} invite={invite.data} />;
+  if (error && !isLoading) content = <Problem error={error} retry={retry} />;
+  else if (invite.data && !isLoading) content = <Invite token={token} invite={invite.data} />;
   else if (invite.error) content = <Problem error={invite.error} retry={invite.refetch} />;
   else content = <p role="status">Opening your invite…</p>;
 

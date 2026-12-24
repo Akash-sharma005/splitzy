@@ -16,6 +16,13 @@ export function authErrorMessage(error) {
   return error.message || 'Something went wrong. Please try again.';
 }
 
+/**
+ * The error of a query, if there is nothing to show because of it. When only a refresh failed we
+ * still have `data`, so an open form stays as it is. A 404 means it is gone, or not yours any more.
+ */
+export const blockingError = ({ data, error }) =>
+  error && (data === undefined || error.status === 404) ? error : null;
+
 /** Server field errors ({ field, message }[]) → { field: message }. */
 export function fieldErrors(error) {
   const out = {};

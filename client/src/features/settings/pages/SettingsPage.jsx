@@ -9,6 +9,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useLogout } from '../../auth/hooks.js';
 import { authErrorMessage } from '../../auth/lib/errors.js';
+import { BadgeStill } from '../components/BadgeStill.jsx';
 import { Devices } from '../components/Devices.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
 import { PhotoEditor } from '../components/PhotoEditor.jsx';
@@ -47,6 +48,7 @@ export default function SettingsPage() {
       <section className="gr-banner pf-hero">
         <Sky
           scene={ProfileScene}
+          drawing={BadgeStill}
           look="badge"
           name={user.name}
           photoUrl={user.avatarUrl}
@@ -215,7 +217,9 @@ function IslandModal({ kind, edit, close, user, title, doneTitle, children }) {
       onClose={() => open && close()}
       className="gr-modal pf-modal"
       title={live && doneTitle ? doneTitle : title}
-      art={<Sky scene={ProfileScene} look="badge" name={user.name} {...scene} />}
+      art={
+        <Sky scene={ProfileScene} drawing={BadgeStill} look="badge" name={user.name} {...scene} />
+      }
     >
       {children(setLive, live)}
     </Modal>

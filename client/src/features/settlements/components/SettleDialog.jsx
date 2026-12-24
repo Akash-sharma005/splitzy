@@ -11,7 +11,7 @@ import { rupees } from '../../../lib/money.js';
 import { newId } from '../../../lib/newId.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Confetti from '../../auth/components/Confetti.jsx';
-import { authErrorMessage, fieldErrors } from '../../auth/lib/errors.js';
+import { authErrorMessage, blockingError, fieldErrors } from '../../auth/lib/errors.js';
 import { useSimplifiedBalances } from '../../balances/hooks.js';
 import { useFriends } from '../../friends/hooks.js';
 import { MY_COLOR, friendColors } from '../../friends/lib/friends.js';
@@ -40,8 +40,10 @@ export function SettleDialog() {
   const wide = useMediaQuery('(min-width: 860px)');
   const [groupId, id] = (params.get('pay') ?? params.get('got') ?? '').split('.');
   const paying = params.has('pay');
-  const { data: info, error: infoError } = usePayInfo(paying ? groupId : undefined, id);
-  const { data: all, error: listError } = useSettlements(groupId || undefined);
+  const infoQuery = usePayInfo(paying ? groupId : undefined, id);
+  const info = infoQuery.data;
+  const listQuery = useSettlements(groupId || undefined);
+  const all = listQuery.data;
   const { data: money } = useSimplifiedBalances(groupId || undefined);
   const { data: friends } = useFriends();
   const [watching, setWatching] = useState(null);
@@ -55,7 +57,7 @@ export function SettleDialog() {
   // An older payment that was confirmed long ago is not news: only the one I am waiting for is.
   if (last?.status === 'pending' && watching !== last.id) setWatching(last.id);
   const old = paying && last?.status === 'confirmed' && watching !== last.id;
-  const error = infoError ?? listError;
+  const error = blockingError(infoQuery) ?? blockingError(listQuery);
   const ready = Boolean(all && other);
   let stage =
     !last || old || last.id === again

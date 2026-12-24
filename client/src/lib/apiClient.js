@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 // Cookies carry the tokens (httpOnly). Nothing auth-related ever goes in localStorage.
-const client = axios.create({ baseURL: '/api/v1', withCredentials: true });
+// The server can need up to a minute to wake up. After that, say so instead of waiting forever.
+const client = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 75_000 });
 
 export class ApiError extends Error {
   constructor({ status, code, message, details }) {
@@ -52,8 +53,10 @@ client.interceptors.response.use(
       try {
         await refreshSession();
         return client(original);
-      } catch {
-        // fall through: refresh failed, user must log in again
+      } catch (problem) {
+        // 401: they must log in again. Anything else (no internet, a busy server) must not look
+        // like that: they are still logged in.
+        if (problem.status !== 401) throw problem;
       }
     }
 

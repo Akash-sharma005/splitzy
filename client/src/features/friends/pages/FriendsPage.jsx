@@ -142,6 +142,7 @@ function Friends({ list }) {
           <Sky
             scene={FriendsScene}
             look="table"
+            still={STILL}
             friends={figures.filter((f) => f.id === friendId)}
             layout={wide ? 'pair' : 'pairNarrow'}
           />

@@ -22,7 +22,7 @@ export function GroupIsland({ type, name, people = [], ...framing }) {
       {!ready && (
         <div className="gr-still">
           <img src={islandPicture(kind)} alt="" />
-          {!use3D && <b>{name}</b>}
+          {!use3D && name && <b>{name}</b>}
         </div>
       )}
       {use3D && (

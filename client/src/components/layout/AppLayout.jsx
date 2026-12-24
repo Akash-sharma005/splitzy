@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { useHideDevtools } from '../../app/devtoolsVisibility.js';
+import { useOnline } from '../../hooks/useOnline.js';
 import { ExpenseDialog } from '../../features/expenses/components/ExpenseDialog.jsx';
 import { GroupDialog } from '../../features/groups/components/GroupDialog.jsx';
 import { ManageDialog } from '../../features/groups/components/ManageDialog.jsx';
@@ -14,6 +15,7 @@ import '../../styles/app.css';
 export function AppLayout() {
   useHideDevtools(); // its button sits on top of your profile
   const { pathname } = useLocation();
+  const online = useOnline();
   // One friend opens on top of the Friends page, so that page must stay as it is.
   const page = pathname.startsWith('/app/friends') ? '/app/friends' : pathname;
   return (
@@ -21,6 +23,9 @@ export function AppLayout() {
       <Sidebar />
       <div className="sh-col">
         <Topbar />
+        <div role="status">
+          {!online && <p className="sh-offline">You’re offline. This may not be up to date.</p>}
+        </div>
         <main key={page} className="sh-main">
           <Outlet />
         </main>

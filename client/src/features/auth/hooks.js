@@ -4,6 +4,9 @@ import { qk } from '../../lib/queryKeys.js';
 import { authApi } from './api.js';
 import { tellOtherTabs } from './lib/tabs.js';
 
+/** No internet, or a server that is busy or waking up. Says nothing about being logged in. */
+const isPassing = ({ status }) => !status || status === 429 || status >= 500;
+
 /** Current user, or null when logged out (401 is not an error here). */
 export function useMe() {
   return useQuery({
@@ -14,7 +17,7 @@ export function useMe() {
         throw err;
       }),
     staleTime: 5 * 60_000,
-    retry: false,
+    retry: (failed, error) => isPassing(error) && failed < 2,
   });
 }
 

@@ -6,13 +6,18 @@ const AuthContext = createContext(null);
 
 /** Thin wrapper over useMe(): the server (via cookie) is the source of truth. */
 export function AuthProvider({ children }) {
-  const { data: user, isLoading } = useMe();
+  const { data: user, isLoading, error, refetch } = useMe();
   const myId = user?.id ?? null;
   useEffect(
     () => onOtherTab((id) => !isLoading && id !== myId && window.location.reload()),
     [isLoading, myId],
   );
-  const value = useMemo(() => ({ user: user ?? null, isLoading }), [user, isLoading]);
+  // `error`: we couldn't find out who this is, so don't treat them as logged out.
+  const unknown = user === undefined ? error : null;
+  const value = useMemo(
+    () => ({ user: user ?? null, isLoading, error: unknown, retry: refetch }),
+    [user, isLoading, unknown, refetch],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

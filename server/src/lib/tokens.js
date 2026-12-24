@@ -23,6 +23,18 @@ export function signRefreshToken(userId, sessionId) {
   });
 }
 
+/**
+ * The token that comes after `previous`. The same `previous` and `at` always give the same one, so
+ * it can be sent again when the answer got lost on the way.
+ */
+export function nextRefreshToken(userId, sessionId, previous, at) {
+  const jti = crypto.createHmac('sha256', env.jwtRefreshSecret).update(previous).digest('hex');
+  const iat = Math.floor(at.getTime() / 1000);
+  return jwt.sign({ sub: String(userId), sid: String(sessionId), jti, iat }, env.jwtRefreshSecret, {
+    expiresIn: `${env.refreshTokenDays}d`,
+  });
+}
+
 export function verifyRefreshToken(token) {
   return jwt.verify(token, env.jwtRefreshSecret);
 }

@@ -7,7 +7,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { rupees } from '../../../lib/money.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { authErrorMessage } from '../../auth/lib/errors.js';
+import { authErrorMessage, blockingError } from '../../auth/lib/errors.js';
 import { GroupIsland } from '../../groups/components/GroupIsland.jsx';
 import { useGroup, useGroups } from '../../groups/hooks.js';
 import { islandPicture } from '../../groups/lib/groupTypes.js';
@@ -35,7 +35,8 @@ export function ExpenseDialog() {
   const pageGroupId = useMatch('/app/groups/:groupId')?.params.groupId;
   const { user } = useAuth();
   const wide = useMediaQuery('(min-width: 860px)');
-  const { data: allGroups, error: groupsError } = useGroups();
+  const groupsQuery = useGroups();
+  const allGroups = groupsQuery.data;
   const groups = notArchived(allGroups); // the others take no new expenses
 
   const adding = params.has('add');
@@ -46,8 +47,10 @@ export function ExpenseDialog() {
   const here = pageArchived ? undefined : pageGroupId;
   const groupId = adding ? params.get('add') || here || onlyGroup : expenseId && pageGroupId;
 
-  const { data: group, error: groupError } = useGroup(groupId);
-  const { data: expense, error: expenseError, refetch } = useExpense(groupId, expenseId);
+  const groupQuery = useGroup(groupId);
+  const group = groupQuery.data;
+  const expenseQuery = useExpense(groupId, expenseId);
+  const { data: expense, refetch } = expenseQuery;
   const people = useMemo(() => (group ? peopleFor(group.members, expense) : []), [group, expense]);
 
   const [draft, setDraft] = useState(null);
@@ -84,7 +87,10 @@ export function ExpenseDialog() {
   };
   const clearToast = useCallback(() => setToast(null), []);
 
-  const error = groupError || expenseError || (!groupId && groupsError);
+  const error =
+    blockingError(groupQuery) ||
+    blockingError(expenseQuery) ||
+    (!groupId && blockingError(groupsQuery));
   const noGroups = adding && !groupId && groups?.length === 0;
   const choosing = adding && !groupId && groups?.length > 1;
   const view = error

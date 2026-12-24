@@ -17,46 +17,33 @@ All code lives on one GitHub branch: `main`.
 | 1   | Project scaffold | Done   | Before 17 Dec 2026 |
 | 2   | Homepage         | Done   | 18 Dec 2026        |
 | 3   | Signup and login | Done   | 20 Dec 2026        |
-| 4   | Emails with Amazon SES | In progress | – |
+| 4   | Emails with Amazon SES | Done | 24 Dec 2026 |
 | 5   | Deploy (Vercel + Render) | Done | 20 Dec 2026 |
-| 6   | App shell and dashboard | In progress | – |
-| 7   | Groups and invite link | In progress | – |
-| 8   | Expenses and who pays whom | In progress | – |
-| 9   | Dashboard expenses, Friends and Activity | In progress | – |
+| 6   | App shell and dashboard | Done | 24 Dec 2026 |
+| 7   | Groups and invite link | Done | 24 Dec 2026 |
+| 8   | Expenses and who pays whom | Done | 24 Dec 2026 |
+| 9   | Dashboard expenses, Friends and Activity | Done | 24 Dec 2026 |
 | 10  | Settle up | In progress | – |
 | 11  | Profile and settings | Done | 23 Dec 2026 |
-| 12  | Insights | In progress | – |
-| 13  | A different picture for each page | In progress | – |
-| 14  | Manage groups | In progress | – |
-| 15  | Reminders and budget alerts | In progress | – |
+| 12  | Insights | Done | 24 Dec 2026 |
+| 13  | A different picture for each page | Done | 24 Dec 2026 |
+| 14  | Manage groups | Done | 24 Dec 2026 |
+| 15  | Reminders and budget alerts | Done | 24 Dec 2026 |
 | 16  | Testing and security check | In progress | – |
 | 17  | Email verification at signup | In progress | – |
 
 ## Working on now
 
-- **4. Emails with Amazon SES:** Password reset emails now go out through Amazon SES
-  (tested 20 Dec 2026). AWS approved sending to anyone (22 Dec 2026). Reminder emails are built,
-  see 15.
-- **6. App shell and dashboard:** Built and tested. Akash is trying it on the live site.
-- **7. Groups and invite link:** Built, tested and pushed to main (22 Dec 2026). Akash is
-  trying it on the live site.
-- **8. Expenses and who pays whom:** Built and tested (22 Dec 2026). Akash approved
-  pushing it to main.
-- **9. Dashboard expenses, Friends and Activity:** Built, tested and live (22 Dec 2026). Akash
-  is trying it on the live site.
-- **10. Settle up:** Built and tested (22 Dec 2026). Akash approved pushing it to main. A real ₹1
-  payment on a phone still has to be tried.
-- **11. Profile and settings:** Done and live (23 Dec 2026). Akash tested it by hand.
-- **12. Insights:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
-- **13. A different picture for each page:** Built and tested. Akash approved pushing it to main
-  (24 Dec 2026).
-- **14. Manage groups:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
-- **15. Reminders and budget alerts:** Built and tested. Akash approved pushing it to main
-  (24 Dec 2026). The Monday email still needs its two GitHub secrets checked.
-- **16. Testing and security check:** First round pushed and tested live (24 Dec 2026). The second round
-  is built and tested on a copy. Real UPI, real emails and a real phone still have to be tried.
-- **17. Email verification at signup:** Built and tested on a copy (24 Dec 2026). Goes to main
-  together with the second round of 16.
+Features 1 to 9 and 11 to 15 are done: live, and tried on the live site on 24 Dec 2026 with test
+accounts (see 16). What is still open:
+
+- **10. Settle up:** Live and tested, except for a real ₹1 payment on a phone. Akash will try it.
+- **15. Reminders and budget alerts:** The Monday email sends for the first time on 28 Dec 2026, if
+  its two GitHub secrets are right.
+- **16. Testing and security check:** Two rounds are live (24 Dec 2026). The third one, going through
+  the app as a new user and with a bad connection, is described there.
+- **17. Email verification at signup:** Live since 24 Dec 2026 (`5a32191`). One real signup on the
+  live site still has to be tried.
 
 ## Next
 
@@ -490,7 +477,7 @@ design, plus the few server pieces login still lacks. Prompt 1 in the brief.
 
 ## 4. Emails with Amazon SES
 
-**Status:** In progress · **Started:** 20 Dec 2026
+**Status:** Done · **Started:** 20 Dec 2026 · **Finished:** 24 Dec 2026
 
 Splitzy sends real emails (first the password reset link) through Amazon SES.
 Settle-up reminders will use the same mailer later.
@@ -720,7 +707,7 @@ Put Splitzy online so it can be opened from any phone or laptop.
 
 ## 6. App shell and dashboard
 
-**Status:** In progress · **Started:** 22 Dec 2026
+**Status:** Done · **Started:** 22 Dec 2026 · **Finished:** 24 Dec 2026
 
 The frame around every page after login: menu, top bar and phone bottom bar.
 It follows `Splitzy-App.html`. The dashboard is a new design Akash picked: floating 3D islands.
@@ -818,7 +805,7 @@ It follows `Splitzy-App.html`. The dashboard is a new design Akash picked: float
 
 ## 7. Groups and invite link
 
-**Status:** In progress · **Started:** 22 Dec 2026
+**Status:** Done · **Started:** 22 Dec 2026 · **Finished:** 24 Dec 2026
 
 Create a group, share its link, and see friends join. Expenses and balances come later.
 
@@ -928,7 +915,7 @@ Akash picked the island design and said to build it (22 Dec 2026).
 
 ## 8. Expenses and who pays whom
 
-**Status:** In progress · **Started:** 22 Dec 2026
+**Status:** Done · **Started:** 22 Dec 2026 · **Finished:** 24 Dec 2026
 
 Add a shared expense to a group, split it, and see who pays whom.
 
@@ -1016,7 +1003,7 @@ Add a shared expense to a group, split it, and see who pays whom.
 
 ## 9. Dashboard expenses, Friends and Activity
 
-**Status:** In progress · **Started:** 22 Dec 2026
+**Status:** Done · **Started:** 22 Dec 2026 · **Finished:** 24 Dec 2026
 
 See your newest expenses on the dashboard, who owes who for each friend, and everything that
 happened in your groups. Akash asked for these three before settling up.
@@ -1277,7 +1264,7 @@ Change your photo, name, UPI ID and password, and see where you are logged in.
 
 ## 12. Insights
 
-**Status:** In progress · **Started:** 23 Dec 2026
+**Status:** Done · **Started:** 23 Dec 2026 · **Finished:** 24 Dec 2026
 
 See where your money goes each month, and what each group has spent together.
 
@@ -1360,7 +1347,7 @@ See where your money goes each month, and what each group has spent together.
 
 ## 13. A different picture for each page
 
-**Status:** In progress · **Started:** 23 Dec 2026
+**Status:** Done · **Started:** 23 Dec 2026 · **Finished:** 24 Dec 2026
 
 Every page had the same floating islands. Now each page has its own place, colours and shape.
 
@@ -1429,7 +1416,7 @@ Every page had the same floating islands. Now each page has its own place, colou
 
 ## 14. Manage groups
 
-**Status:** In progress · **Started:** 23 Dec 2026
+**Status:** Done · **Started:** 23 Dec 2026 · **Finished:** 24 Dec 2026
 
 Every group has a Manage button: change its name and trip budget, look after the members, archive
 it, leave it or delete it.
@@ -1501,7 +1488,7 @@ it, leave it or delete it.
 
 ## 15. Reminders and budget alerts
 
-**Status:** In progress · **Started:** 23 Dec 2026
+**Status:** Done · **Started:** 23 Dec 2026 · **Finished:** 24 Dec 2026
 
 Remind a friend who owes you, get one email a week about what you owe, and hear when a trip
 is running out of budget.
@@ -1604,7 +1591,8 @@ The attacks ran on a copy with its own database, never on the live site.
 - [x] Step 5 – Push to main and check the limits on the live site
 - [x] Step 6 – Try every feature on the live site, with test accounts
 - [x] Step 7 – Second round: fix what was left, and look for more
-- [ ] Step 8 – Push the second round to main
+- [x] Step 8 – Push the second round to main
+- [x] Step 9 – Go through the app as a new user, and with a bad connection
 
 ### Step log
 
@@ -1680,6 +1668,38 @@ Other
 - `server/src/test/money.test.js` does 150 random things with four people, three times. After every
   step the balances add up to ₹0, and nobody who left owes money. 18 more random runs found nothing.
 - Together with section 17: server 189, app 108, shared 30, and the browser tests pass.
+
+**Step 8: Live – 24 Dec 2026**
+
+- Pushed to main (`5a32191`). Vercel and Render both ran it two minutes later. Only the new
+  version, the server and the database were checked there: a full test needs a real signup code.
+
+**Step 9: As a new user, and with a bad connection – 24 Dec 2026**
+
+- Every button and link on every page and pop-up was pressed by a script, on a phone and a computer
+  size, for a new person and for one with groups. No dead buttons, blank pages or script errors.
+  Buttons that save, delete or log out are covered by the browser tests of each feature. Every form
+  was also sent empty and with wrong answers.
+- Found and fixed: with animations turned off (or data saver, or an old phone) there is no 3D, and
+  Insights, Profile and their pop-ups showed an empty coloured box, and so did the pop-up of a
+  friend. They now have a drawing (`JarStill.jsx`, `BadgeStill.jsx`) with your own jars and name. On
+  the login page the logo covered some words. All pages were looked at that way.
+
+A bad connection, found and fixed:
+
+- **Looked logged out:** if the server didn't answer when you opened the app, you saw the homepage as
+  if you were logged out. Now a page says that Splitzy can't be reached, with "Try again".
+- **Really logged out:** the app renews your login every 15 minutes. If that answer got lost, the next
+  try ended your login. The server now gives the same answer again for one minute
+  (`auth.service.js`). An older login token still ends the login, and no database field is new.
+- **Form gone:** without internet, saving waited silently. Now it says so at once, and what you typed
+  stays there. The same for the payment pop-up when you come back from your UPI app.
+- **Wrong words:** the dashboard asked for "your first group", and Notifications looked empty, when
+  they had only failed to load. Both now say so and have "Try again".
+- New: a line on top when you are offline, and a clear page when the app's files can't be loaded.
+- A request that gets no answer for 75 seconds now stops with a message.
+
+Tests now: server 191, app 109, shared 30, and the browser tests.
 
 ### Decisions
 

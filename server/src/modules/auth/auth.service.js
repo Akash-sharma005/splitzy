@@ -9,6 +9,7 @@ import {
   hashToken,
   randomToken,
   signAccessToken,
+  nextRefreshToken,
   signRefreshToken,
   verifyRefreshToken,
 } from '../../lib/tokens.js';
@@ -21,7 +22,10 @@ import { latestPending, openAgain } from './pendingSignup.model.js';
 
 const BCRYPT_ROUNDS = 12;
 const RESET_MINUTES = 30;
-const refreshExpiry = () => new Date(Date.now() + env.refreshTokenDays * 24 * 60 * 60 * 1000);
+const REFRESH_MS = env.refreshTokenDays * 24 * 60 * 60 * 1000;
+const refreshExpiry = () => new Date(Date.now() + REFRESH_MS);
+/** How long a used refresh token gets the same answer again. */
+const SAME_ANSWER_MS = 60_000;
 
 export const hashPassword = (password) => bcrypt.hash(password, BCRYPT_ROUNDS);
 const NOBODYS_HASH = bcrypt.hashSync('nobody has this password', BCRYPT_ROUNDS);
@@ -58,7 +62,11 @@ export async function login({ email, password }, meta = {}) {
   return { user, tokens };
 }
 
-/** Rotate: a used refresh token is replaced, so a stolen old one stops working. */
+/**
+ * Rotate: a used refresh token is replaced, so a stolen old one stops working. For one minute the
+ * token that was just replaced gets the same new one again: when the internet drops, the first
+ * answer may never have arrived, and that must not log anyone out.
+ */
 export async function refresh(refreshToken) {
   if (!refreshToken) throw ApiError.unauthorized();
   let payload;
@@ -68,21 +76,44 @@ export async function refresh(refreshToken) {
     throw ApiError.unauthorized('Session expired', 'REFRESH_INVALID');
   }
 
-  const session = await Session.findOne({ _id: payload.sid, user: payload.sub });
+  const { sub, sid } = payload;
+  const session = await Session.findOne({ _id: sid, user: sub });
+  const replaced = session && justReplaced(session, refreshToken);
+  if (replaced) return { accessToken: signAccessToken(sub, sid), refreshToken: replaced };
   if (!session || session.refreshTokenHash !== hashToken(refreshToken)) {
     // Token is valid but not the current one: possible reuse. Kill the session.
     if (session) await session.deleteOne();
     throw ApiError.unauthorized('Session expired', 'REFRESH_INVALID');
   }
 
-  const newRefresh = signRefreshToken(payload.sub, session._id);
-  session.refreshTokenHash = hashToken(newRefresh);
-  session.expiresAt = refreshExpiry();
-  await session.save();
+  const expiresAt = refreshExpiry();
+  const newRefresh = nextRefreshToken(sub, sid, refreshToken, startOf(expiresAt));
+  // Two requests at the same moment: only one replaces it, the other gets the same answer.
+  const { modifiedCount } = await Session.updateOne(
+    { _id: sid, refreshTokenHash: hashToken(refreshToken) },
+    { refreshTokenHash: hashToken(newRefresh), expiresAt },
+  );
+  if (!modifiedCount) {
+    const now = await Session.findById(sid);
+    const same = now && justReplaced(now, refreshToken);
+    if (!same) throw ApiError.unauthorized('Session expired', 'REFRESH_INVALID');
+    return { accessToken: signAccessToken(sub, sid), refreshToken: same };
+  }
   // The app refreshes about every 15 minutes while open, so this is a cheap "last seen".
-  await User.updateOne({ _id: payload.sub }, { lastActiveAt: new Date() });
+  await User.updateOne({ _id: sub }, { lastActiveAt: new Date() });
 
-  return { accessToken: signAccessToken(payload.sub, session._id), refreshToken: newRefresh };
+  return { accessToken: signAccessToken(sub, sid), refreshToken: newRefresh };
+}
+
+/** When a login that ends then was last refreshed. */
+const startOf = (expiresAt) => new Date(expiresAt.getTime() - REFRESH_MS);
+
+/** The current token, if it replaced `oldToken` less than a minute ago. */
+function justReplaced(session, oldToken) {
+  const at = startOf(session.expiresAt);
+  if (Date.now() - at.getTime() > SAME_ANSWER_MS) return null;
+  const token = nextRefreshToken(session.user, session._id, oldToken, at);
+  return hashToken(token) === session.refreshTokenHash ? token : null;
 }
 
 export async function logout(refreshToken, meta = {}) {

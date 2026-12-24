@@ -136,13 +136,10 @@ function ToastStack() {
 /** Shown when 3D is off (reduced motion, data saver, no WebGL): the logo coin, glowing. */
 function FlatCoin() {
   return (
-    <div
-      className="pointer-events-none absolute inset-0 grid place-items-center"
-      aria-hidden="true"
-    >
-      <div className="relative translate-x-[12%] translate-y-[8%]">
+    <div className="pointer-events-none absolute right-[8%] bottom-28" aria-hidden="true">
+      <div className="relative">
         <div className="absolute inset-[-40%] rounded-full bg-[#3d6dff]/30 blur-3xl" />
-        <SplitzyMark size={240} className="relative drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]" />
+        <SplitzyMark size={200} className="relative drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]" />
       </div>
     </div>
   );

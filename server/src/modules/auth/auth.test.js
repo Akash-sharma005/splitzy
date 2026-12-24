@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { startTestDb, stopTestDb, clearTestDb } from '../../test/db.js';
@@ -55,6 +56,49 @@ describe('auth', () => {
     await agent.post('/api/v1/auth/refresh').expect(200);
     await agent.post('/api/v1/auth/logout').expect(200);
     await agent.post('/api/v1/auth/refresh').expect(401);
+  });
+
+  test('a lost answer to a refresh does not log anyone out, an old token does', async () => {
+    const { headers } = await hasAccount(user).then(() =>
+      request(app)
+        .post('/api/v1/auth/login')
+        .send({ email: user.email, password: user.password })
+        .expect(200),
+    );
+    const tokenIn = (h) =>
+      h['set-cookie'].find((c) => c.startsWith('refresh_token=')).split(';')[0];
+    const refresh = (cookie) => request(app).post('/api/v1/auth/refresh').set('Cookie', cookie);
+    const first = tokenIn(headers);
+
+    // Two at the same moment, and once more: all get the same new token.
+    const answers = await Promise.all([refresh(first), refresh(first)]);
+    answers.push(await refresh(first));
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200]);
+    const [second, ...same] = answers.map((r) => tokenIn(r.headers));
+    expect(same).toEqual([second, second]);
+    expect(second).not.toBe(first);
+
+    // Once the new one is used, the first is worthless: it ends the login.
+    const third = tokenIn((await refresh(second).expect(200)).headers);
+    await refresh(first).expect(401);
+    await refresh(third).expect(401);
+  });
+
+  test('a used token stops working after a minute', async () => {
+    await hasAccount(user);
+    const { headers } = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: user.email, password: user.password });
+    const first = headers['set-cookie'].find((c) => c.startsWith('refresh_token=')).split(';')[0];
+    const refresh = () => request(app).post('/api/v1/auth/refresh').set('Cookie', first);
+    await refresh().expect(200);
+    const now = Date.now();
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(now + 61_000);
+    try {
+      await refresh().expect(401);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   test('protected route without cookie → 401', async () => {

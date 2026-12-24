@@ -38,6 +38,7 @@ export function SetupCard() {
   ];
   const done = steps.filter((s) => s.done).length;
 
+  if (!groups) return null; // not known yet
   // Nothing left to set up (but let the confetti finish first).
   if (done === steps.length && !party) return null;
 

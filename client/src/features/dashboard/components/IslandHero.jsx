@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { authErrorMessage } from '../../auth/lib/errors.js';
 import { useGroups } from '../../groups/hooks.js';
 import { TYPES } from '../../groups/lib/groupTypes.js';
 import { notArchived } from '../../groups/lib/manage.js';
@@ -24,7 +25,8 @@ const IslandScene = lazy(() => import('../three/IslandScene.jsx'));
  */
 export function IslandHero() {
   const { user } = useAuth();
-  const { data, isPending } = useGroups();
+  const { data, isPending, error, refetch } = useGroups();
+  const failed = error && !data; // then we don't know if there are groups
   const groups = useMemo(() => notArchived(data), [data]);
   const hasGroups = groups?.length > 0;
   const islands = useMemo(() => dashboardIslands(groups ?? [], TYPES), [groups]);
@@ -55,7 +57,7 @@ export function IslandHero() {
       className={`db-hero ${hasGroups && use3D ? 'has-groups' : ''}`}
       aria-labelledby="db-title"
     >
-      {isPending ? null : use3D ? (
+      {isPending || failed ? null : use3D ? (
         <ThreeBoundary>
           <Suspense fallback={null}>
             <div className={`db-scene ${ready ? 'ready' : ''}`}>
@@ -99,7 +101,9 @@ export function IslandHero() {
           {greetingFor(new Date().getHours())}, {firstName(user?.name)}
         </p>
         <h1 id="db-title">
-          {isPending ? null : hasGroups ? (
+          {isPending ? null : failed ? (
+            <>Your groups didn’t load</>
+          ) : hasGroups ? (
             <>
               Where to <em>next?</em>
             </>
@@ -109,6 +113,7 @@ export function IslandHero() {
             </>
           )}
         </h1>
+        {failed && <p role="alert">{authErrorMessage(error)}</p>}
       </div>
       {!use3D && hasGroups && (
         <div className="db-names">
@@ -122,10 +127,14 @@ export function IslandHero() {
         </div>
       )}
       <div className="db-cta">
-        <Button to="?new">
-          <Icon name="plus" size={20} />
-          {hasGroups ? 'New group' : 'Create your first group'}
-        </Button>
+        {failed ? (
+          <Button onClick={() => refetch()}>Try again</Button>
+        ) : (
+          <Button to="?new">
+            <Icon name="plus" size={20} />
+            {hasGroups || isPending ? 'New group' : 'Create your first group'}
+          </Button>
+        )}
         <Button variant="frost" onClick={() => setJoining(true)}>
           <Icon name="link" size={20} />
           Join with a link

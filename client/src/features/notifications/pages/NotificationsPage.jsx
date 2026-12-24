@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { Placeholder } from '../../../components/ui/Placeholder.jsx';
+import { authErrorMessage } from '../../auth/lib/errors.js';
 import { useMarkAllRead, useNotifications } from '../hooks.js';
 import { timeAgo } from '../lib.js';
 
@@ -25,7 +27,7 @@ const ICONS = {
 
 /** The latest news, newest first. Opening the page marks everything as read. */
 export default function NotificationsPage() {
-  const { data } = useNotifications();
+  const { data, error, refetch } = useNotifications();
   const { mutate: markAllRead, isIdle } = useMarkAllRead();
   const unread = data?.unreadCount ?? 0;
 
@@ -33,7 +35,16 @@ export default function NotificationsPage() {
     if (unread > 0 && isIdle) markAllRead();
   }, [unread, isIdle, markAllRead]);
 
-  if (!data?.items.length) {
+  if (!data && !error) return <p role="status">Loading your notifications…</p>;
+  if (!data) {
+    return (
+      <div className="gr-problem" role="alert">
+        <p>{authErrorMessage(error)}</p>
+        <Button onClick={() => refetch()}>Try again</Button>
+      </div>
+    );
+  }
+  if (!data.items.length) {
     return (
       <Placeholder
         title="Notifications"

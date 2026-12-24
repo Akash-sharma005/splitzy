@@ -25,15 +25,19 @@ import JoinGroupPage from '../features/groups/pages/JoinGroupPage.jsx';
 import InsightsPage from '../features/insights/pages/InsightsPage.jsx';
 import NotificationsPage from '../features/notifications/pages/NotificationsPage.jsx';
 import SettingsPage from '../features/settings/pages/SettingsPage.jsx';
+import CrashPage from './CrashPage.jsx';
+import NoConnection from './NoConnection.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
+import { PageLoading } from './PageLoading.jsx';
 
 // The homepage is lazy-loaded: its 3D and animation libraries are only downloaded on /.
 const LandingPage = lazy(() => import('../features/landing/pages/LandingPage.jsx'));
 
 /** Pages after login. Anyone logged out sees the homepage first, not the login form. */
 function ProtectedRoute() {
-  const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="page-loading">Loading…</div>;
+  const { user, isLoading, error, retry } = useAuth();
+  if (isLoading) return <PageLoading />;
+  if (error) return <NoConnection error={error} retry={retry} />;
   if (!user) return <Navigate to="/" replace />;
   return <Outlet />;
 }
@@ -50,7 +54,7 @@ function GuestRoute() {
   const redirect = params.get('redirect');
   const openedDirectly = key === 'default'; // React Router's key for the first page opened
 
-  if (isLoading) return null;
+  if (isLoading) return <PageLoading />;
   if (!user) {
     if (openedDirectly && isDashboardLink(redirect)) return <Navigate to="/" replace />;
     if (!wasGuest) setWasGuest(true);
@@ -71,11 +75,11 @@ function MovedTo({ to }) {
   return <Navigate to={(groupId ? `${to}/${groupId}` : to) + search} replace />;
 }
 
-export const router = createBrowserRouter([
+const pages = [
   {
     path: '/',
     element: (
-      <Suspense fallback={<div className="page-loading">Loading…</div>}>
+      <Suspense fallback={<PageLoading />}>
         <LandingPage />
       </Suspense>
     ),
@@ -129,4 +133,6 @@ export const router = createBrowserRouter([
   { path: '/insights', element: <MovedTo to="/app/insights" /> },
   { path: '/settings', element: <MovedTo to="/app/profile" /> },
   { path: '*', element: <Navigate to="/" replace /> },
-]);
+];
+
+export const router = createBrowserRouter([{ errorElement: <CrashPage />, children: pages }]);

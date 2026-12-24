@@ -89,7 +89,7 @@ export const refresh = asyncHandler(async (req, res) => {
     setAuthCookies(res, tokens);
     ok(res, { refreshed: true });
   } catch (err) {
-    clearAuthCookies(res);
+    if (err.status === 401) clearAuthCookies(res); // not when the database was away for a moment
     throw err;
   }
 });
