@@ -22,7 +22,12 @@ export const createGroupRules = [
 ];
 
 export const updateGroupRules = [
-  body('name').optional().isString().trim().isLength({ min: 1, max: 80 }),
+  body('name')
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ min: 1, max: 80 })
+    .withMessage('Group name is required'),
   budget,
 ];
 

@@ -17,11 +17,16 @@ const sumEntries = (entries) => [
 ];
 const minus = (value) => ({ $multiply: [value, -1] });
 
-/** @returns {Promise<Map<string, Record<string, number>>>} groupId → { userId: net paise } */
-export async function calculateBalances(groupIds, { session } = {}) {
+/**
+ * `addedBefore` leaves out newer expenses but keeps every payment: whoever is still below zero
+ * then has owed money since before that moment.
+ * @returns {Promise<Map<string, Record<string, number>>>} groupId → { userId: net paise }
+ */
+export async function calculateBalances(groupIds, { session, addedBefore } = {}) {
+  const old = addedBefore && { createdAt: { $lt: addedBefore } };
   const rows = await Promise.all([
     Expense.aggregate([
-      { $match: { group: { $in: groupIds }, isDeleted: false } },
+      { $match: { group: { $in: groupIds }, isDeleted: false, ...old } },
       ...sumEntries({
         $concatArrays: [
           [{ user: '$paidBy', paise: '$amountPaise' }],
@@ -57,12 +62,12 @@ export async function calculateGroupBalances(groupId, options) {
   return (await calculateBalances([groupId], options)).get(String(groupId));
 }
 
-/** Used by leave/remove/delete group (must be 0). */
-export async function getMemberBalance(groupId, userId) {
-  return (await calculateGroupBalances(groupId))[userId] ?? 0;
+/** Used when someone leaves or is removed (must be 0). */
+export async function getMemberBalance(groupId, userId, options) {
+  return (await calculateGroupBalances(groupId, options))[userId] ?? 0;
 }
 
-async function totalSpent(groupId) {
+export async function totalSpent(groupId) {
   const [row] = await Expense.aggregate([
     { $match: { group: groupId, isDeleted: false } },
     { $group: { _id: null, paise: { $sum: '$amountPaise' } } },

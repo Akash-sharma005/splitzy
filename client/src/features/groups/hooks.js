@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AFTER_JOIN, qk } from '../../lib/queryKeys.js';
+import { AFTER_GROUP, AFTER_JOIN, qk } from '../../lib/queryKeys.js';
 import { groupsApi } from './api.js';
 
 export const useGroups = () => useQuery({ queryKey: qk.groups, queryFn: groupsApi.list });
@@ -57,3 +57,40 @@ export function useJoinGroup() {
       [...AFTER_JOIN, qk.recentExpenses].forEach((queryKey) => qc.invalidateQueries({ queryKey })),
   });
 }
+
+/** A change to a group you stay in: the server sends the group back. */
+function useGroupChange(groupId, mutationFn) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (group) => qc.setQueryData(qk.group(groupId), group),
+    // Also after an error: someone else may have changed the group meanwhile.
+    onSettled: () => AFTER_GROUP.forEach((queryKey) => qc.invalidateQueries({ queryKey })),
+  });
+}
+export const useUpdateGroup = (groupId) =>
+  useGroupChange(groupId, (body) => groupsApi.update(groupId, body));
+export const useSetArchived = (groupId) =>
+  useGroupChange(groupId, (on) => (on ? groupsApi.archive : groupsApi.unarchive)(groupId));
+export const useSetRole = (groupId) =>
+  useGroupChange(groupId, ({ userId, role }) => groupsApi.setRole(groupId, userId, role));
+export const useRemoveMember = (groupId) =>
+  useGroupChange(groupId, (userId) => groupsApi.removeMember(groupId, userId));
+
+/** After this the group can't be opened any more, so it isn't loaded again, only marked as old. */
+function useGoodbye(groupId, mutationFn) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      const isIt = (query) => query.queryKey[1] === groupId;
+      AFTER_GROUP.forEach((queryKey) =>
+        qc.invalidateQueries({ queryKey, predicate: (q) => !isIt(q) }),
+      );
+      qc.invalidateQueries({ queryKey: qk.group(groupId), refetchType: 'none' });
+    },
+    onError: () => qc.invalidateQueries({ queryKey: qk.group(groupId) }),
+  });
+}
+export const useLeaveGroup = (groupId) => useGoodbye(groupId, () => groupsApi.leave(groupId));
+export const useDeleteGroup = (groupId) => useGoodbye(groupId, () => groupsApi.remove(groupId));

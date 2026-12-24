@@ -5,6 +5,7 @@ import { Icon } from '../../../components/ui/Icon.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useGroups } from '../../groups/hooks.js';
 import { TYPES } from '../../groups/lib/groupTypes.js';
+import { notArchived } from '../../groups/lib/manage.js';
 import { dashboardIslands } from '../../groups/lib/people.js';
 import ThreeBoundary from '../../landing/components/ThreeBoundary.jsx';
 import { useOnScreen } from '../../landing/lib/motion.js';
@@ -22,7 +23,8 @@ const IslandScene = lazy(() => import('../three/IslandScene.jsx'));
  */
 export function IslandHero() {
   const { user } = useAuth();
-  const { data: groups, isPending } = useGroups();
+  const { data, isPending } = useGroups();
+  const groups = useMemo(() => notArchived(data), [data]);
   const hasGroups = groups?.length > 0;
   const islands = useMemo(() => dashboardIslands(groups ?? [], TYPES), [groups]);
   // Kept the same between refetches, so the 3D world is only rebuilt when a kind changes.
@@ -35,7 +37,7 @@ export function IslandHero() {
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState(-1);
   const [params] = useSearchParams();
-  const covered = ['new', 'add', 'pay', 'got'].some((p) => params.has(p)); // a pop-up with its own 3D is open
+  const covered = ['new', 'add', 'pay', 'got', 'remind'].some((p) => params.has(p)); // a pop-up with its own 3D is open
   const [joining, setJoining] = useState(false);
 
   // No 3D (reduced motion, data saver, old phone): a still picture of the same islands.

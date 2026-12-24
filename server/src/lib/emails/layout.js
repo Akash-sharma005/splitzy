@@ -20,6 +20,16 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+export const firstNameOf = (name) =>
+  String(name || '')
+    .trim()
+    .split(/\s+/)[0] || 'there';
+
+/** Every reminder says how to stop them. */
+export const switchOffText = (appUrl) => `Turn reminder emails off: ${appUrl}/app/profile`;
+export const switchOffHtml = (appUrl) =>
+  `<p style="margin:0;color:${C.muted};font-size:13px;"><a href="${escapeHtml(`${appUrl}/app/profile`)}" style="color:${C.muted};">Turn reminder emails off</a></p>`;
+
 /** A big blue button. `href` must be a URL we built ourselves. */
 export function button(label, href) {
   return `<a href="${escapeHtml(href)}" style="display:inline-block;background:${C.cobalt};color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 28px;border-radius:12px;">${escapeHtml(label)}</a>`;

@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { SOCKET_EVENTS as E } from '@splitzy/shared';
-import { AFTER_EXPENSE, AFTER_JOIN, AFTER_PAYMENT, qk } from './queryKeys.js';
+import { AFTER_EXPENSE, AFTER_GROUP, AFTER_JOIN, AFTER_PAYMENT, qk } from './queryKeys.js';
 
 /**
  * Same origin; the auth cookie is sent with the handshake automatically.
@@ -35,6 +35,7 @@ export function bindSocketToQueries(socket, queryClient) {
     [E.SETTLEMENT_REJECTED]: paymentChanged,
     [E.SETTLEMENT_CANCELLED]: paymentChanged,
     [E.MEMBER_JOINED]: () => invalidate(...AFTER_JOIN),
+    [E.GROUP_UPDATED]: () => invalidate(...AFTER_GROUP),
     [E.BUDGET_ALERT]: ({ groupId }) => invalidate(qk.budget(groupId)),
     [E.NOTIFICATION_NEW]: () => invalidate(qk.notifications),
   };

@@ -15,6 +15,7 @@ import { emitToGroup } from '../../socket/emit.js';
 import { logActivity } from '../activity/activity.service.js';
 import { Group, activeGroupsOf, groupNameFor } from '../groups/group.model.js';
 import { createNotifications, emitNotifications } from '../notifications/notifications.service.js';
+import { checkBudget } from '../reminders/budgetAlerts.js';
 import { User } from '../users/user.model.js';
 import { Expense } from './expense.model.js';
 
@@ -24,7 +25,8 @@ import { Expense } from './expense.model.js';
 //  - Edit: the caller sends the version they saw; if it changed meanwhile → 409 VERSION_CONFLICT.
 //  - Edit/delete/restore: creator or group admin only. Delete is soft, restore flips it back.
 //  - The expense and its activity entry are saved in ONE transaction; sockets hear after it.
-// Not built yet: bill photos, other currencies, trip budget alerts.
+//  - After an expense is saved, the trip's budget is checked (reminders/budgetAlerts.js).
+// Not built yet: bill photos, other currencies.
 
 const PEOPLE = 'name avatarUrl';
 const TRACKED = ['description', 'amountPaise', 'paidBy', 'category', 'date', 'notes'];
@@ -176,6 +178,7 @@ export async function createExpense(group, userId, input) {
   });
 
   announce(SOCKET_EVENTS.EXPENSE_CREATED, group, expense._id, sent);
+  await checkBudget(group);
   return viewOf(expense._id);
 }
 
@@ -308,7 +311,10 @@ export async function updateExpense(group, membership, expenseId, input) {
     );
   });
 
-  if (notes) announce(SOCKET_EVENTS.EXPENSE_UPDATED, group, expenseId, notes);
+  if (notes) {
+    announce(SOCKET_EVENTS.EXPENSE_UPDATED, group, expenseId, notes);
+    await checkBudget(group);
+  }
   return viewOf(expenseId);
 }
 
@@ -351,6 +357,7 @@ async function setDeleted(group, membership, expenseId, isDeleted) {
   if (notes) {
     const event = isDeleted ? SOCKET_EVENTS.EXPENSE_DELETED : SOCKET_EVENTS.EXPENSE_UPDATED;
     announce(event, group, expenseId, notes);
+    if (!isDeleted) await checkBudget(group);
   }
   return viewOf(expenseId);
 }

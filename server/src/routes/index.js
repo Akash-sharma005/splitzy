@@ -14,6 +14,7 @@ import activityRoutes from '../modules/activity/activity.routes.js';
 import notificationsRoutes from '../modules/notifications/notifications.routes.js';
 import currencyRoutes from '../modules/currency/currency.routes.js';
 import insightsRoutes from '../modules/insights/insights.routes.js';
+import remindersRoutes from '../modules/reminders/reminders.routes.js';
 import jobsRoutes from '../modules/jobs/jobs.routes.js';
 
 const router = Router();
@@ -39,6 +40,7 @@ router.use(balancesRoutes);
 router.use(activityRoutes);
 router.use(notificationsRoutes);
 router.use(currencyRoutes);
+router.use(remindersRoutes);
 router.use(jobsRoutes);
 
 export default router;

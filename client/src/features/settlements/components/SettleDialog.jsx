@@ -64,6 +64,8 @@ export function SettleDialog() {
   // An old link, or the balance changed meanwhile: there is nothing to pay any more.
   if (['pay', 'no'].includes(stage) && info?.amountPaise === 0) stage = 'clear';
   if (error) stage = 'error';
+  // What the phones show: what I am about to pay, or the payment itself.
+  const shownPaise = stage === 'pay' ? info?.amountPaise : last?.amountPaise;
   const color = friendColors(friends ?? [])[other?.id] ?? '#888';
   const close = () => {
     setAgain(null);
@@ -71,6 +73,7 @@ export function SettleDialog() {
     if (groupId) navigate(pathname, { replace: true });
   };
   const name = firstName(other?.name);
+  const meFace = { name: 'You', color: MY_COLOR };
   // A part payment leaves something open.
   const left = money?.transfers.find((t) => t.from.id === last?.from.id && t.to.id === last?.to.id);
   const title = {
@@ -91,9 +94,11 @@ export function SettleDialog() {
       art={
         <Sky
           scene={SettleScene}
-          still="/images/groups/trip.webp"
-          payer={paying ? MY_COLOR : color}
-          receiver={paying ? color : MY_COLOR}
+          look="phones"
+          still="/images/scenes/phones.webp"
+          payer={paying ? meFace : { name, color }}
+          receiver={paying ? { name, color } : meFace}
+          amount={shownPaise ? rupees(shownPaise) : ''}
           stage={{ clear: 'done', error: 'pay' }[stage] ?? stage}
           narrow={!wide}
         />

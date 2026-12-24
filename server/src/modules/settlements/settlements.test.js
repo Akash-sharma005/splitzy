@@ -255,10 +255,12 @@ describe('around it', () => {
     expect(friend.groups.find((g) => g.type === 'direct').balancePaise).toBe(10000);
   });
 
-  test('an archived group takes no new payments', async () => {
-    const { akash, priya, id, pay } = await trip();
+  test('people can still settle up in an archived group', async () => {
+    const { akash, priya, rohit, id, url, pay, nets } = await trip();
     await Group.updateOne({ _id: id }, { isArchived: true });
-    const res = await pay(akash, priya, 30000).expect(409);
-    expect(res.body.error.code).toBe('GROUP_ARCHIVED');
+    const s = await paid(pay(akash, priya, 30000));
+    await priya.agent.post(`${url}/${s.id}/confirm`).expect(200);
+    expect(await nets()).toEqual([0, 30000, -30000]);
+    await pay(rohit, priya, 30001).expect(400);
   });
 });

@@ -4,7 +4,7 @@ import { rupees } from '../../../lib/money.js';
 import { nameIn, nameOf } from '../../expenses/lib/words.js';
 import { Faces } from '../../groups/components/Faces.jsx';
 
-/** The fewest payments that settle the group. Mine have a Pay button. */
+/** The fewest payments that settle the group. Mine have a Pay button, and money I get a Remind button. */
 export function BalanceList({ transfers, members, myId, groupId, payments = [] }) {
   const face = (person) => (
     <Faces
@@ -43,6 +43,11 @@ export function BalanceList({ transfers, members, myId, groupId, payments = [] }
               ) : (
                 <Button to={`?pay=${groupId}.${to.id}`}>Pay {rupees(amountPaise)}</Button>
               ))}
+            {to.id === myId && !waiting(from, to) && members.some((m) => m.id === from.id) && (
+              <Button variant="soft" to={`?remind=${groupId}.${from.id}`}>
+                Remind {nameIn(from, myId)}
+              </Button>
+            )}
           </li>
         ))}
       </ul>

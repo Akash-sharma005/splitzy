@@ -46,6 +46,8 @@ export const SETTLEMENT_METHODS = Object.freeze(['upi', 'cash', 'other']);
 export const ACTIVITY_ACTIONS = Object.freeze([
   'group_created',
   'group_updated',
+  'group_archived',
+  'group_unarchived',
   'expense_created',
   'expense_edited',
   'expense_deleted',
@@ -68,6 +70,12 @@ export const NOTIFICATION_TYPES = Object.freeze([
   'settlement_confirmed',
   'settlement_rejected',
   'member_joined',
+  'member_left',
+  'member_removed',
+  'member_role_changed',
+  'group_archived',
+  'group_unarchived',
+  'group_deleted',
   'budget_alert',
   'reminder',
 ]);
@@ -85,6 +93,7 @@ export const SOCKET_EVENTS = Object.freeze({
   SETTLEMENT_REJECTED: 'settlement:rejected',
   SETTLEMENT_CANCELLED: 'settlement:cancelled',
   MEMBER_JOINED: 'member:joined',
+  GROUP_UPDATED: 'group:updated', // renamed, archived, deleted, or a member left or changed
   BUDGET_ALERT: 'budget:alert',
   NOTIFICATION_NEW: 'notification:new',
 });

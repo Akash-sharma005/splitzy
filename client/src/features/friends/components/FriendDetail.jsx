@@ -19,6 +19,7 @@ export function FriendDetail({ friend, color }) {
   const total = friend.balancePaise;
 
   const owe = friend.groups.filter((g) => g.balancePaise < 0);
+  const owed = friend.groups.filter((g) => g.balancePaise > 0);
 
   return (
     <div className="gr-side">
@@ -57,8 +58,18 @@ export function FriendDetail({ friend, color }) {
           {owe.length + friend.groups.length > 2 && ` for ${g.name}`}
         </Button>
       ))}
+      {owed.map((g) => (
+        <Button
+          key={g.id}
+          variant={owe.length ? 'soft' : 'primary'}
+          to={`?remind=${g.id}.${friend.id}`}
+        >
+          Remind {firstName(friend.name)}
+          {owed.length > 1 && ` for ${g.name}`}
+        </Button>
+      ))}
       <Button
-        variant={owe.length ? 'soft' : 'primary'}
+        variant={owe.length + owed.length ? 'soft' : 'primary'}
         loading={direct.isPending}
         onClick={() =>
           direct.mutate(friend.id, { onSuccess: (group) => navigate(`?add=${group.id}`) })

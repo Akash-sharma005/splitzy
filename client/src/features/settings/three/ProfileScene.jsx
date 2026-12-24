@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SkyCanvas } from '../../../components/three/SkyCanvas.jsx';
-import {
-  cloud,
-  freeWorld,
-  land,
-  makeMaterials,
-  mesh,
-  tree,
-} from '../../dashboard/three/islands.js';
-import { person } from '../../groups/three/person.js';
+import { useWorld } from '../../../components/three/useWorld.js';
+import { drawCode, fitText, panel, roundedBlock, smooth } from '../../../components/three/parts.js';
+import { box, mesh, tube } from '../../dashboard/three/islands.js';
 import {
   clamp,
   coinMaterials,
@@ -18,25 +12,16 @@ import {
   lerp,
   makeCoin,
   redrawWhenFontsReady,
+  roundedRectGeometry,
 } from '../../landing/three/assets.js';
-import { useRoomEnvironment } from '../../landing/three/useRoomEnvironment.js';
 
 /**
- * Your own island. `show` picks what stands on it:
- *   home   you, your photo in a frame and your UPI stand
- *   photo  the photo frame, big
- *   upi    the UPI stand, big, like the one on a shop counter
+ * Your name badge. `show` picks what is there:
+ *   home   the badge on its ribbon, with your photo, name and code
+ *   photo  an instant photo on a string
+ *   upi    the stand from a shop counter
  *   lock   a padlock, open until `locked`
  */
-const CLOUDS = [
-  [-3.7, 2.7, -4, 0.8],
-  [3.4, 2.4, -5, 0.8],
-  [-2.6, -1.9, 1.2, 0.55],
-  [2.7, -1.6, 1, 0.6],
-  [-8.6, 1.5, -4, 0.7],
-  [6.6, 0.4, -4, 0.9],
-];
-
 export default function ProfileScene({ paused, onReady, ...world }) {
   return (
     <SkyCanvas paused={paused} onReady={onReady} reach={6}>
@@ -45,264 +30,215 @@ export default function ProfileScene({ paused, onReady, ...world }) {
   );
 }
 
-/** A board with a picture we draw ourselves on its front. */
-function panel(w, h, px, draw) {
-  const cv = document.createElement('canvas');
-  cv.width = px;
-  cv.height = Math.round((px * h) / w);
-  const map = new THREE.CanvasTexture(cv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const m = mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map, toneMapped: false }),
-  );
-  m.castShadow = false;
-  m.userData.redraw = (...args) => {
-    draw(cv.getContext('2d'), cv.width, cv.height, ...args);
-    map.needsUpdate = true;
-  };
-  m.userData.map = map;
-  return m;
-}
-
-function drawPhoto(g, w, h, letter, img) {
-  const fill = g.createLinearGradient(0, 0, w, h);
+function drawFace(g, x, y, size, letter, img, r = 0) {
+  g.save();
+  g.beginPath();
+  g.roundRect(x, y, size, size, r);
+  g.clip();
+  const fill = g.createLinearGradient(x, y, x + size, y + size);
   fill.addColorStop(0, '#2557d6');
   fill.addColorStop(1, '#0f766e');
   g.fillStyle = fill;
-  g.fillRect(0, 0, w, h);
-  if (img) {
-    g.drawImage(img, 0, 0, w, h);
-    return;
+  g.fillRect(x, y, size, size);
+  if (img) g.drawImage(img, x, y, size, size);
+  else {
+    g.fillStyle = '#fff';
+    g.font = `600 ${size * 0.6}px "Fraunces Variable", Georgia, serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(letter, x + size / 2, y + size * 0.54);
   }
-  g.fillStyle = '#fff';
-  g.font = `600 ${h * 0.6}px "Fraunces Variable", Georgia, serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(letter, w / 2, h * 0.54);
+  g.restore();
 }
 
-/** Only looks like a code. The real one is made when a friend pays you. */
+function drawBadge(g, w, h, { name = '', letter, img, upiId } = {}) {
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.roundRect(0, 0, w, h, 60);
+  g.fill();
+  g.save();
+  g.clip();
+  g.fillStyle = '#2557d6';
+  g.fillRect(0, 0, w, h * 0.2);
+  g.restore();
+  g.fillStyle = '#fff';
+  fitText(g, 'splitzy', w / 2, h * 0.125, w * 0.5, h * 0.09, { font: 'b', weight: 800 });
+  drawFace(g, w * 0.07, h * 0.29, w * 0.37, letter, img, 36);
+  g.fillStyle = '#161c26';
+  fitText(g, name, w * 0.715, h * 0.36, w * 0.48, h * 0.13);
+  if (upiId) {
+    drawCode(g, w * 0.6, h * 0.48, w * 0.23, '#16368a');
+  } else {
+    g.fillStyle = '#eaf0fc';
+    [0.5, 0.62, 0.74].forEach((y, i) => {
+      g.beginPath();
+      g.roundRect(w * 0.52, h * y, w * [0.4, 0.4, 0.26][i], h * 0.06, 14);
+      g.fill();
+    });
+  }
+}
+
 function drawStand(g, w, h, upiId) {
   g.fillStyle = '#fff';
   g.fillRect(0, 0, w, h);
   g.fillStyle = '#2557d6';
   g.fillRect(0, 0, w, h * 0.17);
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
   g.fillStyle = '#fff';
-  g.font = `700 ${w * 0.1}px "Plus Jakarta Sans", sans-serif`;
-  g.fillText('PAY ME', w / 2, h * 0.09);
-  const N = 15;
-  const cell = (w * 0.68) / N;
-  const x0 = w * 0.16;
-  const y0 = h * 0.23;
-  const corner = (i, j) => (i < 5 && j < 5) || (i > N - 6 && j < 5) || (i < 5 && j > N - 6);
-  g.fillStyle = upiId ? '#16368a' : '#d5dbe8';
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < N; j++) {
-      if (!corner(i, j) && (i * 7 + j * 13 + i * j * 3) % 5 < 2) {
-        g.fillRect(x0 + i * cell, y0 + j * cell, cell + 0.5, cell + 0.5);
-      }
-    }
-  }
-  [
-    [0, 0],
-    [N - 4, 0],
-    [0, N - 4],
-  ].forEach(([i, j]) => {
-    g.lineWidth = cell * 0.8;
-    g.strokeStyle = g.fillStyle;
-    g.strokeRect(x0 + (i + 0.4) * cell, y0 + (j + 0.4) * cell, cell * 3.2, cell * 3.2);
-    g.fillRect(x0 + (i + 1.4) * cell, y0 + (j + 1.4) * cell, cell * 1.2, cell * 1.2);
-  });
-  g.fillStyle = upiId ? '#161c26' : '#8a93a5';
-  const label = upiId || 'your UPI ID';
-  let px = w * 0.095;
-  do g.font = `700 ${px}px "Plus Jakarta Sans", sans-serif`;
-  while (g.measureText(label).width > w * 0.9 && (px -= 2) > 14);
-  g.fillText(label, w / 2, h * 0.885);
-}
-
-function drawName(g, w, h, name) {
-  g.fillStyle = '#fff3e2';
-  g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#c68a55';
-  g.lineWidth = h * 0.09;
-  g.strokeRect(h * 0.045, h * 0.045, w - h * 0.09, h - h * 0.09);
-  let px = h * 0.52;
-  do g.font = `600 ${px}px "Fraunces Variable", Georgia, serif`;
-  while (g.measureText(name).width > w * 0.86 && (px -= 6) > 40);
-  g.fillStyle = '#16368a';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(name, w / 2, h * 0.54);
-}
-
-const box = (w, h, d, material, position, rotation) =>
-  mesh(new THREE.BoxGeometry(w, h, d), material, position, rotation);
-
-/** A block with soft corners and edges. */
-function roundedBlock(w, h, depth, r) {
-  const bevel = 0.06;
-  const x = w / 2 - bevel;
-  const y = h / 2 - bevel;
-  const shape = new THREE.Shape();
-  shape.moveTo(-x + r, -y);
-  shape.lineTo(x - r, -y).quadraticCurveTo(x, -y, x, -y + r);
-  shape.lineTo(x, y - r).quadraticCurveTo(x, y, x - r, y);
-  shape.lineTo(-x + r, y).quadraticCurveTo(-x, y, -x, y - r);
-  shape.lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y);
-  return new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    bevelSegments: 5,
-    curveSegments: 10,
+  fitText(g, 'PAY ME', w / 2, h * 0.09, w * 0.8, w * 0.1, { font: 'b', weight: 700 });
+  drawCode(g, w * 0.16, h * 0.23, w * 0.68, upiId ? '#16368a' : '#d5dbe8');
+  g.fillStyle = upiId ? '#161c26' : '#6b7690';
+  fitText(g, upiId || 'your UPI ID', w / 2, h * 0.885, w * 0.9, w * 0.095, {
+    font: 'b',
+    weight: 700,
+    min: 0.4,
   });
 }
 
 function build() {
-  const M = makeMaterials();
   const gold = coinMaterials('gold');
-  const brass = new THREE.MeshStandardMaterial({
-    color: '#f3b93f',
-    roughness: 0.35,
-    metalness: 0.25,
-  });
   const root = new THREE.Group();
-  const island = new THREE.Group();
+  const blue = smooth('#2557d6', { roughness: 0.5 });
+  const white = smooth('#ffffff');
+  const steel = smooth('#e9eef6', { roughness: 0.3, metalness: 0.2 });
 
-  const photo = new THREE.Group();
-  const picture = panel(1.2, 1.2, 512, drawPhoto);
-  picture.position.set(0, 1.12, 0.062);
-  photo.add(
-    box(1.42, 1.42, 0.1, M.wood, [0, 1.12, 0]),
-    box(1.28, 1.28, 0.02, M.white, [0, 1.12, 0.05]),
+  // The badge hangs from the top, so it swings around a point above it.
+  const badge = new THREE.Group();
+  const card = panel(2.9, 1.86, 1200, drawBadge, roundedRectGeometry(2.9, 1.86, 0.15));
+  const back = roundedBlock(3, 1.96, 0.1, 0.17, white);
+  back.position.y = card.position.y = -3;
+  card.position.z = 0.055;
+  const ribbon = smooth('#ffc94a', { roughness: 0.8 });
+  const strap = (s) => {
+    const m = box(0.24, 3.2, 0.03, ribbon, [s * 0.42, -0.25, -0.02 - s * 0.03]);
+    m.rotation.z = -s * 0.24;
+    return m;
+  };
+  badge.add(
+    back,
+    card,
+    strap(-1),
+    strap(1),
+    box(0.36, 0.3, 0.1, steel, [0, -1.92, 0]),
+    box(0.16, 0.14, 0.12, blue, [0, -1.92, 0.01]),
+  );
+
+  const print = new THREE.Group();
+  const picture = panel(2, 2, 640, (g, w, h, a = {}) =>
+    drawFace(g, 0, 0, w, a.letter ?? '', a.img),
+  );
+  picture.position.set(0, -1.62, 0.035);
+  print.add(
+    box(2.3, 2.75, 0.05, white, [0, -1.8, 0]),
     picture,
-    box(0.09, 0.55, 0.09, M.wood, [-0.48, 0.2, 0]),
-    box(0.09, 0.55, 0.09, M.wood, [0.48, 0.2, 0]),
+    box(0.14, 0.42, 0.14, smooth('#d59a5f'), [0, -0.42, 0.05]),
+    box(0.15, 0.04, 0.15, steel, [0, -0.36, 0.05]),
+  );
+  const string = mesh(
+    new THREE.TubeGeometry(
+      new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-5, 2.6, 0),
+        new THREE.Vector3(0, 0.8, 0),
+        new THREE.Vector3(5, 2.6, 0),
+      ),
+      40,
+      0.018,
+      6,
+    ),
+    smooth('#8d5a68'),
   );
 
   const stand = new THREE.Group();
-  const code = panel(0.92, 1.24, 512, drawStand);
-  code.position.set(0, 0.8, 0.042);
+  const code = panel(1.38, 1.86, 640, drawStand);
+  code.position.set(0, 0.32, 0.055);
   stand.add(
-    box(1, 1.32, 0.07, M.blue, [0, 0.8, 0]),
+    roundedBlock(1.52, 2, 0.1, 0.08, blue),
+    box(1.74, 0.34, 0.7, blue, [0, -0.88, 0]),
     code,
-    box(1.16, 0.14, 0.46, M.blue, [0, 0.07, 0]),
   );
+  stand.children[0].position.y = 0.32;
 
   const lock = new THREE.Group();
   const ring = new THREE.Group();
   // Turns around its long left leg, like a real one.
   ring.add(
-    mesh(new THREE.TorusGeometry(0.36, 0.085, 14, 32, Math.PI), M.white, [0.36, 0.3, 0]),
-    mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.8, 14), M.white, [0, -0.1, 0]),
-    mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.34, 14), M.white, [0.72, 0.13, 0]),
+    mesh(new THREE.TorusGeometry(0.5, 0.115, 16, 36, Math.PI), steel, [0.5, 0.42, 0]),
+    mesh(new THREE.CylinderGeometry(0.115, 0.115, 1.1, 16), steel, [0, -0.13, 0]),
+    mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.46, 16), steel, [1, 0.19, 0]),
   );
   lock.add(
-    mesh(roundedBlock(1.24, 0.98, 0.34, 0.2), brass, [0, 0.55, -0.17]),
+    roundedBlock(1.8, 1.45, 0.62, 0.3, smooth('#ffbf3a', { roughness: 0.35, metalness: 0.2 })),
     mesh(
-      new THREE.CylinderGeometry(0.1, 0.1, 0.05, 20),
-      M.blue,
-      [0, 0.62, 0.23],
+      new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24),
+      blue,
+      [0, 0.12, 0.32],
       [Math.PI / 2, 0, 0],
     ),
-    box(0.08, 0.26, 0.05, M.blue, [0, 0.45, 0.23]),
+    box(0.13, 0.42, 0.05, blue, [0, -0.14, 0.32]),
     ring,
   );
-
-  const me = person('#2557d6');
-  const sign = new THREE.Group();
-  const name = panel(1.8, 0.45, 1024, drawName);
-  name.position.z = 0.05;
-  sign.add(box(1.86, 0.5, 0.08, M.wood), name);
-  const coin = makeCoin(gold);
-  island.add(
-    land({ radius: 1.75, height: 2.5, top: M.grass, rock: M.rock, seed: 23 }),
-    tree(M, -1.42, -0.75, 1),
-    tree(M, 1.35, -0.45, 0.85),
-    photo,
-    stand,
-    lock,
-    me,
-    sign,
-    coin,
+  const step = new THREE.Group();
+  step.add(
+    tube(1.5, 1.5, 0.24, white, [0, -1.17, 0], 56),
+    tube(1.85, 1.85, 0.2, smooth('#ff9fb0'), [0, -1.39, 0], 56),
   );
-  const clouds = CLOUDS.map((c) => cloud(M, ...c));
-  root.add(island, ...clouds);
+  const coin = makeCoin(gold);
+
+  // simple shapes that float around it
+  const toys = [
+    [mesh(new THREE.TorusGeometry(0.34, 0.13, 14, 32), smooth('#14b8a6')), -2.2, 1.0, -1.2],
+    [mesh(new THREE.SphereGeometry(0.32, 28, 20), smooth('#ff7f8e')), 1.95, 1.5, -2],
+    [mesh(new THREE.ConeGeometry(0.32, 0.56, 28), smooth('#7c4dcc')), 1.8, -1.35, -1],
+    [mesh(new THREE.CapsuleGeometry(0.15, 0.55, 8, 18), smooth('#ffc94a')), -2.35, -0.95, -0.8],
+  ].map(([m, x, y, z]) => {
+    m.userData = { x, y, z };
+    return m;
+  });
+  const things = { badge, print, string, stand, lock, step, coin };
+  root.add(...Object.values(things), ...toys);
   return {
     root,
-    island,
-    photo,
-    picture,
-    stand,
-    code,
-    lock,
-    ring,
-    me,
-    sign,
-    name,
-    coin,
-    clouds,
     gold,
+    coins: [coin],
+    ...things,
+    card,
+    picture,
+    code,
+    ring,
+    toys,
+    maps: [card.map, picture.map, code.map],
   };
 }
 
 function World({ show = 'home', name = '', photoUrl, upiId, locked = false, x = 0 }) {
-  useRoomEnvironment();
-  const { scene, size } = useThree();
-  const world = useMemo(build, []);
+  const world = useWorld(build);
+  const size = useThree((s) => s.size);
   const start = useRef(null);
   const shut = useRef(0);
   const cheer = useRef(0);
   const seen = useRef({ photoUrl, upiId });
 
   useEffect(() => {
-    world.gold.list.forEach((m) => {
-      m.envMap = scene.environment;
-      m.needsUpdate = true;
-    });
-    scene.environment = null;
-    redrawWhenFontsReady(() => world.gold.redraw());
-    return () =>
-      freeWorld(world.root, {
-        keep: world.coin.userData.mesh.geometry, // shared with the homepage
-        extra: [
-          ...world.gold.list,
-          ...world.gold.textures,
-          ...[world.picture, world.code, world.name].map((p) => p.userData.map),
-        ],
-      });
-  }, [world, scene]);
-
-  useEffect(() => {
+    const letter = name.trim()[0]?.toUpperCase() || '?';
+    let img;
     const draw = () => {
-      world.name.userData.redraw(name);
-      world.code.userData.redraw(upiId);
+      world.card.redraw({ name, letter, img, upiId });
+      world.picture.redraw({ letter, img });
+      world.code.redraw(upiId);
     };
     draw();
     redrawWhenFontsReady(draw);
-  }, [world, name, upiId]);
-
-  useEffect(() => {
-    const letter = name.trim()[0]?.toUpperCase() || '?';
-    const draw = (img) => world.picture.userData.redraw(letter, img);
-    if (!photoUrl) {
+    if (!photoUrl) return undefined;
+    const photo = new Image();
+    photo.crossOrigin = 'anonymous';
+    photo.onload = () => {
+      img = photo;
       draw();
-      redrawWhenFontsReady(() => draw());
-      return undefined;
-    }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => draw(img);
-    img.src = photoUrl;
-    return () => (img.onload = null);
-  }, [world, name, photoUrl]);
+    };
+    photo.src = photoUrl;
+    return () => (photo.onload = null);
+  }, [world, name, photoUrl, upiId]);
 
-  // A little jump when something new is on the island.
+  // A little swing when something changed.
   useEffect(() => {
     if (seen.current.photoUrl !== photoUrl || seen.current.upiId !== upiId) cheer.current = 1;
     seen.current = { photoUrl, upiId };
@@ -315,57 +251,46 @@ function World({ show = 'home', name = '', photoUrl, upiId, locked = false, x = 
     start.current ??= state.clock.elapsedTime;
     const t = state.clock.elapsedTime - start.current;
     const step = Math.min(dt, 0.1);
-    const ease = 1 - Math.pow(0.004, step);
-    const { island, photo, stand, lock, ring, me, sign, coin, clouds } = world;
+    const { badge, print, string, stand, lock, ring, coin, toys } = world;
     const home = show === 'home';
-    const wide = size.width / size.height;
+    const aspect = size.width / size.height;
+    const dist = home ? Math.max(6.6, 7.6 / aspect) : Math.max(8.6, 7.6 / aspect);
+    state.camera.position.set(0, home || show === 'photo' ? 0.1 : 0.9, dist);
+    state.camera.lookAt(0, 0, 0);
+    world.root.position.x = x;
 
-    const dist = home ? (wide > 1.5 ? 9.4 : Math.max(10.2, 8 / wide)) : Math.max(10.4, 8.4 / wide);
-    state.camera.position.set(0, dist * 0.22, dist);
-    state.camera.lookAt(0, home ? (wide > 1.5 ? 0.35 : -0.2) : 0.1, 0);
-
-    const rise = (1 - easeOut(clamp(t / 0.9, 0, 1))) * 5;
-    island.position.set(x, Math.sin(t * 0.9) * 0.07 - rise - (home ? 0.1 : 0), 0);
-    island.rotation.y = Math.sin(t * 0.45) * 0.09;
-
-    photo.visible = home || show === 'photo';
-    stand.visible = (home && Boolean(upiId)) || show === 'upi';
+    badge.visible = home;
+    print.visible = string.visible = show === 'photo';
+    stand.visible = show === 'upi';
     lock.visible = show === 'lock';
-    sign.visible = home;
-    coin.visible = stand.visible && Boolean(upiId);
+    world.step.visible = stand.visible || lock.visible;
+    coin.visible = (home || show === 'upi') && Boolean(upiId);
 
-    photo.position.set(home ? -0.55 : 0, 0, home ? -0.35 : -0.3);
-    photo.scale.setScalar(home ? 1.08 : 1.35);
-    photo.rotation.y = home ? 0.1 : 0;
-    stand.position.set(home ? 1.1 : 0, 0, home ? 0.35 : -0.1);
-    stand.scale.setScalar(home ? 0.62 : 1.3);
-    stand.rotation.y = home ? -0.2 : 0;
-    lock.scale.setScalar(1.25);
+    cheer.current = Math.max(0, cheer.current - step / 1.8);
+    const jolt = Math.sin(cheer.current * 18) * 0.16 * cheer.current;
+    const drop = (1 - easeOut(clamp(t / 0.9, 0, 1))) * 5;
+    badge.position.set(0, 2.72 + drop, 0);
+    badge.rotation.set(0, Math.sin(t * 0.7) * 0.16 - 0.08, Math.sin(t * 1.1) * 0.022 - 0.03 + jolt);
+    print.position.set(0, 1.98 + drop, 0.05);
+    print.rotation.set(0, Math.sin(t * 0.7) * 0.12, Math.sin(t * 1.1) * 0.03 + 0.03 + jolt);
+    string.position.y = -0.1;
+    stand.rotation.y = Math.sin(t * 0.6) * 0.14 - 0.12;
+    stand.position.y = -drop;
+    lock.position.set(0, -0.32 - drop + Math.abs(jolt), 0);
+    lock.rotation.y = Math.sin(t * 0.6) * 0.14 - 0.12;
 
-    cheer.current = Math.max(0, cheer.current - step / 1.6);
-    const hop = Math.abs(Math.sin(cheer.current * Math.PI * 3)) * 0.35 * cheer.current;
-    me.scale.setScalar(home ? 1.75 : 1.5);
-    me.position.set(
-      home ? 0.36 : 1.18,
-      hop + Math.max(0, Math.sin(t * 2.2)) ** 6 * 0.08,
-      home ? 0.85 : 0.75,
-    );
-    me.rotation.y = Math.sin(t * 0.8) * 0.3 - (home ? 0 : 0.35);
-
-    sign.position.set(0, -0.42, 1.82);
-    sign.rotation.set(-0.06, 0, Math.sin(t * 1.1) * 0.012);
-    coin.scale.setScalar(home ? 0.2 : 0.34);
-    coin.position.set(
-      home ? 1.1 : -1.05,
-      (home ? 1.36 : 1.75) + Math.sin(t * 1.6) * 0.05 + hop,
-      0.35,
-    );
+    coin.scale.setScalar(home ? 0.27 : 0.36);
+    coin.position.set(home ? 1.45 : 1.15, (home ? 0.98 : 1.25) + Math.sin(t * 1.6) * 0.06, 0.45);
     coin.rotation.y = t * 1.3 + cheer.current * 8;
-
-    shut.current = lerp(shut.current, locked ? 1 : 0, ease);
-    ring.position.set(-0.36, lerp(1.24, 0.98, shut.current), 0);
+    shut.current = lerp(shut.current, locked ? 1 : 0, 1 - Math.pow(0.004, step));
+    ring.position.set(-0.5, lerp(1.12, 0.74, shut.current), 0);
     ring.rotation.y = lerp(0.7, 0, shut.current);
-    clouds.forEach((c, i) => (c.position.x = c.userData.x + Math.sin(t * 0.12 + i * 1.7) * 0.4));
+    toys.forEach((m, i) => {
+      const { x: tx, y, z } = m.userData;
+      const squeeze = home ? 1 : 0.8;
+      m.position.set(tx * squeeze, y * (home ? 1 : 1.5) + Math.sin(t * 0.9 + i * 1.7) * 0.1, z);
+      m.rotation.set(t * 0.3 + i, t * 0.4 + i, 0.4);
+    });
   });
   return <primitive object={world.root} />;
 }

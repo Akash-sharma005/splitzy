@@ -8,7 +8,7 @@ export const updateProfileRules = [
     .matches(/^[\w.-]{2,256}@[a-zA-Z][a-zA-Z]{2,64}$/)
     .withMessage('Enter a valid UPI ID, e.g. name@okaxis'),
   body('defaultCurrency').optional().isIn(CURRENCIES),
-  body('emailReminders').optional().isBoolean().toBoolean(),
+  body('emailReminders').optional().isBoolean({ strict: true }),
 ];
 
 export const changePasswordRules = [

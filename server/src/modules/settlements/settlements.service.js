@@ -24,6 +24,7 @@ import { Settlement } from './settlement.model.js';
 //    with one conditional write, so tapping twice can't confirm twice.
 //  - The payment, its activity entry and its notification are saved in ONE transaction;
 //    sockets hear after it.
+//  - An archived group still takes payments, so nobody's money gets stuck there.
 //  - Only CONFIRMED settlements count in balances.
 
 const { PENDING, CONFIRMED, REJECTED } = SETTLEMENT_STATUSES;
@@ -63,7 +64,7 @@ function assertCanReceive(group, payerId, toUserId) {
 }
 
 /** What `from` pays `to` in "Who pays whom", so it always matches what the group page shows. */
-async function owedBetween(groupId, from, to, options) {
+export async function owedBetween(groupId, from, to, options) {
   const transfers = simplifyDebts(await calculateGroupBalances(groupId, options));
   const mine = transfers.find((t) => t.from === String(from) && t.to === String(to));
   return mine?.amountPaise ?? 0;
@@ -129,7 +130,6 @@ const alreadyWaiting = () =>
   ApiError.conflict('Your last payment is still waiting for an answer', 'ALREADY_PENDING');
 
 export async function createSettlement(group, payerId, { to, amountPaise, method, note }) {
-  if (group.isArchived) throw ApiError.conflict('This group is archived', 'GROUP_ARCHIVED');
   assertCanReceive(group, payerId, to);
 
   let saved;

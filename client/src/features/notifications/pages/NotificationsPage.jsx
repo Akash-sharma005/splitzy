@@ -7,12 +7,20 @@ import { timeAgo } from '../lib.js';
 
 const ICONS = {
   member_joined: 'groups',
+  member_left: 'groups',
+  member_removed: 'groups',
+  member_role_changed: 'groups',
+  group_archived: 'archive',
+  group_unarchived: 'archive',
+  group_deleted: 'bin',
   expense_added: 'receipt',
   expense_edited: 'receipt',
   expense_deleted: 'receipt',
   settlement_requested: 'rupee',
   settlement_confirmed: 'check',
   settlement_rejected: 'rupee',
+  reminder: 'mail',
+  budget_alert: 'insights',
 };
 
 /** The latest news, newest first. Opening the page marks everything as read. */

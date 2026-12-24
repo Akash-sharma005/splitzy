@@ -1,6 +1,6 @@
 import { GROUP_TYPES } from '@splitzy/shared';
 
-/** The three kinds of group people can pick, each with its own island. */
+/** The three kinds of group people can pick, each with its own place. */
 export const TYPES = [
   { id: GROUP_TYPES.TRIP, label: 'Trip', example: 'Goa Trip' },
   { id: GROUP_TYPES.FLAT, label: 'Flat', example: 'Flat 302' },

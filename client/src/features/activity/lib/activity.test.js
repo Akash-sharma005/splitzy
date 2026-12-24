@@ -26,6 +26,25 @@ describe('activity', () => {
     expect(activityLink(paid)).toBe('/app/groups/g');
   });
 
+  test('says what changed about a group', () => {
+    const say = (entry) => {
+      const { who, did, what, end } = sayActivity({ actor, group, ...entry }, 'me');
+      return [who, did, what, end].filter(Boolean).join(' ');
+    };
+    const person = { id: 'r', name: 'Rohit Rao' };
+    const role = (to) => say({ action: 'member_role_changed', person, role: to });
+    expect(role('admin')).toBe('Priya made Rohit an admin');
+    expect(role('member')).toBe('Priya removed Rohit as an admin');
+    expect(say({ action: 'member_removed', person })).toBe('Priya removed Rohit');
+    expect(say({ action: 'member_left' })).toBe('Priya left Goa Trip');
+    expect(say({ action: 'group_updated', changed: ['name', 'budgetPaise'] })).toBe(
+      'Priya renamed Goa Trip',
+    );
+    expect(say({ action: 'group_updated', changed: ['budgetPaise'] })).toBe(
+      'Priya changed the budget of Goa Trip',
+    );
+  });
+
   test('opens the expense, or the group', () => {
     expect(activityLink({ group, expense: { id: 'e' } })).toBe('/app/groups/g?expense=e');
     expect(activityLink({ group })).toBe('/app/groups/g');

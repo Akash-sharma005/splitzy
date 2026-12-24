@@ -52,9 +52,9 @@ export function mesh(geometry, material, position = [0, 0, 0], rotation = [0, 0,
   return m;
 }
 
-const box = (w, h, d, material, position, rotation) =>
+export const box = (w, h, d, material, position, rotation) =>
   mesh(new THREE.BoxGeometry(w, h, d), material, position, rotation);
-const tube = (top, bottom, h, material, position, sides = 14) =>
+export const tube = (top, bottom, h, material, position, sides = 14) =>
   mesh(new THREE.CylinderGeometry(top, bottom, h, sides), material, position);
 
 /** A flat-topped chunk of land with a rocky underside. */
@@ -196,7 +196,7 @@ function apartment(M) {
   return g;
 }
 
-function foodStall(M) {
+export function foodStall(M) {
   const g = new THREE.Group();
   g.add(box(1.5, 0.62, 0.7, M.wood, [0, 0.36, 0]), box(1.62, 0.07, 0.84, M.white, [0, 0.7, 0]));
   [-0.7, 0.7].forEach((x) =>

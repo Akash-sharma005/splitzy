@@ -38,7 +38,8 @@ export function GroupDialog() {
     [group?.members, user?.id],
   );
 
-  const open = creating || (inviting && Boolean(group));
+  // An archived group takes no new people.
+  const open = creating || (inviting && Boolean(group) && !group.isArchived);
   const close = () => {
     if (creating || inviting) navigate(pathname, { replace: true });
   };
@@ -55,8 +56,7 @@ export function GroupDialog() {
           type={creating ? form.type : group?.type}
           name={creating ? form.name.trim() || typeOf(form.type).example : group?.name}
           people={people}
-          dist={wide ? 12.4 : 9.6}
-          look={wide ? 0.3 : 0.75}
+          lift={wide ? 0 : -0.12}
         />
       }
     >

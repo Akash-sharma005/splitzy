@@ -6,7 +6,7 @@ If the chat history or a laptop is ever lost, start here.
 How to keep this file up to date is explained in `AGENTS.md`.
 All code lives on one GitHub branch: `main`.
 
-**Last updated:** 23 Dec 2026
+**Last updated:** 24 Dec 2026
 
 ---
 
@@ -24,13 +24,17 @@ All code lives on one GitHub branch: `main`.
 | 8   | Expenses and who pays whom | In progress | – |
 | 9   | Dashboard expenses, Friends and Activity | In progress | – |
 | 10  | Settle up | In progress | – |
-| 11  | Profile and settings | In progress | – |
+| 11  | Profile and settings | Done | 23 Dec 2026 |
+| 12  | Insights | In progress | – |
+| 13  | A different picture for each page | In progress | – |
+| 14  | Manage groups | In progress | – |
+| 15  | Reminders and budget alerts | In progress | – |
 
 ## Working on now
 
 - **4. Emails with Amazon SES:** Password reset emails now go out through Amazon SES
-  (tested 20 Dec 2026). Reminder emails come later, once groups and balances exist.
-  Waiting for AWS to approve production access (asked on 22 Dec 2026).
+  (tested 20 Dec 2026). AWS approved sending to anyone (22 Dec 2026). Reminder emails are built,
+  see 15.
 - **6. App shell and dashboard:** Built and tested. Akash is trying it on the live site.
 - **7. Groups and invite link:** Built, tested and pushed to main (22 Dec 2026). Akash is
   trying it on the live site.
@@ -40,14 +44,18 @@ All code lives on one GitHub branch: `main`.
   is trying it on the live site.
 - **10. Settle up:** Built and tested (22 Dec 2026). Akash approved pushing it to main. A real ₹1
   payment on a phone still has to be tried.
-- **11. Profile and settings:** Built and tested (23 Dec 2026). Akash approved pushing it to
-  main and is trying it on the live site.
+- **11. Profile and settings:** Done and live (23 Dec 2026). Akash tested it by hand.
+- **12. Insights:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
+- **13. A different picture for each page:** Built and tested. Akash approved pushing it to main
+  (24 Dec 2026).
+- **14. Manage groups:** Built and tested. Akash approved pushing it to main (24 Dec 2026).
+- **15. Reminders and budget alerts:** Built and tested. Akash approved pushing it to main
+  (24 Dec 2026). The Monday email still needs its two GitHub secrets checked.
 
 ## Next
 
-1. Group settings: rename, leave, archive and delete a group.
-2. Reminders for people who owe money.
-3. The rest of the app shell: a drop-down list on the bell.
+1. Bill photos and other currencies (extras).
+2. The rest of the app shell: a drop-down list on the bell.
 
 ---
 
@@ -1183,7 +1191,7 @@ Pay a friend by UPI or in cash. The friend says "Yes, got it", and only then the
 
 ## 11. Profile and settings
 
-**Status:** In progress · **Started:** 22 Dec 2026
+**Status:** Done · **Started:** 22 Dec 2026 · **Finished:** 23 Dec 2026
 
 Change your photo, name, UPI ID and password, and see where you are logged in.
 
@@ -1196,7 +1204,7 @@ Change your photo, name, UPI ID and password, and see where you are logged in.
 - [x] Step 1 – Server: photos, list of devices, password change.
 - [x] Step 2 – Screens: your island, photo, UPI ID, name, password, devices.
 - [x] Step 3 – Full test in browsers on a separate test database.
-- [ ] Step 4 – Push to main and try it on the live site.
+- [x] Step 4 – Push to main and try it on the live site.
 
 ### Step log
 
@@ -1230,6 +1238,11 @@ Change your photo, name, UPI ID and password, and see where you are logged in.
 - Not tested: a real phone and the live site.
 - Akash approved pushing it to main, including the new `photos` collection in Atlas (23 Dec 2026).
 
+**Step 4: live – 23 Dec 2026**
+
+- Pushed to main (`0feea2f`) and live on www.splitzy.space.
+- Akash tested it by hand and reported no problems.
+
 ### How it works
 
 - The photo is cut to 320 × 320 in your browser, so it is only about 20 to 40 KB.
@@ -1252,6 +1265,317 @@ Change your photo, name, UPI ID and password, and see where you are logged in.
 
 - Run `npm run dev`, log in and open your profile from your photo or name.
 - Add a photo, then look at a group you are in.
+- Run `npm test`.
+
+---
+
+## 12. Insights
+
+**Status:** In progress · **Started:** 23 Dec 2026
+
+See where your money goes each month, and what each group has spent together.
+
+**Where the code is:** `client/src/features/insights/` and `server/src/modules/insights/`.
+
+### Plan
+
+- [x] Designs – Akash approved them (23 Dec 2026).
+- [x] Step 1 – Server: add up spending by month, category and group.
+- [x] Step 2 – Insights page with the jars.
+- [x] Step 3 – Insights tab inside a group.
+- [x] Step 4 – Full test in browsers on a separate test database.
+- [x] Step 5 – Push to main (24 Dec 2026).
+- [ ] Step 6 – Try it on the live site and a real phone.
+
+### Step log
+
+**Designs – 23 Dec 2026**
+
+- The first picture was a floating island. Akash said every page looked the same, so Insights got
+  its own picture: a kitchen shelf in the evening with one glass jar per category.
+
+**Step 1: server – 23 Dec 2026**
+
+- `GET /users/me/insights?month=2026-12` gives my month: total, by day, by category, by group, and
+  the days of the month before to compare with.
+- `GET /users/me/insights/expenses?month=…&category=…` lists the expenses behind one category.
+- `GET /groups/:groupId/insights` gives what a group spent, on what, when, and who paid.
+- They only read expenses. Nothing new is stored in the database.
+- Main files: `insights.service.js`, `insights.routes.js`, `insights.controller.js`.
+- Checked: 7 new tests in `insights.test.js`.
+
+**Step 2: Insights page – 23 Dec 2026**
+
+- `/app/insights` shows the jars, your total, and how it compares with last month.
+- Below: where it went, day by day, and by group. Tap a category to see its expenses.
+- The arrows change the month. The month is in the address, so reload and Back work.
+- Main files: `InsightsPage.jsx`, `JarScene.jsx`, `SpendLine.jsx`, `CategoryBars.jsx`, `months.js`,
+  `chart.js`, `queryKeys.js`, `app.css`.
+
+**Step 3: tab inside a group – 23 Dec 2026**
+
+- A group with expenses now has two tabs: Expenses and Insights.
+- Insights shows the trip budget left (amber from 80%, red when over), your share, who paid, where
+  it went and day by day.
+- Main files: `GroupInsights.jsx`, `GroupDetailPage.jsx`.
+
+**Step 4: full test – 23 Dec 2026**
+
+- Three people in browsers: totals, months, pop-up, a friend adding an expense while the page is
+  open, over budget, wrong addresses, a person outside the group, phone sizes and no 3D.
+- App (96), server (90) and shared (30) tests pass. Build works.
+- Not tested: a real phone and the live site.
+
+### How it works
+
+- "You spent" is your share of each expense, not the full bill you paid.
+- Paying a friend back is not spending, so it is not counted.
+- Months and days follow the clock in India.
+- The fullest jar is your biggest category. The other jars are filled in proportion.
+
+### Decisions
+
+- Bars instead of the ring chart from the brief, because they are easier to read on a phone. Akash
+  approved the designs with bars.
+- "Who paid" is only shown inside a group.
+
+### Known gaps
+
+- Budget alerts by email or notification don't exist yet. They come with reminders.
+- Only groups you are in now are counted.
+
+### How to check
+
+- Run `npm run dev`, log in and open Insights. Try the arrows and tap a category.
+- Open a group with expenses and choose the Insights tab.
+- Run `npm test`.
+
+---
+
+## 13. A different picture for each page
+
+**Status:** In progress · **Started:** 23 Dec 2026
+
+Every page had the same floating islands. Now each page has its own place, colours and shape.
+
+**Where the code is:** the `three/` folder of each feature, and `client/src/components/three/`.
+
+### Plan
+
+- [x] Designs – Akash approved them (23 Dec 2026).
+- [x] Step 1 – Groups and friends.
+- [x] Step 2 – Activity, settle up and profile.
+- [x] Step 3 – Join it with Insights and test both together.
+- [x] Step 4 – Push to main (24 Dec 2026).
+- [ ] Step 5 – Try it on the live site and a real phone.
+
+### Step log
+
+**Step 1: groups and friends – 23 Dec 2026**
+
+- A trip is a beach, a flat is a living room and food is a chai stall. The same place shows on the
+  group page, its card, "Create a group", the invite page and "Add expense".
+- Friends sit around one table. Coins move from whoever owes to whoever is owed.
+- Main files: `places.js`, `GroupScene.jsx`, `GroupIsland.jsx`, `FriendsScene.jsx`.
+
+**Step 2: activity, settle up and profile – 23 Dec 2026**
+
+- Activity: a train carries the newest news on its wagons (`TrainScene.jsx`, was `PlaneScene.jsx`).
+- Settle up: two phones and one coin. The coin waits between them until the other person says yes.
+- Profile: a name badge. Its pop-ups show an instant photo, a UPI stand and a padlock.
+- Main files: `TrainScene.jsx`, `SettleScene.jsx`, `ProfileScene.jsx`.
+
+**Step 3: together with Insights – 23 Dec 2026**
+
+- Merged by hand on top of the Insights code. Insights keeps its glass jars.
+- Automatic checks pass: app 96, server 90, shared 30 tests; lint, formatting and build are fine.
+- Browser test on the real server with a separate test database: sign up, invite, join, every page
+  and pop-up, pay, "Yes, got it", and the balance is clear on both sides. The Insights browser
+  test passes too.
+- Every page fits on phones 390 and 320 wide, also when 3D is not available.
+- Not tried yet: a real phone, and the live site.
+
+### How it works
+
+- `Sky` takes a `look`, which picks the backdrop in `app.css` ("one backdrop for each page's
+  picture").
+- `useWorld.js` builds a 3D scene once and frees its memory. `parts.js` has shared shapes.
+- Without 3D, a still picture is shown: `public/images/groups/` and `public/images/scenes/`.
+- Only the app's look changed. The server and the database did not.
+
+### Decisions
+
+- The dashboard keeps the floating islands, and it is the only page with them.
+- A new feature gets its own picture. Don't reuse one that another page has.
+
+### Known gaps
+
+- Two groups of the same type share a picture.
+- Not tested on a real phone or the live site.
+
+### How to check
+
+- Run `npm run dev`, log in and open each page from the menu.
+- Open a trip, a flat and a food group, and tap "Pay" where you owe someone.
+- Run `npm test`.
+
+---
+
+## 14. Manage groups
+
+**Status:** In progress · **Started:** 23 Dec 2026
+
+Every group has a Manage button: change its name and trip budget, look after the members, archive
+it, leave it or delete it.
+
+**Where the code is:** `client/src/features/groups/` (files starting with `Manage`) and
+`server/src/modules/groups/`.
+
+### Plan
+
+- [x] Step 1 – Server: the rules, activity and notifications.
+- [x] Step 2 – Screens and the picture.
+- [x] Step 3 – Full test on computer and phone sizes.
+- [x] Step 4 – Push to main (24 Dec 2026).
+- [ ] Step 5 – Try it on the live site and a real phone.
+
+### Step log
+
+**Step 1: server – 23 Dec 2026**
+
+- Rename, budget, archive, bring back, delete, leave, make admin and remove a member now work.
+- Every change is written in the activity log. The people it matters to get a notification.
+- Open pages update by themselves (new live event `group:updated`).
+- Main files: `groups.service.js`, `manage.test.js`, `constants.js`.
+
+**Step 2: screens and picture – 23 Dec 2026**
+
+- The pop-up opens by address: `?manage`, then `=edit`, `members`, `archive`, `leave` or `delete`.
+- Its own picture: a front door with the group's name on a board. The board goes into a box when
+  you archive, you walk out with a suitcase when you leave, and the board drops when you delete.
+- The Groups page gets Active and Archived tabs, only when you have an archived group.
+- Main files: `ManageDialog.jsx`, `ManageForm.jsx`, `ManageMembers.jsx`, `ManageActions.jsx`,
+  `DoorScene.jsx`, `manage.js`, `GroupsPage.jsx`, `GroupDetailPage.jsx`.
+
+**Step 3: full test – 23 Dec 2026**
+
+- Three people in browsers on the real server with a separate test database: rename, archive, pay
+  while archived, bring back, make admin, remove, leave and delete.
+- Every screen fits on phones 390 and 320 wide, also without 3D.
+- App (103), server (102) and shared (30) tests pass. Build works.
+- Not tested: a real phone and the live site.
+
+### How it works
+
+- Leave or remove: only at ₹0, and with no payment waiting for an answer.
+- Delete: only when everyone is at ₹0. Nothing is erased from the database. All members are marked
+  as "left" and the invite link is turned off, so nobody can open the group.
+- A group always has an admin. If the only one leaves, whoever joined first takes over.
+- No change to the database was needed.
+
+### Decisions
+
+- An archived group takes no new expenses or people, but friends can still pay each other back.
+  Before this, archiving blocked payments, and money could get stuck.
+- A pop-up instead of the settings page in the brief, like the other group screens.
+
+### Known gaps
+
+- Someone who was removed can join again while the invite link works. Turn the link off to stop it.
+- An expense saved in the same second as someone leaves can still include them.
+- There is no button to undo a delete.
+
+### How to check
+
+- Run `npm run dev`, open a group and tap Manage.
+- Log in as a second person in a private window to see what a member who isn't an admin gets.
+- Run `npm test`.
+
+---
+
+## 15. Reminders and budget alerts
+
+**Status:** In progress · **Started:** 23 Dec 2026
+
+Remind a friend who owes you, get one email a week about what you owe, and hear when a trip
+is running out of budget.
+
+**Where the code is:** `client/src/features/reminders/`, `server/src/modules/reminders/`
+
+### Plan
+
+- [x] Step 1 – Design: a pop-up with its own picture
+- [x] Step 2 – Remind a friend
+- [x] Step 3 – Budget alerts at 80% and 100%
+- [x] Step 4 – Email reminders switch and the Monday email
+- [x] Step 5 – Test on computer and phone sizes
+- [x] Step 6 – Push to main (24 Dec 2026)
+- [ ] Step 7 – Set up the Monday timer and try it on the live site
+
+### Step log
+
+**Step 1: Design – 23 Dec 2026**
+
+- A red letter box in a lilac garden. The letter shows the friend's name and the amount, and
+  flies into the box when you send it.
+- Main files: `three/PostScene.jsx`, `components/RemindDialog.jsx`, `images/scenes/post.webp`.
+
+**Step 2: Remind a friend – 23 Dec 2026**
+
+- "Remind Rohit" is on the group page (Who pays whom) and in the friend's pop-up. The friend
+  gets a note on the bell that opens Pay, and an email if they have reminder emails on.
+- Checked: tests for who may remind whom, tapping twice, and a payment that is waiting.
+
+**Step 3: Budget alerts – 23 Dec 2026**
+
+- After an expense is saved, the trip's budget is checked. Everyone in the trip gets a note on
+  the bell at 80% and at 100%.
+- Checked: tests for one big expense, an edit, a delete and a changed budget.
+
+**Step 4: Email reminders switch and the Monday email – 23 Dec 2026**
+
+- The switch is on the profile page under Account.
+- The Monday email lists everything you have owed for more than 3 days. The timer is
+  `.github/workflows/jobs.yml`, Mondays at 9:00 AM India time.
+- Checked: tests that everyone gets it once a week and that the switch works. No real email
+  was sent.
+
+**Step 5: Computer and phone – 23 Dec 2026**
+
+- Three people in real browsers on a test database, at 1200, 390 and 320 pixels wide, with
+  and without 3D.
+
+**Together with Manage groups – 23 Dec 2026**
+
+- Merged on top of section 14. A smaller trip budget can now also set off a budget alert.
+- You can still remind a friend in an archived group. The Monday email leaves those groups out.
+- Checked: all tests again, and the browser tests of both features on the merged app.
+
+### How it works
+
+- You can remind a friend once a day in each group, and only for money they owe you there.
+  If they say they paid, you are asked to answer that first.
+- Splitzy remembers what was already sent in the `jobRuns` collection, so nothing goes out
+  twice. The server already had this collection planned; no new settings were added.
+- Every reminder email has a link to turn them off.
+
+### Decisions
+
+- Akash chose the Monday email (23 Dec 2026).
+- Akash did not want a new budget alerts setting in the database (23 Dec 2026). So there is no
+  switch for them: everyone in a trip gets them.
+
+### Known gaps
+
+- Budget alerts are only on the bell, not by email.
+- Not tested with real emails, on a real phone or on the live site.
+- The timer needs two secrets in the GitHub repository: `APP_URL` and `JOB_SECRET` (the same
+  value as on Render). Without them nothing is sent.
+
+### How to check
+
+- Open a group where a friend owes you and tap "Remind".
+- Give a trip a small budget and add expenses until it passes 80%.
 - Run `npm test`.
 
 ---

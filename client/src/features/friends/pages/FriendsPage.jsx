@@ -14,9 +14,9 @@ import { FriendDetail } from '../components/FriendDetail.jsx';
 import { useFriends } from '../hooks.js';
 import { friendColors, owesWords } from '../lib/friends.js';
 
-// three.js is only downloaded when the islands are actually shown.
+// three.js is only downloaded when the table is actually shown.
 const FriendsScene = lazy(() => import('../three/FriendsScene.jsx'));
-const STILL = '/images/groups/trip.webp';
+const STILL = '/images/scenes/table.webp';
 
 /** Who owes who, across every group. /app/friends/:friendId opens one friend in a pop-up. */
 export default function FriendsPage() {
@@ -57,10 +57,10 @@ function Friends({ list }) {
     () => list.map((f) => ({ id: f.id, color: colors[f.id], balancePaise: f.balancePaise })),
     [list, colors],
   );
-  const onIslands = list.slice(0, wide ? 5 : 4);
+  const atTable = list.slice(0, wide ? 5 : 4);
   const net = list.reduce((sum, f) => sum + f.balancePaise, 0);
 
-  const adding = params.has('add') || params.has('pay'); // another pop-up takes over
+  const adding = ['add', 'pay', 'remind'].some((p) => params.has(p)); // another pop-up takes over
   const friend = list.find((f) => f.id === friendId);
   const open = Boolean(friend) && !adding;
 
@@ -70,8 +70,9 @@ function Friends({ list }) {
       <section className="gr-banner fr-hero">
         <Sky
           scene={FriendsScene}
+          look="table"
           still={STILL}
-          friends={figures.slice(0, onIslands.length)}
+          friends={figures.slice(0, atTable.length)}
           layout={wide ? 'wide' : 'narrow'}
           pins={pins}
           hover={hover}
@@ -81,7 +82,7 @@ function Friends({ list }) {
         {/* Extra way in for the mouse: the same links are in the list below. */}
         {ready && (
           <div className="fr-pins" aria-hidden="true">
-            {onIslands.map((f, i) => (
+            {atTable.map((f, i) => (
               <div key={f.id} ref={(el) => (pins.current[i] = el)}>
                 <Link
                   to={`/app/friends/${f.id}`}
@@ -140,7 +141,7 @@ function Friends({ list }) {
         art={
           <Sky
             scene={FriendsScene}
-            still={STILL}
+            look="table"
             friends={figures.filter((f) => f.id === friendId)}
             layout={wide ? 'pair' : 'pairNarrow'}
           />

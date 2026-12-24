@@ -2,6 +2,8 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useHideDevtools } from '../../app/devtoolsVisibility.js';
 import { ExpenseDialog } from '../../features/expenses/components/ExpenseDialog.jsx';
 import { GroupDialog } from '../../features/groups/components/GroupDialog.jsx';
+import { ManageDialog } from '../../features/groups/components/ManageDialog.jsx';
+import { RemindDialog } from '../../features/reminders/components/RemindDialog.jsx';
 import { SettleDialog } from '../../features/settlements/components/SettleDialog.jsx';
 import { NavLinks } from './NavLinks.jsx';
 import { Sidebar } from './Sidebar.jsx';
@@ -25,8 +27,10 @@ export function AppLayout() {
       </div>
       <NavLinks className="sh-tabs" />
       <GroupDialog />
+      <ManageDialog />
       <ExpenseDialog />
       <SettleDialog />
+      <RemindDialog />
     </div>
   );
 }

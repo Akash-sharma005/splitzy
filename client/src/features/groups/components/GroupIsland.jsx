@@ -7,7 +7,7 @@ import { islandPicture, typeOf } from '../lib/groupTypes.js';
 const GroupScene = lazy(() => import('../three/GroupScene.jsx'));
 
 /**
- * A group's floating island in a bright sky. Fills its (positioned) parent. Without 3D, or
+ * The place a group is in: beach, living room or chai stall. Fills its (positioned) parent. Without 3D, or
  * while it loads, a still picture is shown. Decorative: the name is always in text nearby.
  */
 export function GroupIsland({ type, name, people = [], ...framing }) {
@@ -15,7 +15,10 @@ export function GroupIsland({ type, name, people = [], ...framing }) {
   const [ready, setReady] = useState(false);
   const kind = typeOf(type).id;
   return (
-    <div className="gr-sky" aria-hidden="true">
+    <div
+      className={`gr-sky look-${{ trip: 'beach', flat: 'home', food: 'street' }[kind]}`}
+      aria-hidden="true"
+    >
       {!ready && (
         <div className="gr-still">
           <img src={islandPicture(kind)} alt="" />

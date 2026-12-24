@@ -12,8 +12,8 @@ import { ActivityRow } from '../components/ActivityRow.jsx';
 import { useMyActivity } from '../hooks.js';
 import { sayActivity } from '../lib/words.js';
 
-// three.js is only downloaded when the plane is actually shown.
-const PlaneScene = lazy(() => import('../three/PlaneScene.jsx'));
+// three.js is only downloaded when the train is actually shown.
+const TrainScene = lazy(() => import('../three/TrainScene.jsx'));
 
 const FILTERS = [
   { kind: undefined, label: 'All' },
@@ -22,26 +22,43 @@ const FILTERS = [
   { kind: 'people', label: 'People' },
 ];
 
+/** Two short lines for a wagon: "You added" and "Dinner at Baga". */
+const newsLines = ({ who, did, what, end }) =>
+  what ? [`${who} ${did}`, end ? `${what} ${end}` : what] : [who, did];
+
 /** Everything that happened in all my groups, newest first. Nobody can change this list. */
 export default function ActivityPage() {
   const { user } = useAuth();
   const wide = useMediaQuery('(min-width: 860px)');
   const [kind, setKind] = useState();
-  const newest = useMyActivity().data?.[0];
+  const newest = useMyActivity().data;
   const { data, error, isPending, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } =
     useMyActivity(kind);
   const { data: friends } = useFriends();
   const colors = useMemo(() => friendColors(friends ?? []), [friends]);
   const colorOf = (id) => (id === user?.id ? MY_COLOR : colors[id]);
 
-  const news = newest && Object.values(sayActivity(newest, user?.id)).join(' ');
+  const news = useMemo(
+    () =>
+      (newest ?? []).slice(0, wide ? 2 : 1).map((a) => ({
+        lines: newsLines(sayActivity(a, user?.id)),
+        color: a.actor.id === user?.id ? MY_COLOR : colors[a.actor.id],
+      })),
+    [newest, wide, user?.id, colors],
+  );
   const days = data && groupByDay(data.map((a) => ({ ...a, date: a.at })));
 
   return (
     <>
       <title>Activity · Splitzy</title>
       <section className="gr-banner ac-sky">
-        <Sky scene={PlaneScene} text={news ?? 'Hello!'} narrow={!wide} />
+        <Sky
+          scene={TrainScene}
+          look="train"
+          still="/images/scenes/train.webp"
+          news={news}
+          narrow={!wide}
+        />
         <h1>Activity</h1>
       </section>
       <Card className="ex-list ac-card" aria-label="What happened">

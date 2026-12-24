@@ -11,10 +11,11 @@ import { useLogout } from '../../auth/hooks.js';
 import { Devices } from '../components/Devices.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
 import { PhotoEditor } from '../components/PhotoEditor.jsx';
+import { SwitchRow } from '../components/SwitchRow.jsx';
 import { TextForm } from '../components/TextForm.jsx';
 import { useDevices } from '../hooks.js';
 
-// three.js is only downloaded when the island is actually shown.
+// three.js is only downloaded when the badge is actually shown.
 const ProfileScene = lazy(() => import('../three/ProfileScene.jsx'));
 
 /** Your details. Each one opens in a pop-up by address: ?edit=photo, name, upi, password, devices. */
@@ -45,10 +46,11 @@ export default function SettingsPage() {
       <section className="gr-banner pf-hero">
         <Sky
           scene={ProfileScene}
+          look="badge"
           name={user.name}
           photoUrl={user.avatarUrl}
           upiId={user.upiId}
-          x={wide ? 2.1 : 0}
+          x={wide ? 1.75 : 0}
           paused={Boolean(edit)}
         />
         <div className="gr-banner-copy pf-copy">
@@ -90,6 +92,13 @@ export default function SettingsPage() {
           <Row to="?edit=name" icon="friends" label="Name" value={user.name} />
           <Row icon="mail" label="Email" value={user.email} />
           <Row to="?edit=password" icon="lock" label="Password" value="Change" />
+          <SwitchRow
+            icon="bell"
+            label="Email reminders"
+            hint="When you owe a friend"
+            field="emailReminders"
+            on={user.emailReminders}
+          />
           <Row
             to="?edit=devices"
             icon="laptop"
@@ -200,7 +209,7 @@ function IslandModal({ kind, edit, close, user, title, doneTitle, children }) {
       onClose={() => open && close()}
       className="gr-modal pf-modal"
       title={live && doneTitle ? doneTitle : title}
-      art={<Sky scene={ProfileScene} name={user.name} {...scene} />}
+      art={<Sky scene={ProfileScene} look="badge" name={user.name} {...scene} />}
     >
       {children(setLive, live)}
     </Modal>

@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SkyCanvas } from '../../../components/three/SkyCanvas.jsx';
-import {
-  cloud,
-  freeWorld,
-  land,
-  makeMaterials,
-  mesh,
-  tree,
-} from '../../dashboard/three/islands.js';
-import { person } from '../../groups/three/person.js';
+import { useWorld } from '../../../components/three/useWorld.js';
+import { fitText, panel, roundedBlock, smooth } from '../../../components/three/parts.js';
+import { mesh, tube } from '../../dashboard/three/islands.js';
 import {
   clamp,
   coinMaterials,
@@ -18,147 +12,191 @@ import {
   lerp,
   makeCoin,
   redrawWhenFontsReady,
+  roundedRectGeometry,
 } from '../../landing/three/assets.js';
-import { useRoomEnvironment } from '../../landing/three/useRoomEnvironment.js';
 
 /**
- * Two islands and one gold coin. The coin shows where the money is:
- *   pay      the payer still holds it
- *   waiting  it hangs in the air until the other person says "I got it"
+ * Two phones and one gold coin. The coin shows where the money is:
+ *   pay      the payer's phone still has it
+ *   waiting  it hangs between the phones until the other person says "I got it"
  *   no       it came back
- *   done     it lands, the islands come level and a bridge joins them
+ *   done     it is in the other phone, and both show a tick
  */
 const COIN_AT = { pay: 0, no: 0, waiting: 0.5, done: 1 };
-const PLANKS = 9;
-const CLOUDS = [
-  [-3.4, 2.2, -4, 0.8],
-  [3.1, 2.5, -5, 0.8],
-  [-2.5, -2.3, 1.4, 0.55],
-  [2.5, -2.1, 1.2, 0.6],
-];
+const DOTS = 12;
+const PAPER = ['#2557d6', '#f2595f', '#ffc94a', '#7c4dcc', '#ffffff'];
 
-export default function SettleScene({ payer, receiver, stage, narrow, ...canvas }) {
+export default function SettleScene({ payer, receiver, stage, amount, narrow, ...canvas }) {
   return (
-    <SkyCanvas {...canvas}>
-      <World
-        key={payer + receiver}
-        payer={payer}
-        receiver={receiver}
-        stage={stage}
-        narrow={narrow}
-      />
+    <SkyCanvas reach={6} {...canvas}>
+      <World key={payer.color + receiver.color} {...{ payer, receiver, stage, amount, narrow }} />
     </SkyCanvas>
   );
 }
 
-function build(payer, receiver) {
-  const M = makeMaterials();
-  const gold = coinMaterials('gold');
-  const root = new THREE.Group();
-  const island = (color, top, seed) => {
-    const g = new THREE.Group();
-    const figure = person(color);
-    figure.scale.setScalar(1.85);
-    figure.position.set(0, 0, 0.2);
-    g.add(
-      land({ radius: 1.1, height: 1.7, top: M[top], rock: seed % 2 ? M.rock : M.rockWarm, seed }),
-      figure,
-      tree(M, seed % 2 ? -0.62 : 0.62, -0.4, 0.85),
-    );
-    g.userData.figure = figure;
-    root.add(g);
-    return g;
+function drawScreen(g, w, h, { who, side, stage, amount } = {}) {
+  if (!who) return;
+  const done = stage === 'done';
+  g.fillStyle = done ? '#d5f7e6' : '#ffffff';
+  g.beginPath();
+  g.roundRect(0, 0, w, h, 56);
+  g.fill();
+  if (!stage) return; // the still picture has empty screens
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const disc = (y, r, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(w / 2, y, r, 0, 7);
+    g.fill();
   };
-  const from = island(payer, 'grass', 23);
-  const to = island(receiver, 'sand', 24);
-  const coin = makeCoin(gold);
-  const puff = cloud(M, 0, 0, 0, 0.62);
-  const planks = Array.from({ length: PLANKS }, () => {
-    const p = mesh(new THREE.BoxGeometry(0.17, 0.07, 0.62), M.wood);
-    root.add(p);
-    return p;
-  });
-  const clouds = CLOUDS.map((c) => cloud(M, ...c));
-  root.add(coin, puff, ...clouds);
-  return { M, gold, root, from, to, coin, puff, planks, clouds };
+  disc(h * 0.24, 84, who.color);
+  g.fillStyle = '#fff';
+  g.font = '700 84px "Plus Jakarta Sans", sans-serif';
+  g.fillText(who.name[0]?.toUpperCase() ?? '', w / 2, h * 0.245);
+  g.fillStyle = '#161c26';
+  fitText(g, who.name, w / 2, h * 0.42, w * 0.84, 60, { font: 'b', weight: 700 });
+  if (done) {
+    disc(h * 0.68, 104, '#0f766e');
+    g.strokeStyle = '#fff';
+    g.lineWidth = 26;
+    g.lineCap = g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(w / 2 - 46, h * 0.685);
+    g.lineTo(w / 2 - 12, h * 0.685 + 34);
+    g.lineTo(w / 2 + 50, h * 0.685 - 38);
+    g.stroke();
+    return;
+  }
+  const waiting = stage === 'waiting';
+  const label = side === 'payer' ? (waiting ? 'Sent' : 'To pay') : waiting ? 'Got it?' : 'To get';
+  g.fillStyle = '#161c26';
+  if (amount) fitText(g, amount, w / 2, h * 0.6, w * 0.84, 92);
+  g.fillStyle = side === 'payer' ? '#2557d6' : '#e6f7f1';
+  g.beginPath();
+  g.roundRect(w * 0.14, h * 0.74, w * 0.72, 104, 52);
+  g.fill();
+  g.fillStyle = side === 'payer' ? '#fff' : '#0f766e';
+  g.font = '700 46px "Plus Jakarta Sans", sans-serif';
+  g.fillText(label, w / 2, h * 0.74 + 54);
 }
 
-function World({ payer, receiver, stage, narrow }) {
-  useRoomEnvironment();
-  const { scene, size } = useThree();
-  const start = useRef(null);
-  const now = useRef({ coin: COIN_AT[stage], level: 0, cloud: 0, bridge: 0 });
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt by `key`
-  const world = useMemo(() => build(payer, receiver), []);
+function build() {
+  const gold = coinMaterials('gold');
+  const root = new THREE.Group();
+  const phone = (x, turn) => {
+    const g = new THREE.Group();
+    const screen = panel(1.16, 2.16, 480, drawScreen, roundedRectGeometry(1.16, 2.16, 0.14));
+    screen.position.z = 0.082;
+    const body = roundedBlock(1.32, 2.32, 0.16, 0.18, smooth('#1c2740', { roughness: 0.35 }));
+    g.add(body, screen);
+    g.position.set(x, 0, 0);
+    g.rotation.y = turn;
+    g.userData.screen = screen;
+    root.add(g);
+    // each stands on its own round step
+    root.add(
+      tube(0.98, 0.98, 0.2, smooth('#ffffff'), [x, -1.32, 0], 48),
+      tube(1.18, 1.18, 0.16, smooth('#8fe0c8'), [x, -1.5, 0], 48),
+    );
+    return g;
+  };
+  const from = phone(-1.12, 0.34);
+  const to = phone(1.12, -0.34);
+  const floor = mesh(
+    new THREE.CircleGeometry(30, 32),
+    smooth('#b4eedb', { roughness: 1, emissive: '#8fe8cd', emissiveIntensity: 0.45 }),
+    [0, -1.58, 0],
+    [-Math.PI / 2, 0, 0],
+  );
+  floor.castShadow = false;
+  const coin = makeCoin(gold);
+  const ring = new THREE.Group();
+  for (let i = 0; i < DOTS; i++) {
+    const a = (i / DOTS) * Math.PI * 2;
+    ring.add(
+      mesh(new THREE.SphereGeometry(0.045, 12, 10), smooth('#0f766e'), [
+        Math.cos(a) * 0.62,
+        Math.sin(a) * 0.62,
+        0,
+      ]),
+    );
+  }
+  const paper = Array.from({ length: 34 }, (_, i) => {
+    const m = mesh(
+      new THREE.PlaneGeometry(0.1, 0.16),
+      smooth(PAPER[i % 5], { side: THREE.DoubleSide }),
+    );
+    root.add(m);
+    return m;
+  });
+  root.add(floor, coin, ring);
+  return {
+    root,
+    gold,
+    from,
+    to,
+    coin,
+    coins: [coin],
+    ring,
+    paper,
+    maps: [from, to].map((p) => p.userData.screen.map),
+  };
+}
 
+function World({ payer, receiver, stage, amount, narrow }) {
+  const world = useWorld(build);
+  const size = useThree((s) => s.size);
+  const start = useRef(null);
+  const now = useRef({ coin: COIN_AT[stage] ?? 0.5, done: 0, wait: 0 });
   useEffect(() => {
-    world.gold.list.forEach((m) => {
-      m.envMap = scene.environment;
-      m.needsUpdate = true;
-    });
-    scene.environment = null;
-    redrawWhenFontsReady(() => world.gold.redraw());
-    return () =>
-      freeWorld(world.root, {
-        keep: world.coin.userData.mesh.geometry, // shared with the homepage
-        extra: [...world.gold.list, ...world.gold.textures],
-      });
-  }, [world, scene]);
+    const draw = () => {
+      const more = { stage, amount };
+      world.from.userData.screen.redraw({ who: payer, side: 'payer', ...more });
+      world.to.userData.screen.redraw({ who: receiver, side: 'receiver', ...more });
+    };
+    draw();
+    redrawWhenFontsReady(draw);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- their colours rebuild the scene
+  }, [world, stage, amount, payer.name, receiver.name]);
 
   useFrame((state, dt) => {
     start.current ??= state.clock.elapsedTime;
     const t = state.clock.elapsedTime - start.current;
     const ease = 1 - Math.pow(0.06, Math.min(dt, 0.1));
     const n = now.current;
-    const done = stage === 'done';
-    n.coin = lerp(n.coin, COIN_AT[stage], ease);
-    n.level = lerp(n.level, done ? 1 : 0, ease);
-    n.cloud = lerp(n.cloud, stage === 'waiting' ? 1 : 0, ease);
-    n.bridge = lerp(n.bridge, done && n.coin > 0.9 ? 1 : 0, ease * 0.7);
+    n.coin = lerp(n.coin, COIN_AT[stage] ?? 0.5, ease);
+    n.done = lerp(n.done, stage === 'done' && n.coin > 0.9 ? 1 : 0, ease);
+    n.wait = lerp(n.wait, stage === 'waiting' ? 1 : 0, ease);
+    const dist = Math.max(narrow ? 8.4 : 9.4, 8.7 * (size.height / size.width));
+    state.camera.position.set(0, 1.1, dist);
+    state.camera.lookAt(0, narrow ? 0.12 : 0.18, 0);
 
-    // Far enough back that both islands fit the width.
-    const dist = Math.max(narrow ? 9.8 : 11.4, (9.7 * size.height) / size.width);
-    state.camera.position.set(0, dist * 0.25, dist);
-    state.camera.lookAt(0, narrow ? 0.28 : 0.05, 0);
-
-    // The payer hangs lower until it is settled: then both are level.
-    const place = (g, x, y, i) => {
-      const sunk = (1 - easeOut(clamp(t - 0.12 * i, 0, 1))) * 5;
-      const bob = Math.sin(t * 0.9 + i * 1.7) * 0.07 * (1 - n.level);
-      g.position.set(x, y + bob - sunk, 0);
-      const { figure } = g.userData;
-      figure.rotation.y = lerp(Math.sin(t * 0.8 + i) * 0.3, i ? -0.5 : 0.5, n.level);
-      const cheer = Math.abs(Math.sin(t * 4 + i * 1.2)) * 0.22 * n.level;
-      figure.position.y = cheer + Math.max(0, Math.sin(t * 2.2 + i * 1.9)) ** 6 * 0.1;
-    };
-    const flat = narrow ? -0.35 : -0.3;
-    place(world.from, -1.33, lerp(narrow ? -0.6 : -0.95, flat, n.level), 0);
-    place(world.to, 1.33, lerp(narrow ? 0 : 0.35, flat, n.level), 1);
-
-    const a = world.from.position;
-    const b = world.to.position;
-    const p = n.coin;
-    const hill = Math.sin(p * Math.PI);
-    world.coin.position.lerpVectors(a, b, p);
-    world.coin.position.y += 1.72 + hill * (narrow ? 0.05 : 0.45) + Math.sin(t * 1.6) * 0.05;
-    world.coin.position.z += 0.2;
-    world.coin.scale.setScalar(lerp(0.27, 0.4, hill));
-    world.coin.rotation.y = t * 1.3;
-    world.puff.position.copy(world.coin.position);
-    world.puff.position.y -= 0.58;
-    world.puff.position.x -= 0.08;
-    world.puff.scale.setScalar(Math.max(0.001, 0.62 * n.cloud));
-
-    world.planks.forEach((plank, i) => {
-      const u = i / (PLANKS - 1);
-      const grown = clamp(n.bridge * (PLANKS + 2) - i, 0.001, 1);
-      const arch = Math.sin(u * Math.PI) * 0.26;
-      plank.position.set(lerp(a.x + 0.66, b.x - 0.66, u), a.y + 0.05 + arch, 0.28);
-      plank.rotation.z = Math.cos(u * Math.PI) * 0.5;
-      plank.scale.setScalar(grown);
+    [world.from, world.to].forEach((p, i) => {
+      const rise = (1 - easeOut(clamp((t - i * 0.15) / 0.8, 0, 1))) * 4;
+      const cheer = Math.abs(Math.sin(t * 4 + i)) * 0.14 * n.done;
+      p.position.y = 0.02 - rise + cheer;
+      p.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.012;
     });
-    world.clouds.forEach((c, i) => {
-      c.position.x = c.userData.x + Math.sin(t * 0.12 + i * 1.7) * 0.4;
+    // From above the payer's phone, over the gap, down onto the other one.
+    const hill = Math.sin(n.coin * Math.PI);
+    const { coin, ring } = world;
+    coin.position.set(
+      lerp(-1.12, 1.12, n.coin),
+      1.55 - hill * 0.12 + Math.sin(t * 1.6) * 0.05,
+      0.35 + hill * 0.35,
+    );
+    coin.scale.setScalar(lerp(0.3, 0.42, hill));
+    coin.rotation.y = t * 1.3;
+    ring.position.copy(coin.position);
+    ring.rotation.z = -t * 0.7;
+    ring.scale.setScalar(Math.max(0.001, n.wait));
+    ring.children.forEach((d, i) => d.scale.setScalar(0.6 + 0.6 * ((i / DOTS + 1) % 1)));
+    world.paper.forEach((m, i) => {
+      const u = (t * 0.28 + i * 0.618) % 1;
+      m.position.set(Math.sin(i * 12.9) * 2.6, 2.7 - u * 4.1, Math.cos(i * 7.7) * 1.1 - 0.4);
+      m.rotation.set(t * 2 + i, t * 1.4 + i, 0);
+      m.scale.setScalar(Math.max(0.001, n.done));
     });
   });
   return <primitive object={world.root} />;

@@ -82,8 +82,8 @@ function Invite({ token, invite }) {
           type={invite.type}
           name={invite.name}
           people={figures}
-          dist={wide ? 12.6 : 12}
-          look={wide ? 0.05 : -0.1}
+          lift={wide ? -0.1 : 0}
+          zoom={wide ? 0.8 : 1}
         />
       </div>
       <section>

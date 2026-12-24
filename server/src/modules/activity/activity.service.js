@@ -76,8 +76,9 @@ async function listEntries(groups, userId, kind, { page, limit, skip }) {
     const group = groupById.get(String(entry.group));
     const expense = expenseById.get(String(entry.targetId));
     const amount = entry.changes.find((c) => c.field === 'amountPaise');
-    // Payments: the other person. Taken from the entry, as a payment that was taken back is gone.
+    // Payments, and changes to a member: the other person. Taken from the entry, as a payment that was taken back is gone.
     const otherId = entry.changes.find((c) => c.field === 'person')?.newValue;
+    const role = entry.changes.find((c) => c.field === 'role')?.newValue;
     const other = otherId && group.members.find((m) => String(m.user?._id) === String(otherId));
     return {
       id: entry._id,
@@ -96,6 +97,9 @@ async function listEntries(groups, userId, kind, { page, limit, skip }) {
         person: { id: other.user._id, name: other.user.name },
         amountPaise: amount?.newValue,
       }),
+      ...(role && { role }),
+      // What was changed about the group: 'name', 'budgetPaise' or both.
+      ...(entry.action === 'group_updated' && { changed: entry.changes.map((c) => c.field) }),
     };
   });
   return { items, meta: pageMeta({ page, limit }, total) };
