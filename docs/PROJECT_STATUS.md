@@ -1935,8 +1935,10 @@ account the first time. No password and no emailed code.
 - [x] Step 2 – Screens: the button, clear messages, and "Password" on the profile page
 - [x] Step 3 – Test it with a pretend Google
 - [x] Step 4 – Push the code to main with the button hidden
-- [ ] Step 5 – Akash makes the Google key and puts it on Render
-- [ ] Step 6 – Try a real login on the live site, then show the button
+- [x] Step 5 – Akash makes the Google key and puts it on Render
+- [x] Step 6 – Try a real login on the live site
+- [x] Step 7 – Privacy and terms pages, which Google wants before the app can be published
+- [ ] Step 8 – Akash clicks "Publish app" at Google, then show the button
 
 ### Step log
 
@@ -1971,6 +1973,20 @@ account the first time. No password and no emailed code.
 - To show the button: set both keys on Render, open `/api/v1/auth/google` on the live site and log
   in once, then set `GOOGLE_ON` to `true` and push.
 
+**Steps 5 and 6: Google key and a real login – 25 Dec 2026**
+
+- Akash saved the key on Render. The live site sends people to Google with the right address, and
+  Akash got into Splitzy with a real Google login. The first try showed Google's page "400,
+  malformed". Our request was checked and was fine, and the second try worked.
+
+**Step 7: Privacy and terms – 25 Dec 2026**
+
+- New pages `/privacy` and `/terms`, linked from the bottom of the homepage. The words are in
+  `client/src/features/legal/content.js`. They were checked against what the code really saves.
+- Akash approved the text, but wants no email address and no LinkedIn link on the pages. So the
+  lines that told people to write to us are gone, and the page says that a whole account can't be
+  deleted yet. Pushed to main with Akash's yes.
+
 ### How it works
 
 - **Database:** two new fields on a user, `googleId` and `hasPassword`. The password can now be
@@ -1986,8 +2002,10 @@ account the first time. No password and no emailed code.
 
 - Google doesn't allow logins inside the browser of apps like LinkedIn or Instagram. The button
   says to open Chrome or Safari, or to use email.
-- `CLIENT_URL` on Render must be https://www.splitzy.space, or Google sends people to the wrong
-  address. Check this in step 5.
+- `CLIENT_URL` on Render must stay https://www.splitzy.space (checked 25 Dec 2026), or Google sends
+  people to the wrong address.
+- There is no button to delete an account, and the pages show no way to reach us. Google can ask for
+  both when it checks the app. A delete button in the profile would solve the first.
 
 ### How to check
 

@@ -24,9 +24,19 @@ export default function LandingFooter() {
             ))}
           </div>
         </div>
-        <p className="font-body text-body-md text-dark-on-surface-variant">
-          © {new Date().getFullYear()} Splitzy. Made for flatmates, trips and friends in India.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-md text-dark-on-surface-variant">
+          <p>
+            © {new Date().getFullYear()} Splitzy. Made for flatmates, trips and friends in India.
+          </p>
+          <p className="flex gap-gutter-lg">
+            <a href="/privacy" className="hover:text-dark-on-surface">
+              Privacy policy
+            </a>
+            <a href="/terms" className="hover:text-dark-on-surface">
+              Terms of use
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

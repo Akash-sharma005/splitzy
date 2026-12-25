@@ -33,6 +33,7 @@ import { PageLoading } from './PageLoading.jsx';
 
 // The homepage is lazy-loaded: its 3D and animation libraries are only downloaded on /.
 const LandingPage = lazy(() => import('../features/landing/pages/LandingPage.jsx'));
+const LegalPage = lazy(() => import('../features/legal/LegalPage.jsx'));
 
 /** Pages after login. Anyone logged out sees the homepage first, not the login form. */
 function ProtectedRoute() {
@@ -76,6 +77,15 @@ function MovedTo({ to }) {
   return <Navigate to={(groupId ? `${to}/${groupId}` : to) + search} replace />;
 }
 
+const legal = (page) => ({
+  path: `/${page}`,
+  element: (
+    <Suspense fallback={<PageLoading />}>
+      <LegalPage page={page} />
+    </Suspense>
+  ),
+});
+
 const pages = [
   {
     path: '/',
@@ -85,6 +95,8 @@ const pages = [
       </Suspense>
     ),
   },
+  legal('privacy'),
+  legal('terms'),
   {
     element: <GuestRoute />,
     children: [
