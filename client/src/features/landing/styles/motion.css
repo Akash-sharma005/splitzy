@@ -312,10 +312,6 @@
       transform: scale(1.1) translate(-3%, -2%);
     }
   }
-  .y-fxout b {
-    animation: yFlip 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
   @media (max-width: 1023px) {
     #x-story.is-pinned .x-steps li:not(.on) {
       display: none;

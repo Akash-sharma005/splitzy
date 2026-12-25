@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { budgetLevel, toInr } from './lab.js';
+import { budgetLevel } from './lab.js';
 import { storyState } from './story.js';
-
-describe('toInr', () => {
-  it('converts the sample currencies to integer paise', () => {
-    expect(toInr('42', 'USD')).toBe(352800);
-    expect(toInr('900', 'THB')).toBe(221400);
-  });
-  it('treats empty or bad amounts as zero', () => {
-    expect(toInr('', 'USD')).toBe(0);
-    expect(toInr('-3', 'EUR')).toBe(0);
-  });
-});
 
 describe('budgetLevel', () => {
   it('warns at 80% and flags at 100%', () => {

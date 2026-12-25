@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { burstFrom, prefersReducedMotion, useSeenOnce } from '../lib/motion.js';
 import { QRCodeSVG } from 'qrcode.react';
 import { useToast } from '../lib/toast.js';
-import { FX_QUICK, SAMPLE_RATES, TRIP_BUDGET_PAISE, budgetLevel, toInr } from '../lib/lab.js';
-import { rupees, signedRupees, wholeRupees } from '../lib/format.js';
+import { TRIP_BUDGET_PAISE, budgetLevel } from '../lib/lab.js';
+import { signedRupees, wholeRupees } from '../lib/format.js';
 
-const CURRENCIES = Object.keys(SAMPLE_RATES);
 const GAUGE_COLOR = { ok: '#0F766E', warn: '#B45309', over: '#B42318' };
 
 function budgetMessage(level, spentPaise) {
@@ -24,10 +23,9 @@ const JOINED = [
 
 const newInviteCode = () => Math.random().toString(36).slice(2, 8);
 
-/** Feature playground bento: currency converter, budget gauge, invite link + QR, two-step settle. */
+/** Feature playground bento: budget gauge, invite link + QR, two-step settle. */
 export default function FeatureLab() {
   const toast = useToast();
-  const [fx, setFx] = useState({ amount: '42', currency: 'USD' });
   const [spentPaise, setSpentPaise] = useState(1440000);
   const [inviteCode, setInviteCode] = useState('goa27');
   const [settleStep, setSettleStep] = useState(0);
@@ -63,7 +61,6 @@ export default function FeatureLab() {
     const timers = JOINED.map((_, i) => setTimeout(() => setJoined(i + 1), 500 + i * 600));
     return () => timers.forEach(clearTimeout);
   }, [inviteSeen]);
-  const inrPaise = toInr(fx.amount, fx.currency);
   const level = budgetLevel(spentPaise);
   const fill = Math.min(spentPaise / TRIP_BUDGET_PAISE, 1);
   const link = `splitzy.app/j/${inviteCode}`;
@@ -104,52 +101,6 @@ export default function FeatureLab() {
         <div className="y-bento">
           <div className="y-card y-b1">
             <div className="y-tagline">
-              <span>💱</span>Multi-currency
-            </div>
-            <h3 className="y-h3">Spent abroad? Log it as-is.</h3>
-            <div className="y-fx">
-              <input
-                type="number"
-                value={fx.amount}
-                onChange={(e) => setFx({ ...fx, amount: e.target.value })}
-                min="0"
-                step="0.01"
-                aria-label="Amount"
-              />
-              <select
-                value={fx.currency}
-                onChange={(e) => setFx({ ...fx, currency: e.target.value })}
-                aria-label="Currency"
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <div className="y-fxout">
-              <span>≈</span>
-              <b>{rupees(inrPaise)}</b>
-            </div>
-            <div className="y-row">
-              {FX_QUICK.map((q) => (
-                <button
-                  key={q.label}
-                  type="button"
-                  className="y-chipbtn"
-                  onClick={() => setFx({ amount: q.amount, currency: q.currency })}
-                >
-                  {q.label}
-                </button>
-              ))}
-            </div>
-            <p className="y-mut y-sm">
-              Sample rate · 1 {fx.currency} = ₹{SAMPLE_RATES[fx.currency].toFixed(2)} · stored as{' '}
-              {inrPaise.toLocaleString('en-IN')} paise
-            </p>
-          </div>
-
-          <div className="y-card y-b2">
-            <div className="y-tagline">
               <span>🎯</span>Trip budget
             </div>
             <h3 className="y-h3">Budget alerts at 80% and 100%.</h3>
@@ -188,7 +139,7 @@ export default function FeatureLab() {
             </div>
           </div>
 
-          <div className="y-card y-b3">
+          <div className="y-card y-b2">
             <div className="y-tagline">
               <span>🔗</span>Invite by link
             </div>
@@ -229,7 +180,7 @@ export default function FeatureLab() {
             </p>
           </div>
 
-          <div className="y-card y-b4 y-dark">
+          <div className="y-card y-b3 y-dark">
             <div className="y-tagline">
               <span>✅</span>Two-step settle
             </div>

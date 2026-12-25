@@ -16,7 +16,7 @@ export default function Stories() {
             Built for how India splits.
           </h2>
         </div>
-        <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
           {STORIES.map((s) => (
             <article
               key={s.title}

@@ -88,7 +88,7 @@ export const USE_CASES = [
   {
     id: 'trips',
     title: 'Trips',
-    text: 'Goa villas, Leh road trips, and multi-currency flights with budget alerts.',
+    text: 'Goa villas, Leh road trips, and flights, with budget alerts.',
     img: `${IMG}/trip-goa-beach.svg`,
     alt: 'Friends on a coastal trip',
     label: 'Trips · Goa & beyond',
@@ -138,12 +138,6 @@ export const FEATURES = [
     gif: 'budget',
   },
   {
-    img: `${IMG}/feature-multi-currency.svg`,
-    title: 'Multi-currency',
-    text: 'Log USD, EUR, or THB converted cleanly into INR.',
-    gif: 'fx',
-  },
-  {
     img: `${IMG}/feature-invite.svg`,
     title: 'Invite by link',
     text: 'Expiring, resettable links to preview and join fast.',
@@ -181,12 +175,6 @@ export const STORIES = [
     place: 'Six friends in Goa',
     title: 'Always clear who has paid',
     text: 'Each payment shows as “I’ve paid” until the person receiving it confirms. Pending and settled never get mixed up.',
-  },
-  {
-    tag: 'Abroad',
-    place: 'A week in Thailand',
-    title: 'Baht and rupees in one group',
-    text: 'Log expenses in any currency. Splitzy converts them to rupees and keeps an edit history for every change.',
   },
 ];
 
@@ -257,7 +245,7 @@ export const FAQS = [
   },
   {
     q: 'Can I add expenses in dollars or baht?',
-    a: 'Yes. Log it in the currency you paid in, and Splitzy converts it to rupees at that day’s rate.',
+    a: 'Not yet, only rupees for now.',
   },
   {
     q: 'Do my friends need an account?',

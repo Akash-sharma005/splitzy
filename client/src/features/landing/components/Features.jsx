@@ -56,22 +56,6 @@ function FeatureGif({ kind }) {
           </div>
         </div>
       );
-    case 'fx':
-      return (
-        <div className="g-fx">
-          <div>
-            <p>
-              $42.00 <span>→ ₹3,528</span>
-            </p>
-            <p>
-              €30.00 <span>→ ₹2,736</span>
-            </p>
-            <p>
-              ฿900 <span>→ ₹2,214</span>
-            </p>
-          </div>
-        </div>
-      );
     case 'invite':
       return (
         <div className="g-inv">
@@ -105,13 +89,13 @@ export default function Features() {
           Everything built for Indian groups
         </h2>
         <p className="font-body text-body-lg text-pretty text-light-on-surface-variant">
-          Six core capabilities designed around UPI, flatmates, and group travel.
+          Five core capabilities designed around UPI, flatmates, and group travel.
         </p>
       </div>
 
       <div
         id="fx-feat"
-        className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-6"
+        className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-5"
       >
         {FEATURES.map((f) => (
           <article

@@ -286,44 +286,6 @@
       opacity: 1;
     }
   }
-  .g-fx {
-    height: 42px;
-    overflow: hidden;
-  }
-  .g-fx div {
-    animation: fx-tick 7.5s cubic-bezier(0.7, 0, 0.3, 1) infinite;
-  }
-  .g-fx p {
-    margin: 0;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font:
-      600 16px 'Fraunces Variable',
-      Fraunces,
-      serif;
-  }
-  .g-fx p span {
-    color: #5eead4;
-  }
-  @keyframes fx-tick {
-    0%,
-    28% {
-      transform: translateY(0);
-    }
-    33%,
-    61% {
-      transform: translateY(-42px);
-    }
-    66%,
-    95% {
-      transform: translateY(-84px);
-    }
-    100% {
-      transform: translateY(0);
-    }
-  }
   .g-inv {
     display: flex;
     align-items: center;
@@ -1332,9 +1294,7 @@
   }
   .y-addp input,
   .y-adde input,
-  .y-adde select,
-  .y-fx input,
-  .y-fx select {
+  .y-adde select {
     font:
       500 14px 'Plus Jakarta Sans',
       system-ui,
@@ -1352,8 +1312,7 @@
   }
   .y-addp input:focus,
   .y-adde input:focus,
-  .y-adde select:focus,
-  .y-fx input:focus {
+  .y-adde select:focus {
     border-color: #2557d6;
     box-shadow: 0 0 0 4px rgba(37, 87, 214, 0.12);
   }
@@ -1792,10 +1751,7 @@
     grid-column: span 7;
   }
   .y-b3 {
-    grid-column: span 7;
-  }
-  .y-b4 {
-    grid-column: span 5;
+    grid-column: span 12;
   }
   .y-bento .y-card {
     display: flex;
@@ -1826,54 +1782,6 @@
   .y-dark .y-tagline {
     background: rgba(255, 255, 255, 0.08);
     color: #fbf9f5;
-  }
-  .y-fx {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .y-fx input {
-    flex: 1;
-    font:
-      600 1.4rem 'JetBrains Mono',
-      ui-monospace,
-      monospace;
-  }
-  .y-fx select {
-    font-weight: 700;
-  }
-  .y-fxout {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding: 1rem 1.1rem;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #ebf1fc, #e6f7f5);
-  }
-  .y-fxout span {
-    font:
-      600 1.4rem 'Fraunces Variable',
-      Fraunces,
-      Georgia,
-      serif;
-    color: #5c667a;
-  }
-  .y-fxout b {
-    font:
-      600 clamp(1.8rem, 3vw, 2.4rem) 'Fraunces Variable',
-      Fraunces,
-      Georgia,
-      serif;
-    color: #16368a;
-    letter-spacing: -0.02em;
-  }
-  .y-fxout b.flip {
-    animation: yFlip 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @keyframes yFlip {
-    from {
-      transform: translateY(10px);
-      opacity: 0.2;
-    }
   }
   .y-gauge {
     position: relative;
@@ -2073,12 +1981,12 @@
       monospace;
     color: #b8c2d4;
   }
-  .y-b4 .y-mono {
+  .y-b3 .y-mono {
     font-size: 1.3rem;
     color: #fbbf24;
     transition: color 0.4s;
   }
-  .y-b4 .y-mono.ok {
+  .y-b3 .y-mono.ok {
     color: #5eead4;
   }
   /* vs */
@@ -2593,8 +2501,7 @@
     }
     .y-b1,
     .y-b2,
-    .y-b3,
-    .y-b4 {
+    .y-b3 {
       grid-column: span 12;
     }
     .y-vpane {
