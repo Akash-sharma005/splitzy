@@ -32,7 +32,7 @@ export async function markRead(userId, notificationId) {
   const doc = await Notification.findOneAndUpdate(
     { _id: notificationId, user: userId },
     { isRead: true },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean();
   if (!doc) throw ApiError.notFound('Notification');
   return doc;

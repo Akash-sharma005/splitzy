@@ -84,5 +84,5 @@ export const holdGroup = (groupId, userId, session) =>
   Group.findOneAndUpdate(
     { _id: groupId, ...activeGroupsOf(userId) },
     { $set: { updatedAt: new Date() } },
-    { new: true, session },
+    { returnDocument: 'after', session },
   );

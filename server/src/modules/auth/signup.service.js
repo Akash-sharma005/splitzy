@@ -69,7 +69,7 @@ export async function resendCode(pending) {
       codeExpiresAt: codeExpiry(),
       ...(usedUp && { tries: 0, codeRound: pending.codeRound + 1 }),
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
   // Nothing found: tapped twice, and the other tap already made the new code.
   const current = fresh ?? (await PendingSignup.findById(pending._id));
@@ -82,7 +82,7 @@ export async function finishSignup({ _id }, code, meta = {}) {
   const pending = await PendingSignup.findOneAndUpdate(
     { _id, tries: { $lt: CODE_TRIES }, codeExpiresAt: { $gt: new Date() } },
     { $inc: { tries: 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!pending) {
     throw ApiError.badRequest(

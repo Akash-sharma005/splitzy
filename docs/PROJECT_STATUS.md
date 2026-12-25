@@ -6,7 +6,7 @@ If the chat history or a laptop is ever lost, start here.
 How to keep this file up to date is explained in `AGENTS.md`.
 All code lives on one GitHub branch: `main`.
 
-**Last updated:** 24 Dec 2026
+**Last updated:** 25 Dec 2026
 
 ---
 
@@ -31,6 +31,7 @@ All code lives on one GitHub branch: `main`.
 | 15  | Reminders and budget alerts | Done | 24 Dec 2026 |
 | 16  | Testing and security check | In progress | – |
 | 17  | Email verification at signup | In progress | – |
+| 18  | Database library update | In progress | – |
 
 ## Working on now
 
@@ -44,6 +45,7 @@ accounts (see 16). What is still open:
   the app as a new user and with a bad connection, is described there.
 - **17. Email verification at signup:** Live since 24 Dec 2026 (`5a32191`). One real signup on the
   live site still has to be tried.
+- **18. Database library update:** Built and tested on a copy. Not pushed yet: waiting for Akash's yes.
 
 ## Next
 
@@ -1786,14 +1788,58 @@ nobody can get an account with an email that isn't theirs.
 - Someone who keeps asking for codes for your address can stop you from getting one, for up to an
   hour at a time.
 - Without working email nobody new can sign up. The page says so, and Render's log has the reason.
-- `npm audit` also reports the MongoDB library. One problem applies to us, but only if an attacker
-  controls the internet address lookups (DNS) of our server at Render, which is very unlikely. The
-  fix is mongoose 9. It needs small changes first (the check in `expense.model.js`).
+- The security warnings about the MongoDB library are fixed in section 18.
 
 ### How to check
 
 - Sign up with a new email: the code comes from hello@splitzy.space. Type it, and you are in.
 - On your own computer without email keys, the code is printed in the terminal.
+
+---
+
+## 18. Database library update
+
+**Status:** In progress · **Started:** 25 Dec 2026
+
+The library that talks to the database (mongoose) had known security problems. It is now on the
+new version, 9. Nothing changes on the screens.
+
+**Where the code is:** `server/package.json`, `server/src/modules/expenses/expense.model.js`, and
+one setting in the other files that update the database.
+
+### Plan
+
+- [x] Step 1 – Update mongoose 8 → 9 and fix what breaks
+- [x] Step 2 – Test it on a copy, also with data saved by the old version
+- [ ] Step 3 – Push to main and check the live site
+
+### Step log
+
+**Step 1: Update – 25 Dec 2026**
+
+- mongoose 8.24 → 9.13. The small test database that `npm test` uses was updated too (10 → 12).
+- Saving an expense would have stopped working: the check that the splits add up to the total was
+  written in a way the new version doesn't accept. It is rewritten, and the rule is the same.
+- An old setting (`new: true`) is now called `returnDocument: 'after'`. It does the same thing.
+- Node must now be 20.19 or newer (`package.json` says so, for Render too). The GitHub checks use 22.
+- `npm audit`: 4 critical warnings before, 0 now.
+
+**Step 2: Tests – 25 Dec 2026**
+
+- All server tests pass (195) and the shared ones (30). Four are new, in
+  `server/src/test/models.test.js`: wrong splits are never saved, and the activity log can't be changed.
+- Data made with the old version was opened with the new one: balances, expenses, payments and
+  activity were exactly the same. Going back to the old version also works.
+- The live database was not touched. Nothing in it has to change.
+
+### Known gaps
+
+- Not tried yet with the real database at Atlas. That happens at the push.
+
+### How to check
+
+- Run `npm install` once, then `npm test` and `npm audit`.
+- After a push: add an expense on the live site, change it and delete it.
 
 ---
 

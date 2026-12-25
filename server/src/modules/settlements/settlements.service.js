@@ -234,7 +234,7 @@ async function answer(group, userId, settlementId, status) {
     const doc = await Settlement.findOneAndUpdate(
       { _id: settlementId, group: group._id, to: userId, status: PENDING },
       { status, [stamp]: new Date() },
-      { new: true, session },
+      { returnDocument: 'after', session },
     );
     if (!doc) throw await whyNot(group, settlementId, 'to', userId, session);
     const link = status === REJECTED ? `?pay=${group._id}.${userId}` : '';

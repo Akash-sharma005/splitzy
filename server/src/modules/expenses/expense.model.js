@@ -52,12 +52,11 @@ const expenseSchema = new mongoose.Schema(
 
 // Rule from the architecture doc: sum(splits.amountPaise) === amountPaise.
 // The service checks this first; this is the safety net.
-expenseSchema.pre('validate', function checkSplitsSum(next) {
+expenseSchema.pre('validate', function checkSplitsSum() {
   const total = (this.splits || []).reduce((sum, s) => sum + s.amountPaise, 0);
   if (total !== this.amountPaise) {
     this.invalidate('splits', `Splits add up to ${total}, expected ${this.amountPaise}`);
   }
-  next();
 });
 
 expenseSchema.index({ group: 1, isDeleted: 1, date: -1 });

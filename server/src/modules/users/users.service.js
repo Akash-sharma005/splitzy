@@ -13,7 +13,7 @@ const EDITABLE = ['name', 'upiId', 'defaultCurrency', 'emailReminders'];
 export async function updateProfile(userId, input) {
   const update = Object.fromEntries(EDITABLE.filter((k) => k in input).map((k) => [k, input[k]]));
   const user = await User.findOneAndUpdate({ _id: userId, isDeleted: false }, update, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   });
   if (!user) throw ApiError.notFound('User');

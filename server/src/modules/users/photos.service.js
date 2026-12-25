@@ -51,7 +51,7 @@ export async function getPhoto(key) {
 
 async function setAddress(userId, update, session) {
   const user = await User.findOneAndUpdate({ _id: userId, isDeleted: false }, update, {
-    new: true,
+    returnDocument: 'after',
     session,
   });
   if (!user) throw ApiError.notFound('User');
