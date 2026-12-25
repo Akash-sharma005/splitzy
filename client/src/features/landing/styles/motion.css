@@ -108,9 +108,6 @@
   .x-c2 {
     animation-delay: 1.25s, 2.4s;
   }
-  .x-c3 {
-    animation-delay: 1.5s, 2.8s;
-  }
   @keyframes x-chip-in {
     from {
       opacity: 0;

@@ -806,11 +806,6 @@
     top: 12%;
     animation: xf 7s ease-in-out 3.4s infinite;
   }
-  .x-c3 {
-    right: 2%;
-    bottom: 16%;
-    animation: xf 6.5s ease-in-out 3.8s infinite;
-  }
   @keyframes xf {
     50% {
       translate: 0 -10px;

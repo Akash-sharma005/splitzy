@@ -259,8 +259,22 @@ It only loads on the homepage, so the app pages stay fast.
   tests) and build pass. Nothing else refers to the deleted files.
 - Not committed yet.
 
+**Removed "USD 42 → ₹3,528" – 25 Dec 2026**
+
+- Splitzy only works in rupees for now, so this example promised something it cannot do.
+  Akash approved removing it.
+- Removed the small card in the hero, the same line in the moving strip of examples, and the
+  same card on the login and signup pages.
+- Files: `landing/data/content.js`, `landing/styles/motion.css`, `landing/styles/sections.css`,
+  `auth/components/BrandPanel.jsx`.
+- Checked: lint, all tests and the build pass. Looked at the homepage and login page.
+
 ### Known gaps
 
+- The homepage still mentions other currencies in the "Multi-currency" feature card, the
+  currency converter demo, the "Abroad" story, the FAQ answer about dollars and baht, and the
+  trips text ("multi-currency flights"). The app does not support them yet. Akash decides
+  whether these stay.
 - There are no real reviews yet, so the "Stories" section shows example situations.
   The journal guides are not written yet and show "Coming soon".
 - The library `@react-three/drei` is installed but not used. It can be removed.

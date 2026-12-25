@@ -13,12 +13,6 @@ const ACCENT = ['not', 'friendships.'];
 const TOASTS = [
   { icon: '✓', tone: 'bg-[#0f766e]', title: 'Priya paid ₹1,200', sub: 'UPI · Confirmed just now' },
   { icon: '!', tone: 'bg-[#b45309]', title: 'Goa budget at 80%', sub: '₹4,800 left for the trip' },
-  {
-    icon: '$',
-    tone: 'bg-[#2557d6]',
-    title: 'USD 42 → ₹3,528',
-    sub: "Today's rate, saved in paise",
-  },
 ];
 
 /** Left side of the auth pages: night sky, the 3D split coin, headline and live toasts. */
@@ -97,7 +91,7 @@ export default function BrandPanel({ mode }) {
   );
 }
 
-/** Three glass notifications that take turns at the bottom of the panel. */
+/** Two glass notifications that take turns at the bottom of the panel. */
 function ToastStack() {
   const [i, setI] = useState(0);
   useEffect(() => {

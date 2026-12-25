@@ -27,14 +27,6 @@ export const HERO_CHIPS = [
     title: 'Goa budget 80%',
     sub: '₹19,200 of ₹24,000',
   },
-  {
-    cls: 'x-c3',
-    icon: '$',
-    bg: '#EBF1FC',
-    fg: '#2557D6',
-    title: 'USD 42 → ₹3,528',
-    sub: 'Today’s rate',
-  },
 ];
 
 export const TRUST_AVATARS = [
@@ -170,7 +162,6 @@ export const STATS = [
 export const MARQUEE = [
   ['Rahul paid ₹1,200 via UPI · Confirmed', ''],
   ['Goa Trip budget · 80% alert', 'a'],
-  ['USD 42.00 → ₹3,528.00', 'c'],
   ['Flat 4B rent · ₹28,500 split 3 ways', 'c'],
   ['Priya joined “Manali 2027” by link', ''],
   ['Wi-Fi bill · ₹999 split 4 ways', 'c'],
