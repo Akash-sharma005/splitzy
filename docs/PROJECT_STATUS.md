@@ -33,6 +33,7 @@ All code lives on one GitHub branch: `main`.
 | 17  | Email verification at signup | In progress | – |
 | 18  | Database library update | In progress | – |
 | 19  | Google login | Done | 25 Dec 2026 |
+| 20  | GitHub page | Done | 25 Dec 2026 |
 
 ## Working on now
 
@@ -2015,6 +2016,49 @@ account the first time. No password and no emailed code.
 ### How to check
 
 - Tap "Continue with Google" on the login page and pick your account. You are in.
+
+---
+
+## 20. GitHub page
+
+**Status:** Done · 25 Dec 2026
+
+The README is the first thing people see on GitHub. The old one was a list of rules for developers
+and still said that most features were not built.
+
+**Where it is:** `README.md`, pictures in `docs/images/`, developer rules in `docs/DEVELOPMENT.md`.
+
+### Plan
+
+- [x] Step 1 – Write a new README with pictures, and move the developer rules to their own file
+- [x] Step 2 – Akash checks it, then push to main
+
+### Step log
+
+**Step 1: New README – 25 Dec 2026**
+
+- It says what Splitzy is and does, how the money stays right, what it is built with and how to run
+  it. The people in the pictures are made up, and so is the UPI ID in the QR code.
+- The commands, structure and rules moved to `docs/DEVELOPMENT.md` without changes. `CLAUDE.md` and
+  `AGENTS.md` now point there.
+- The old command for a local database in Docker gave it an address that only works inside Docker.
+  The new one uses `localhost`.
+- Checked: every statement was compared with the code. The new database setting was tried with a real
+  replica set, but not in Docker, which is not on this Mac.
+
+**Step 2: Checked – 25 Dec 2026**
+
+- Akash saw a picture of the page and said yes to putting it on main.
+
+**Daily job switched off – 25 Dec 2026**
+
+- The "Scheduled jobs" check on GitHub failed every morning, because it asked for exchange rates,
+  which are not built yet. Akash said yes to switching off that daily run (`jobs.yml`).
+- The Monday email keeps its time. When other currencies are built, the daily run has to come back.
+
+### How to check
+
+- Open the repository on GitHub and read the page.
 
 ---
 

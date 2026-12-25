@@ -1,6 +1,6 @@
 # Instructions for AI coding agents (Claude, etc.)
 
-Read `README.md` first. It has the commands, the folder structure and the rules that
+Read `docs/DEVELOPMENT.md` first. It has the commands, the folder structure and the rules that
 must never be broken (money in paise, balances worked out not stored, and so on).
 The full design is in `docs/architecture.pdf`.
 
