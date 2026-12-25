@@ -5,12 +5,14 @@ import {
   accountResetLimiter,
   accountSignupLimiter,
   codeLimiter,
+  googleLimiter,
   loginLimiter,
   resetLimiter,
   signupLimiter,
 } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
 import * as c from './auth.controller.js';
+import * as google from './google.controller.js';
 import {
   forgotPasswordRules,
   loginRules,
@@ -39,6 +41,9 @@ router.post(
   c.verifySignup,
 );
 router.post('/auth/login', loginLimiter, validate(loginRules), accountLoginLimiter, c.login);
+// Pages the browser opens, not calls from the app: both answer by sending it on.
+router.get('/auth/google', google.start);
+router.get('/auth/google/callback', googleLimiter, google.callback);
 router.post('/auth/refresh', c.refresh);
 router.post('/auth/logout', c.logout);
 router.post('/auth/logout-all', requireAuth, c.logoutAll);

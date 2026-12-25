@@ -9,6 +9,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { useLogout } from '../../auth/hooks.js';
 import { authErrorMessage } from '../../auth/lib/errors.js';
+import { AddPassword } from '../components/AddPassword.jsx';
 import { BadgeStill } from '../components/BadgeStill.jsx';
 import { Devices } from '../components/Devices.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
@@ -41,6 +42,7 @@ export default function SettingsPage() {
     }
   };
   if (!user) return null;
+  const noPassword = user.hasPassword === false; // logs in with Google
 
   return (
     <>
@@ -94,7 +96,12 @@ export default function SettingsPage() {
         <Card title="Account" className="pf-account">
           <Row to="?edit=name" icon="friends" label="Name" value={user.name} />
           <Row icon="mail" label="Email" value={user.email} />
-          <Row to="?edit=password" icon="lock" label="Password" value="Change" />
+          <Row
+            to="?edit=password"
+            icon="lock"
+            label="Password"
+            value={noPassword ? 'Add' : 'Change'}
+          />
           <SwitchRow
             icon="bell"
             label="Email reminders"
@@ -149,13 +156,17 @@ export default function SettingsPage() {
       </IslandModal>
       <IslandModal
         kind="password"
-        title="Change password"
+        title={noPassword ? 'Add a password' : 'Change password'}
         doneTitle="Password changed"
         {...{ edit, close, user }}
       >
-        {(setDone, done) => (
-          <PasswordForm done={Boolean(done)} onDone={() => setDone(true)} onClose={close} />
-        )}
+        {(setDone, done) =>
+          noPassword ? (
+            <AddPassword email={user.email} onClose={close} />
+          ) : (
+            <PasswordForm done={Boolean(done)} onDone={() => setDone(true)} onClose={close} />
+          )
+        }
       </IslandModal>
       <Modal open={edit === 'name'} onClose={() => edit === 'name' && close()} title="Your name">
         <TextForm

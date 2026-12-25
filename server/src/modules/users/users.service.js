@@ -1,6 +1,6 @@
 import { GROUP_TYPES, MEMBER_STATUSES, simplifyDebts } from '@splitzy/shared';
 import { ApiError } from '../../lib/ApiError.js';
-import { checkPassword, hashPassword } from '../../lib/passwords.js';
+import { NOBODYS_HASH, checkPassword, hashPassword } from '../../lib/passwords.js';
 import { createSession, endAllSessions } from '../auth/auth.service.js';
 import { recordAuthEvent } from '../auth/authEvent.model.js';
 import { calculateBalances } from '../balances/balances.service.js';
@@ -23,7 +23,7 @@ export async function updateProfile(userId, input) {
 /** Logs out every device, then gives this one a new login. Returns its tokens. */
 export async function changePassword(userId, { currentPassword, newPassword }, meta = {}) {
   const user = await User.findById(userId).select('+passwordHash');
-  if (!user || !(await checkPassword(currentPassword, user.passwordHash))) {
+  if (!user || !(await checkPassword(currentPassword, user.passwordHash ?? NOBODYS_HASH))) {
     throw ApiError.badRequest('Current password is incorrect', undefined, 'INVALID_PASSWORD');
   }
   user.passwordHash = await hashPassword(newPassword);

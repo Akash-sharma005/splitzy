@@ -138,7 +138,7 @@ async function makeAccount(pending) {
 }
 
 /** Fire-and-forget welcome email. Errors are only logged. */
-function sendWelcomeEmail(user) {
+export function sendWelcomeEmail(user) {
   const email = welcomeEmail({ name: user.name, appUrl: env.clientUrl });
   sendMail({ to: user.email, ...email }).catch((err) => {
     logger.error({ err: err.message, email: user.email, mailMode }, 'Could not send welcome email');

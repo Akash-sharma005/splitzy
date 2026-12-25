@@ -44,6 +44,10 @@ export const codeLimiter = make(15, 30, WAIT, onlyWrong); // typing the code
 // Only wrong passwords count, so friends on one Wi-Fi don't lock each other out.
 export const loginLimiter = make(15, 20, WAIT, onlyWrong);
 export const accountLoginLimiter = make(15, 20, WAIT, { ...onlyWrong, keyGenerator: account });
+// Coming back from Google. This one is a page, not a call from the app, so it can't answer in JSON.
+export const googleLimiter = make(15, 60, WAIT, {
+  handler: (_req, res) => res.redirect(`${env.clientUrl}/login?google=busy`),
+});
 export const resetLimiter = make(15, 5, WAIT_RESET); // forgot / reset password
 export const accountResetLimiter = make(15, 5, WAIT_RESET, { keyGenerator: account }); // emails to one person
 export const passwordLimiter = make(15, 10, WAIT, {

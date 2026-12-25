@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import AuthSwitch from '../components/AuthSwitch.jsx';
 import FormArt from '../components/FormArt.jsx';
+import GoogleButton from '../components/GoogleButton.jsx';
 import SignupCode from '../components/SignupCode.jsx';
 import { SignupForm } from '../components/SignupForm.jsx';
 import { usePendingSignup } from '../hooks.js';
@@ -24,6 +25,7 @@ export default function SignupPage() {
         Start splitting with your flatmates and trip crew. It takes a minute.
       </p>
       <AuthSwitch mode="signup" />
+      <GoogleButton from="signup" />
       <div className="mt-7">
         <SignupForm
           draft={draft}

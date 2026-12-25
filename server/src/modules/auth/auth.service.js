@@ -41,7 +41,8 @@ export async function login({ email, password }, meta = {}) {
   // Same error for "no such user" and "wrong password" so emails can't be probed.
   // It also takes as long, so the time can't tell either.
   const pending = user ? null : await latestPending(email);
-  const { passwordHash } = user ?? pending ?? { passwordHash: NOBODYS_HASH };
+  // Someone who only uses Google has no password either.
+  const passwordHash = (user ?? pending)?.passwordHash ?? NOBODYS_HASH;
   const matches = await checkPassword(password, passwordHash);
   if (pending && matches) return { signupToken: await openAgain(pending) };
   if (!user || !matches) {
@@ -202,6 +203,7 @@ export async function resetPassword({ token, newPassword }, meta = {}) {
     passwordHash &&
     (await User.findOneAndUpdate(link, {
       passwordHash,
+      hasPassword: true,
       $unset: { resetTokenHash: 1, resetExpiresAt: 1 },
     }));
   if (!user) {

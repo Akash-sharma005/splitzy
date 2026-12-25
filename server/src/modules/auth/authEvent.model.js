@@ -9,6 +9,7 @@ export const AUTH_EVENTS = [
   'password_reset_requested',
   'password_reset',
   'password_changed',
+  'google_linked',
 ];
 
 // Append-only record of account activity: who signed up, logged in, reset a password, and when.

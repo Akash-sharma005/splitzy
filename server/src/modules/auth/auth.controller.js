@@ -7,11 +7,11 @@ import * as authService from './auth.service.js';
 import { SIGNUP_HOURS, findPending } from './pendingSignup.model.js';
 import * as signupService from './signup.service.js';
 
-const baseCookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax' };
+export const baseCookie = { httpOnly: true, secure: env.isProd, sameSite: 'lax' };
 // Refresh cookie is only ever sent to the auth endpoints.
 const refreshCookie = { ...baseCookie, path: '/api/v1/auth' };
 
-const requestMeta = (req) => ({ ip: req.ip, userAgent: req.get('user-agent') });
+export const requestMeta = (req) => ({ ip: req.ip, userAgent: req.get('user-agent') });
 
 export function setAuthCookies(res, { accessToken, refreshToken }) {
   res.cookie(ACCESS_COOKIE, accessToken, { ...baseCookie, maxAge: 15 * 60 * 1000 });

@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import AuthSwitch from '../components/AuthSwitch.jsx';
 import FormArt from '../components/FormArt.jsx';
+import GoogleButton from '../components/GoogleButton.jsx';
 import { LoginForm } from '../components/LoginForm.jsx';
 
 export default function LoginPage() {
@@ -15,6 +16,7 @@ export default function LoginPage() {
         Log in to see your balances and pending UPI confirmations.
       </p>
       <AuthSwitch mode="login" />
+      <GoogleButton from="login" />
       <div className="mt-7">
         <LoginForm />
       </div>

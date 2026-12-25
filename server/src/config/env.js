@@ -30,6 +30,12 @@ export const env = Object.freeze({
 
   jobSecret: process.env.JOB_SECRET || 'dev-job-secret',
 
+  // "Continue with Google". Without these two the button says it isn't ready yet.
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID?.trim(),
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  },
+
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME,
     apiKey: process.env.CLOUDINARY_API_KEY,

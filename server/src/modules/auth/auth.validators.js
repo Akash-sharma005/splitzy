@@ -1,4 +1,4 @@
-import { body } from 'express-validator';
+import { body, validationResult } from 'express-validator';
 import { shortText } from '../../middleware/validate.js';
 
 // Factories, not shared chains: express-validator chains are mutable, so reusing one
@@ -35,6 +35,16 @@ export const signupRules = [
     .matches(/^[\w.-]{2,256}@[a-zA-Z][a-zA-Z]{2,64}$/)
     .withMessage('Enter a valid UPI ID, e.g. name@okaxis'),
 ];
+
+/** Name and email from Google, by the same rules as the signup form. Null when it isn't usable. */
+export async function cleanGoogleProfile({ name, email: address }) {
+  const req = { body: { name, email: address } };
+  await email().run(req);
+  if (!validationResult(req).isEmpty()) return null;
+  const nameOk = (await shortText(body('name'), 80, 'Name').run(req)).isEmpty();
+  // No name we can show: the part before the @, which people can change in their profile.
+  return { email: req.body.email, name: nameOk ? req.body.name : req.body.email.split('@')[0] };
+}
 
 export const signupCodeRules = [
   body('code')

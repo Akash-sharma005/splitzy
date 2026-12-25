@@ -32,6 +32,7 @@ All code lives on one GitHub branch: `main`.
 | 16  | Testing and security check | In progress | – |
 | 17  | Email verification at signup | In progress | – |
 | 18  | Database library update | In progress | – |
+| 19  | Google login | In progress | – |
 
 ## Working on now
 
@@ -46,6 +47,7 @@ accounts (see 16). What is still open:
 - **17. Email verification at signup:** Live since 24 Dec 2026 (`5a32191`). One real signup on the
   live site still has to be tried.
 - **18. Database library update:** Built and tested on a copy. Not pushed yet: waiting for Akash's yes.
+- **19. Google login:** Built and pushed, but the button is hidden until Akash has made the Google key.
 
 ## Next
 
@@ -269,12 +271,24 @@ It only loads on the homepage, so the app pages stay fast.
   `auth/components/BrandPanel.jsx`.
 - Checked: lint, all tests and the build pass. Looked at the homepage and login page.
 
+**Removed the other promises about currencies – 25 Dec 2026**
+
+- Five more places on the homepage said Splitzy works with other currencies. It does not yet.
+- Removed the "Multi-currency" card, the currency converter demo and the "Abroad" story, and
+  moved the cards that are left so there are no empty gaps.
+- Took "multi-currency" out of the trips text. The question about dollars and baht now says
+  "Not yet, only rupees for now".
+- The picture `feature-multi-currency.svg` is not used now. It is kept for when other
+  currencies are built.
+- Files: `data/content.js`, `components/FeatureLab.jsx`, `components/Features.jsx`,
+  `components/Stories.jsx`, `lib/lab.js`, `lib/lab.test.js`, `styles/sections.css`,
+  `styles/motion.css` (all in `client/src/features/landing/`).
+- Checked: lint, tests and build pass (the 2 tests for the removed converter are gone).
+  Looked at the page on desktop and phone sizes.
+- Pushed to main on 25 Dec 2026, together with the code for Google login.
+
 ### Known gaps
 
-- The homepage still mentions other currencies in the "Multi-currency" feature card, the
-  currency converter demo, the "Abroad" story, the FAQ answer about dollars and baht, and the
-  trips text ("multi-currency flights"). The app does not support them yet. Akash decides
-  whether these stay.
 - There are no real reviews yet, so the "Stories" section shows example situations.
   The journal guides are not written yet and show "Coming soon".
 - The library `@react-three/drei` is installed but not used. It can be removed.
@@ -1902,6 +1916,82 @@ one setting in the other files that update the database.
 
 - Run `npm install` once, then `npm test` and `npm audit`.
 - After a push: add an expense on the live site, change it and delete it.
+
+---
+
+## 19. Google login
+
+**Status:** In progress · **Started:** 25 Dec 2026
+
+A "Continue with Google" button on the login and signup pages. One tap logs you in, or makes your
+account the first time. No password and no emailed code.
+
+**Where the code is:** `server/src/modules/auth/google.service.js` and `google.controller.js`,
+`client/src/features/auth/components/GoogleButton.jsx`.
+
+### Plan
+
+- [x] Step 1 – Server: send people to Google, check the answer, log in or make the account
+- [x] Step 2 – Screens: the button, clear messages, and "Password" on the profile page
+- [x] Step 3 – Test it with a pretend Google
+- [x] Step 4 – Push the code to main with the button hidden
+- [ ] Step 5 – Akash makes the Google key and puts it on Render
+- [ ] Step 6 – Try a real login on the live site, then show the button
+
+### Step log
+
+**Step 1: Server – 25 Dec 2026**
+
+- The browser goes to Google, you pick an account, and Google sends it back with a one-time code.
+  Our server swaps the code for your name and email. No Google script runs on our pages, so the
+  strict browser rules in `vercel.json` did not have to change.
+- New settings: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Without them the button says it is
+  not ready yet, and everything else works as before.
+- Tests: `server/src/modules/auth/google.test.js`.
+
+**Step 2: Screens – 25 Dec 2026**
+
+- "Continue with Google" is above the form on the login and signup pages. Invite links still bring
+  you to the group afterwards.
+- When it doesn't work, you come back to the form with a short message.
+- Profile: someone without a password sees "Add" and can get an emailed link to choose one.
+
+**Step 3: Tests – 25 Dec 2026**
+
+- All server tests (212) and app tests (113) pass, and lint and the build.
+- The screens were tried in Chrome, on computer and phone sizes, with a pretend Google and a
+  test database. The real Google was not tried yet.
+
+**Step 4: Pushed with the button hidden – 25 Dec 2026**
+
+- Akash wanted the homepage fixes live now, and there is no Google key yet. So the button is
+  hidden with `GOOGLE_ON = false` in `client/src/features/auth/lib/google.js`.
+- Checked: without the key the server starts in production mode, login and signup show no Google
+  button, and opening `/api/v1/auth/google` by hand gives a "not ready yet" message.
+- To show the button: set both keys on Render, open `/api/v1/auth/google` on the live site and log
+  in once, then set `GOOGLE_ON` to `true` and push.
+
+### How it works
+
+- **Database:** two new fields on a user, `googleId` and `hasPassword`. The password can now be
+  empty. Existing accounts need no change. MongoDB makes one new index when the server starts.
+- **Same email as an existing account:** you get that same account, and your password still works.
+- **Accounts from before the emailed codes (24 Dec 2026):** nobody ever checked those emails. The
+  first Google login removes the old password and logs out the other devices, in case a stranger
+  made the account. If the password was reset by email before, it stays.
+- **Google accounts with an address of another company (like Yahoo):** if that email already has a
+  Splitzy account, you must use your password.
+
+### Known gaps
+
+- Google doesn't allow logins inside the browser of apps like LinkedIn or Instagram. The button
+  says to open Chrome or Safari, or to use email.
+- `CLIENT_URL` on Render must be https://www.splitzy.space, or Google sends people to the wrong
+  address. Check this in step 5.
+
+### How to check
+
+- Tap "Continue with Google" on the login page and pick your account. You are in.
 
 ---
 
