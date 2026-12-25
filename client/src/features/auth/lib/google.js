@@ -1,10 +1,7 @@
 // "Continue with Google" is not a call from the app: the whole page goes to our server, on to
 // Google, and comes back logged in. When it didn't work it comes back with ?google=<why>.
-/**
- * Turn this on once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set on Render and a real login
- * worked. Until then nobody sees the button. To try it: open /api/v1/auth/google on the site.
- */
-export const GOOGLE_ON = false;
+/** Shows the button. Turn it off if the Google key on Render ever stops working. */
+export const GOOGLE_ON = true;
 
 const WHY = {
   password: 'You already have a Splitzy account with this email. Please log in with your password.',

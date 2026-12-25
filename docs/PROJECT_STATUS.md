@@ -32,7 +32,7 @@ All code lives on one GitHub branch: `main`.
 | 16  | Testing and security check | In progress | – |
 | 17  | Email verification at signup | In progress | – |
 | 18  | Database library update | In progress | – |
-| 19  | Google login | In progress | – |
+| 19  | Google login | Done | 25 Dec 2026 |
 
 ## Working on now
 
@@ -47,7 +47,6 @@ accounts (see 16). What is still open:
 - **17. Email verification at signup:** Live since 24 Dec 2026 (`5a32191`). One real signup on the
   live site still has to be tried.
 - **18. Database library update:** Built and tested on a copy. Not pushed yet: waiting for Akash's yes.
-- **19. Google login:** Built and pushed, but the button is hidden until Akash has made the Google key.
 
 ## Next
 
@@ -1921,7 +1920,7 @@ one setting in the other files that update the database.
 
 ## 19. Google login
 
-**Status:** In progress · **Started:** 25 Dec 2026
+**Status:** Done · 25 Dec 2026
 
 A "Continue with Google" button on the login and signup pages. One tap logs you in, or makes your
 account the first time. No password and no emailed code.
@@ -1938,7 +1937,7 @@ account the first time. No password and no emailed code.
 - [x] Step 5 – Akash makes the Google key and puts it on Render
 - [x] Step 6 – Try a real login on the live site
 - [x] Step 7 – Privacy and terms pages, which Google wants before the app can be published
-- [ ] Step 8 – Akash clicks "Publish app" at Google, then show the button
+- [x] Step 8 – Akash clicks "Publish app" at Google, then show the button
 
 ### Step log
 
@@ -1986,6 +1985,12 @@ account the first time. No password and no emailed code.
 - Akash approved the text, but wants no email address and no LinkedIn link on the pages. So the
   lines that told people to write to us are gone, and the page says that a whole account can't be
   deleted yet. Pushed to main with Akash's yes.
+
+**Step 8: The button is on – 25 Dec 2026**
+
+- Akash published the app at Google ("In production"), so everyone can use it.
+- `GOOGLE_ON` is now `true`. The whole way was tried again with the pretend Google, on computer and
+  phone sizes. Pushed to main.
 
 ### How it works
 
