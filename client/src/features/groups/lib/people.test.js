@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TYPES } from './groupTypes.js';
+import { longestWord } from './longestWord.js';
 import { dashboardIslands, namesText, newcomers } from './people.js';
 
 describe('namesText', () => {
@@ -37,5 +38,12 @@ describe('dashboardIslands', () => {
     expect(kinds([g('1'), g('2')])).toEqual(['trip', 'trip', 'flat']);
     expect(dashboardIslands([1, 2, 3, 4].map(g), TYPES)).toHaveLength(3);
     expect(kinds([{ id: '1', type: 'normal', name: 'Old' }])[0]).toBe('trip');
+  });
+});
+
+describe('longestWord', () => {
+  it('counts the letters of the longest word', () => {
+    expect(longestWord('Rameshwaram')).toBe(11);
+    expect(longestWord('Flat 402 Koramangala')).toBe(11);
   });
 });

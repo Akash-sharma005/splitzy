@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout.jsx';
 import { useAuth } from '../features/auth/AuthContext.jsx';
+import { useIsLoggingIn } from '../features/auth/hooks.js';
 import AuthLayout from '../features/auth/components/AuthLayout.jsx';
 import { isDashboardLink, leaveAuthPageTo } from '../features/auth/lib/redirect.js';
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage.jsx';
@@ -43,23 +44,23 @@ function ProtectedRoute() {
 }
 
 /**
- * Login/signup pages. People who log in or sign up here go on to the app; people who were
+ * Login/signup pages. The form shows at once, also while the server is still waking up and we
+ * don't know yet who is here. People who log in or sign up here go on to the app; people who were
  * already logged in and opened a shared link go to the homepage (see leaveAuthPageTo).
  */
 function GuestRoute() {
   const { user, isLoading } = useAuth();
+  const loggingIn = useIsLoggingIn();
   const [params] = useSearchParams();
   const { pathname, key } = useLocation();
   const [wasGuest, setWasGuest] = useState(false);
   const redirect = params.get('redirect');
   const openedDirectly = key === 'default'; // React Router's key for the first page opened
 
-  if (isLoading) return <PageLoading />;
-  if (!user) {
-    if (openedDirectly && isDashboardLink(redirect)) return <Navigate to="/" replace />;
-    if (!wasGuest) setWasGuest(true);
-    return <Outlet />;
-  }
+  if (!user && openedDirectly && isDashboardLink(redirect)) return <Navigate to="/" replace />;
+  if (!wasGuest && (loggingIn || (!user && !isLoading))) setWasGuest(true);
+  // Someone who sends the login form gets that account, even if an older login turns up meanwhile.
+  if (!user || loggingIn) return <Outlet />;
   return (
     <Navigate
       to={leaveAuthPageTo({ justEntered: wasGuest, openedDirectly, pathname, redirect })}

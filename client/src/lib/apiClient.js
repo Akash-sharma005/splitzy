@@ -5,11 +5,12 @@ import axios from 'axios';
 const client = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 75_000 });
 
 export class ApiError extends Error {
-  constructor({ status, code, message, details }) {
+  constructor({ status, code, message, details, timedOut = false }) {
     super(message);
     this.status = status;
     this.code = code;
     this.details = details;
+    this.timedOut = timedOut; // waited the full time above without an answer
   }
 }
 
@@ -67,6 +68,7 @@ client.interceptors.response.use(
         code: body?.code ?? (status ? 'HTTP_ERROR' : 'NETWORK_ERROR'),
         message: body?.message ?? 'Could not reach the server',
         details: body?.details,
+        timedOut: error.code === 'ECONNABORTED',
       }),
     );
   },

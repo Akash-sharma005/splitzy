@@ -14,16 +14,20 @@ export function GroupCard({ group }) {
         <img src={islandPicture(group.type)} alt="" />
       </span>
       <span className="gr-card-body">
-        <b>{group.name}</b>
-        <TypeBadge type={group.type} />
-        <Faces people={group.members} />
-        {balance ? (
-          <small className={balance > 0 ? 'pos' : 'neg'}>
-            {balance > 0 ? 'You get back' : 'You owe'} {rupees(Math.abs(balance))}
-          </small>
-        ) : (
-          <small>{count === 1 ? 'Just you so far' : `${count} people`}</small>
-        )}
+        <span className="gr-card-row">
+          <b>{group.name}</b>
+          <TypeBadge type={group.type} />
+        </span>
+        <span className="gr-card-row">
+          <Faces people={group.members} />
+          {balance ? (
+            <small className={balance > 0 ? 'pos' : 'neg'}>
+              {balance > 0 ? 'You get back' : 'You owe'} {rupees(Math.abs(balance))}
+            </small>
+          ) : (
+            <small>{count === 1 ? 'Just you so far' : `${count} people`}</small>
+          )}
+        </span>
       </span>
     </Link>
   );

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
+import { useSlow } from '../../../hooks/useSlow.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { authErrorMessage } from '../../auth/lib/errors.js';
 import SplitzyLogo from '../../landing/components/SplitzyLogo.jsx';
@@ -23,7 +24,7 @@ export default function JoinGroupPage() {
   if (error && !isLoading) content = <Problem error={error} retry={retry} />;
   else if (invite.data && !isLoading) content = <Invite token={token} invite={invite.data} />;
   else if (invite.error) content = <Problem error={invite.error} retry={invite.refetch} />;
-  else content = <p role="status">Opening your invite…</p>;
+  else content = <Opening />;
 
   return (
     <main className="app-root gr-invite">
@@ -36,6 +37,15 @@ export default function JoinGroupPage() {
       </header>
       {content}
     </main>
+  );
+}
+
+function Opening() {
+  const slow = useSlow();
+  return (
+    <p role="status">
+      {slow ? 'Still opening. The first visit can take up to a minute…' : 'Opening your invite…'}
+    </p>
   );
 }
 

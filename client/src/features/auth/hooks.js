@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { forgetData, showLoggedOut } from '../../lib/queryClient.js';
 import { qk } from '../../lib/queryKeys.js';
 import { authApi } from './api.js';
+import { firstCheck } from './lib/firstCheck.js';
 import { tellOtherTabs } from './lib/tabs.js';
 
 /** No internet, or a server that is busy or waking up. Says nothing about being logged in. */
@@ -17,7 +18,8 @@ export function useMe() {
         throw err;
       }),
     staleTime: 5 * 60_000,
-    retry: (failed, error) => isPassing(error) && failed < 2,
+    // Not after a timeout: that was more than a minute already, so say so now.
+    retry: (failed, error) => isPassing(error) && !error.timedOut && failed < 2,
   });
 }
 
@@ -33,6 +35,10 @@ function leave(qc) {
   tellOtherTabs(null);
 }
 
+/** While this runs, the login page stays open (see GuestRoute). */
+const LOGIN = { mutationKey: ['login'] };
+export const useIsLoggingIn = () => useIsMutating(LOGIN) > 0;
+
 /**
  * `beforeEnter` (optional) runs after the server said yes but before the app treats you as
  * logged in, so a short success animation can play before the redirect.
@@ -40,7 +46,9 @@ function leave(qc) {
 export function useLogin({ beforeEnter } = {}) {
   const qc = useQueryClient();
   return useMutation({
+    ...LOGIN,
     mutationFn: async (values) => {
+      await firstCheck(qc);
       const user = await authApi.login(values);
       await beforeEnter?.(user);
       return user;
@@ -58,7 +66,10 @@ export const usePendingSignup = () =>
 /** After logging in with an email that isn't confirmed: gets the code page ready. */
 export function useOpenSignup() {
   const qc = useQueryClient();
-  return () => qc.fetchQuery(pendingSignup).catch(() => null);
+  return async () => {
+    await qc.cancelQueries({ queryKey: qk.signup }); // asked before there was a code
+    return qc.fetchQuery(pendingSignup).catch(() => null);
+  };
 }
 
 /** Step 1: the form. The server emails a code; there is no account yet. */
@@ -66,7 +77,13 @@ export function useSignup() {
   const qc = useQueryClient();
   return useMutation({
     // The optional UPI ID is saved by the server as part of signup.
-    mutationFn: ({ upiId, ...account }) => authApi.signup(upiId ? { ...account, upiId } : account),
+    mutationFn: async ({ upiId, ...account }) => {
+      const user = await firstCheck(qc);
+      if (user) return undefined; // already logged in: GuestRoute takes them on
+      // An older answer about a waiting code must not replace the one we are about to get.
+      await qc.cancelQueries({ queryKey: qk.signup });
+      return authApi.signup(upiId ? { ...account, upiId } : account);
+    },
     onSuccess: (started) => qc.setQueryData(qk.signup, started),
   });
 }

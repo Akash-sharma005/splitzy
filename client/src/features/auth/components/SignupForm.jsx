@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -28,12 +29,16 @@ export function SignupForm({ draft = EMPTY, onDraft, notice }) {
     register,
     handleSubmit,
     setError,
+    getValues,
     watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: draft,
   });
+
+  // Also when the code page of an earlier signup takes over while someone is typing.
+  useEffect(() => () => onDraft?.(getValues()), [onDraft, getValues]);
 
   const onSubmit = (values) => {
     onDraft?.(values);

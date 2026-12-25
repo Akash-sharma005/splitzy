@@ -21,6 +21,7 @@ import { GroupIsland } from '../components/GroupIsland.jsx';
 import { JoinToast } from '../components/JoinToast.jsx';
 import { TypeBadge } from '../components/TypeBadge.jsx';
 import { useGroup } from '../hooks.js';
+import { longestWord } from '../lib/longestWord.js';
 import { toFigures } from '../lib/people.js';
 
 export default function GroupDetailPage() {
@@ -69,6 +70,7 @@ function GroupView({ group, money }) {
   const spent = money?.spentPaise > 0;
   const insights = spent && params.get('tab') === 'insights';
   const mine = money?.balances[user?.id] ?? 0;
+  const longest = longestWord(group.name);
   const people = useMemo(() => toFigures(group.members), [group.members]);
 
   return (
@@ -88,7 +90,9 @@ function GroupView({ group, money }) {
           ) : (
             !spent && !justTwo && <TypeBadge type={group.type} />
           )}
-          <h1>{group.name}</h1>
+          <h1 className={longest > 11 ? 'long' : undefined} style={{ '--longest': longest }}>
+            {group.name}
+          </h1>
           {spent && (
             <p className="ex-net">
               <small>{mine > 0 ? 'You get back' : mine < 0 ? 'You owe' : 'Your balance'}</small>

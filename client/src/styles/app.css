@@ -383,6 +383,8 @@
     display: grid;
     grid-template-columns: 248px minmax(0, 1fr);
     min-height: 100dvh;
+    /* Side space of the top bar and the page, so they always line up. Wider than 1600px: centred. */
+    --sh-edge: max(28px, calc((100% - 1600px) / 2));
   }
   .sh-alone {
     display: grid;
@@ -520,7 +522,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px 28px;
+    padding: 13px var(--sh-edge);
     background: rgb(251 249 245 / 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -570,8 +572,7 @@
     display: grid;
     align-content: start;
     gap: 20px;
-    max-width: 1280px;
-    padding: 10px 28px 40px;
+    padding: 10px var(--sh-edge) 40px;
     animation: sh-enter 0.4s var(--smooth);
   }
 
@@ -822,6 +823,13 @@
   .app-root .in-people .in-bar b:first-child,
   .app-root .gr-still b {
     overflow-wrap: anywhere;
+  }
+  /* A button with a group name in it may take two lines. */
+  .app-root .gr-side > .ui-btn {
+    padding-block: 10px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
   }
   .app-root .ex-net b {
     overflow-wrap: break-word;
@@ -1217,17 +1225,22 @@
   }
   .app-root .gr-card-body {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
     gap: 12px;
     padding: 18px 20px 20px;
   }
-  .gr-card-body > b {
-    font: 600 24px/1.15 var(--font-display);
-    overflow-wrap: anywhere;
+  .app-root .gr-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
   }
-  .app-root .gr-card-body .gr-type {
-    justify-self: end;
+  /* A long word moves the badge to the next line. It is only cut when it is wider than the card. */
+  .gr-card-row > b {
+    flex: 1 1 min-content;
+    max-width: 100%;
+    font: 600 24px/1.15 var(--font-display);
+    overflow-wrap: break-word;
   }
   .gr-card-body small {
     font-size: 14px;
@@ -1276,12 +1289,13 @@
     width: 52%;
     height: 100%;
     padding: 0 0 0 44px;
+    container-type: inline-size;
   }
   .gr-banner h1 {
     display: -webkit-box;
     overflow: hidden;
     padding-bottom: 0.1em;
-    font-size: clamp(38px, 4.6vw, 60px);
+    font-size: max(24px, min(clamp(38px, 4.6vw, 60px), calc(100cqi / (var(--longest, 1) * 0.6))));
     overflow-wrap: anywhere;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -1502,7 +1516,7 @@
       padding: 22px;
     }
     .gr-banner h1 {
-      font-size: 34px;
+      font-size: max(24px, min(34px, calc((100cqi - 116px) / (var(--longest, 1) * 0.6))));
       -webkit-line-clamp: 2;
     }
     .app-root .gr-toast {
@@ -3182,6 +3196,14 @@
     }
     .app-root .gr-banner:has(.mg-open) h1 {
       padding-right: 116px;
+    }
+    /* A long word doesn't fit beside "Manage", so the name goes under it. A badge above it already does that. */
+    .app-root .gr-banner:has(.mg-open) h1.long {
+      padding-right: 0;
+      font-size: max(24px, min(34px, calc(100cqi / (var(--longest) * 0.6))));
+    }
+    .app-root .gr-banner:has(.mg-open) h1.long:first-child {
+      margin-top: 44px;
     }
     .app-root .mg-back {
       margin: -8px 20px calc(14px + env(safe-area-inset-bottom));

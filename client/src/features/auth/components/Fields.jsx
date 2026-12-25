@@ -1,4 +1,5 @@
 import { forwardRef, useId, useState } from 'react';
+import { useSlow } from '../../../hooks/useSlow.js';
 
 /** Label + input + hint/error, wired for screen readers. Works with react-hook-form's register. */
 export const TextField = forwardRef(function TextField(
@@ -123,23 +124,30 @@ const EyeOff = () => (
   </svg>
 );
 
-/** The main button: cobalt, full width, with a shine on hover and a spinner while busy. */
+/** The main button: cobalt, full width, with a shine on hover and a spinner while busy. After a
+ *  few seconds it says why it takes long: the server can be waking up. */
 export function SubmitButton({ busy, children, busyText = 'Please wait…' }) {
+  const slow = useSlow(busy);
   return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="auth-btn flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white"
-    >
-      {busy && (
-        <span
-          className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white"
-          style={{ animation: 'auth-spin 0.8s linear infinite' }}
-          aria-hidden="true"
-        />
-      )}
-      {busy ? busyText : children}
-    </button>
+    <div>
+      <button
+        type="submit"
+        disabled={busy}
+        className="auth-btn flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white"
+      >
+        {busy && (
+          <span
+            className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white"
+            style={{ animation: 'auth-spin 0.8s linear infinite' }}
+            aria-hidden="true"
+          />
+        )}
+        {busy ? busyText : children}
+      </button>
+      <p role="status" className={slow ? 'mt-3 text-center text-[14px] text-[#5c667a]' : 'sr-only'}>
+        {slow && 'Splitzy is waking up. This can take up to a minute.'}
+      </p>
+    </div>
   );
 }
 

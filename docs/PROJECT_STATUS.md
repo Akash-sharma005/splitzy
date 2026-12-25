@@ -898,6 +898,19 @@ Akash picked the island design and said to build it (22 Dec 2026).
 - Checked: the Socket.io client reaches the live server with this setting. Not yet checked
   with the new app on the live site.
 
+**Step 7: spacing fixes – 25 Dec 2026**
+
+- Akash saw "Rameshwaram" cut in two on its card, and "New group" far from the right edge.
+- Group cards: the name now has its own line with the badge. Before, the text below it took its space.
+- Every page after login now lines up with the top bar. Up to 1600 px it uses the full width. On
+  wider screens the page and the top bar are centred together.
+- Group page: the title gets smaller so a long word fits. On phones it goes under "Manage".
+- Friends: a long "Pay … for (group)" button now takes two lines. It was cut off on phones.
+- Main files: `styles/app.css`, `GroupCard.jsx`, `GroupDetailPage.jsx`, `lib/longestWord.js`.
+- Checked on a copy with its own database: 11 pages at 8 widths, from 360 to 2560 px. App tests
+  (110) pass, lint has 0 errors, build works.
+- Pushed to main on 25 Dec 2026 with Akash's yes, together with the faster login (see 16, step 10).
+
 ### How the QR code works
 
 - `ShareLink.jsx` gives the invite address to `QRCodeSVG` from the `qrcode.react` package,
@@ -1595,6 +1608,7 @@ The attacks ran on a copy with its own database, never on the live site.
 - [x] Step 7 – Second round: fix what was left, and look for more
 - [x] Step 8 – Push the second round to main
 - [x] Step 9 – Go through the app as a new user, and with a bad connection
+- [x] Step 10 – Login and signup open at once while the server wakes up
 
 ### Step log
 
@@ -1721,6 +1735,20 @@ Tests now: server 191, app 109, shared 30, and the browser tests.
     said that the percentages don't add up. They now stay in it.
 - Checked: server 198 tests, app 109, shared 30.
 
+**Step 10: Login and signup open at once – 25 Dec 2026**
+
+- Akash saw a blank "Still loading" page on `/signup`. The free Render server sleeps when nobody uses
+  it, and the page waited for it to say whether you are logged in.
+- Now login, signup and forgot password show their form at once. The check runs behind it. Someone who
+  is already logged in is still sent on, as soon as the server answers.
+- Sending a form while the server is asleep waits for that check first, then sends. After 5 seconds the
+  form says that Splitzy is waking up. If the server never answers, a message comes and what was typed stays.
+- The invite page now also says why it takes long. It still has to wait: the group comes from the server.
+- Main files: `router.jsx` (GuestRoute), `features/auth/hooks.js`, `features/auth/lib/firstCheck.js`.
+- Checked on a copy with its own database and a server made to sleep for 8 seconds: the signup form
+  came after 8.5 seconds before, and after 0.2 seconds now. 22 browser checks passed. App tests: 111.
+- Pushed to main on 25 Dec 2026 with Akash's yes, together with the spacing fixes (see 7, step 7).
+
 ### Decisions
 
 - Made while testing, Akash can change them: amounts of an old expense can't change when that
@@ -1732,6 +1760,8 @@ Tests now: server 191, app 109, shared 30, and the browser tests.
   still stops them from guessing a password.
 - If you close the form after the connection dropped, look at the list before adding it again: a new
   form counts as a new expense.
+- The server itself still sleeps on the free plan, so the first login, signup, invite or app page after a
+  quiet time can still take up to a minute.
 - Someone removed from a group can come back with the old invite link, until an admin makes a new one.
 - Not tested: real UPI payments, a real phone, a real signup with an emailed code.
 
