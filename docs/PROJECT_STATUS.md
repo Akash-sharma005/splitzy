@@ -1703,6 +1703,24 @@ A bad connection, found and fixed:
 
 Tests now: server 191, app 109, shared 30, and the browser tests.
 
+**Last round, on the new database library – 25 Dec 2026**
+
+- On a separate copy with its own database. All browser tests again, on computer and phone sizes, plus:
+  - 5,700 requests with junk in every field of every address.
+  - 5,700 random steps with money (add, edit, delete, bring back, pay, answer), checked against
+    separate sums. Every balance was right and every group added up to ₹0.
+  - Signup codes, reset links, reminders and the Monday email, with a pretend mail server that kept
+    the emails. Nothing was sent. Also when an email is refused, and when the timer fires three times.
+- Found and fixed:
+  - **Many logins at once made the app stand still for everyone:** 40 logins, and everybody waited
+    more than 5 seconds. Passwords are now checked one at a time (`server/src/lib/passwords.js`), and
+    when more than 20 wait, the next ones hear that Splitzy is busy.
+  - **Made-up reset links** cost the server as much work as real ones. They are now refused first.
+  - **Half an emoji** in the login or signup form gave "Something went wrong" (`app.js`).
+  - **1% of a few paise:** someone whose share rounded to ₹0 fell out of the expense, and the next edit
+    said that the percentages don't add up. They now stay in it.
+- Checked: server 198 tests, app 109, shared 30.
+
 ### Decisions
 
 - Made while testing, Akash can change them: amounts of an old expense can't change when that
@@ -1715,7 +1733,7 @@ Tests now: server 191, app 109, shared 30, and the browser tests.
 - If you close the form after the connection dropped, look at the list before adding it again: a new
   form counts as a new expense.
 - Someone removed from a group can come back with the old invite link, until an admin makes a new one.
-- Not tested: real UPI payments, real emails, a real phone.
+- Not tested: real UPI payments, a real phone, a real signup with an emailed code.
 
 ### How to check
 

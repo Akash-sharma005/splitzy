@@ -117,7 +117,8 @@ function assertRupees({ currency }) {
 
 /**
  * Who pays what. People are put in the group's member order first, so leftover paise always go
- * to the same people. Anyone whose share is ₹0 is not part of the expense.
+ * to the same people. Anyone with nothing to pay is not part of the expense. Someone whose 1% of a
+ * few paise rounds to ₹0 stays, or the percentages would not add up at the next edit.
  * `alreadyIn` are people from the saved expense: they may have left the group since.
  */
 function shareOut(group, { amountPaise, splitType, splits, paidBy }, alreadyIn = []) {
@@ -139,7 +140,9 @@ function shareOut(group, { amountPaise, splitType, splits, paidBy }, alreadyIn =
   const participants = splits
     .map((s) => ({ ...s, user: String(s.user) }))
     .sort((a, b) => order.get(a.user) - order.get(b.user));
-  return calculateSplits({ amountPaise, splitType, participants }).filter((s) => s.amountPaise > 0);
+  return calculateSplits({ amountPaise, splitType, participants }).filter(
+    (s) => s.amountPaise > 0 || s.percent > 0 || s.shares > 0,
+  );
 }
 
 /** Tells everyone who paid or has a share, except the person who did it. */

@@ -69,6 +69,29 @@ describe('login limits', () => {
   });
 });
 
+test('a flood of logins doesn’t make the app stand still for everyone else', async () => {
+  const asha = await signUp('Asha');
+  const logins = Array.from({ length: 30 }, (_, i) =>
+    from(`5.5.5.${i}`, '/auth/login', { email: `x${i}@example.com`, password: 'nope' }).then(
+      (res) => res.status,
+    ),
+  );
+  let isOver = false;
+  const all = Promise.all(logins).finally(() => (isOver = true));
+  let answered = 0;
+  while (!isOver) {
+    await asha.agent.get(`${API}/auth/me`).expect(200);
+    answered += 1;
+  }
+  const seen = await all;
+  expect(answered).toBeGreaterThan(8); // it was 1 or 2 when all passwords were checked together
+  expect(new Set(seen)).toEqual(new Set([401, 503])); // the last ones hear that it is busy
+  await from('6.6.6.6', '/auth/login', {
+    email: 'asha@example.com',
+    password: 'correct-horse',
+  }).expect(200);
+});
+
 test('live updates stop when a device is logged out, and need a real login', async () => {
   const server = http.createServer(app);
   const io = initSocket(server);

@@ -1,10 +1,10 @@
-import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { mailMode, sendMail } from '../../config/mailer.js';
 import { resetPasswordEmail } from '../../lib/emails/resetPasswordEmail.js';
 import { logger } from '../../lib/logger.js';
+import { NOBODYS_HASH, checkPassword, hashPassword } from '../../lib/passwords.js';
 import {
   hashToken,
   randomToken,
@@ -20,15 +20,11 @@ import { Session } from './session.model.js';
 import { recordAuthEvent } from './authEvent.model.js';
 import { latestPending, openAgain } from './pendingSignup.model.js';
 
-const BCRYPT_ROUNDS = 12;
 const RESET_MINUTES = 30;
 const REFRESH_MS = env.refreshTokenDays * 24 * 60 * 60 * 1000;
 const refreshExpiry = () => new Date(Date.now() + REFRESH_MS);
 /** How long a used refresh token gets the same answer again. */
 const SAME_ANSWER_MS = 60_000;
-
-export const hashPassword = (password) => bcrypt.hash(password, BCRYPT_ROUNDS);
-const NOBODYS_HASH = bcrypt.hashSync('nobody has this password', BCRYPT_ROUNDS);
 
 /** Logs out every device of someone, at once. */
 export async function endAllSessions(userId) {
@@ -46,7 +42,7 @@ export async function login({ email, password }, meta = {}) {
   // It also takes as long, so the time can't tell either.
   const pending = user ? null : await latestPending(email);
   const { passwordHash } = user ?? pending ?? { passwordHash: NOBODYS_HASH };
-  const matches = await bcrypt.compare(password, passwordHash);
+  const matches = await checkPassword(password, passwordHash);
   if (pending && matches) return { signupToken: await openAgain(pending) };
   if (!user || !matches) {
     await recordAuthEvent('login_failed', { user: user?._id, email }, meta);
@@ -194,12 +190,20 @@ export async function forgotPassword({ email }, meta = {}) {
 
 /** Sets the new password and logs out every device. The token can be used only once. */
 export async function resetPassword({ token, newPassword }, meta = {}) {
-  const passwordHash = await hashPassword(newPassword);
+  const link = {
+    resetTokenHash: hashToken(token),
+    resetExpiresAt: { $gt: new Date() },
+    isDeleted: false,
+  };
+  // Looked up first, so made-up links don't cost the heavy work of hashing a password.
+  const passwordHash = (await User.exists(link)) && (await hashPassword(newPassword));
   // One atomic update: a second use of the same link finds nothing.
-  const user = await User.findOneAndUpdate(
-    { resetTokenHash: hashToken(token), resetExpiresAt: { $gt: new Date() }, isDeleted: false },
-    { passwordHash, $unset: { resetTokenHash: 1, resetExpiresAt: 1 } },
-  );
+  const user =
+    passwordHash &&
+    (await User.findOneAndUpdate(link, {
+      passwordHash,
+      $unset: { resetTokenHash: 1, resetExpiresAt: 1 },
+    }));
   if (!user) {
     throw ApiError.badRequest(
       'This link has expired or was already used.',

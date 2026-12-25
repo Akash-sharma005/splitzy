@@ -411,6 +411,14 @@ describe('strange input', () => {
       .expect(201);
   });
 
+  test('half an emoji is never a crash', async () => {
+    const half = '\ud83d';
+    const login = (body) => request(app).post(`${API}/auth/login`).send(body);
+    await login({ email: half, password: 'x' }).expect(400);
+    await login({ email: 'a@example.com', password: half }).expect(401);
+    await request(app).post(`${API}/auth/forgot-password`).send({ email: half }).expect(400);
+  });
+
   test('names can’t be invisible', async () => {
     const { akash, url } = await trip();
     for (const name of ['\u200b\u200b', '\u2060', '\u202e', '\u0000']) {

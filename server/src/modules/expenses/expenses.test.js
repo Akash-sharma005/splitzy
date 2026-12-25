@@ -183,6 +183,26 @@ describe('list and open', () => {
 });
 
 describe('edit', () => {
+  test('someone whose 1% rounds to ₹0 stays in it, so a small edit still works', async () => {
+    const { akash, priya, url } = await goaTrip();
+    const splits = [
+      { user: akash.id, percent: 99 },
+      { user: priya.id, percent: 1 },
+    ];
+    const tea = await add(
+      akash,
+      url,
+      dinner(akash, [], { amountPaise: 10, splitType: 'percent', splits }),
+    );
+    expect(tea.splits.map((s) => [s.amountPaise, s.percent])).toEqual([
+      [10, 99],
+      [0, 1],
+    ]);
+    const edit = { description: 'Tea', amountPaise: 1000, version: 1 };
+    const res = await akash.agent.patch(`${url}/expenses/${tea.id}`).send(edit).expect(200);
+    expect(res.body.data.splits.map((s) => s.amountPaise)).toEqual([990, 10]);
+  });
+
   test('keeps old and new values, and moves the balances', async () => {
     const { akash, priya, url } = await goaTrip();
     const e = await add(priya, url, dinner(priya, [akash, priya]));

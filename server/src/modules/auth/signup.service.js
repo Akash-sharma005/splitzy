@@ -4,9 +4,10 @@ import { ApiError } from '../../lib/ApiError.js';
 import { signupCodeEmail } from '../../lib/emails/signupCodeEmail.js';
 import { welcomeEmail } from '../../lib/emails/welcomeEmail.js';
 import { logger } from '../../lib/logger.js';
+import { hashPassword } from '../../lib/passwords.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
 import { User } from '../users/user.model.js';
-import { createSession, hashPassword } from './auth.service.js';
+import { createSession } from './auth.service.js';
 import { recordAuthEvent } from './authEvent.model.js';
 import {
   CODE_MINUTES,

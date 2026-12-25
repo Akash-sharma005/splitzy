@@ -13,6 +13,9 @@ import apiRoutes from './routes/index.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 
+// Half of an emoji is not a character: the database and the password check can't take it.
+const wholeCharacters = (_key, value) => (typeof value === 'string' ? value.toWellFormed() : value);
+
 export function createApp() {
   const app = express();
   // Visitors come through Vercel and then Render, and each adds an address to X-Forwarded-For.
@@ -34,7 +37,7 @@ export function createApp() {
   );
   if (!env.isTest)
     app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/v1/health' } }));
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '100kb', reviver: wholeCharacters }));
   app.use(cookieParser());
 
   // Answers are personal: no browser or proxy may keep them. (Photos set their own rule.)

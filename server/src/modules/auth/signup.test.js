@@ -171,7 +171,7 @@ describe('logging in', () => {
   });
 
   test('accounts from before this was built just log in', async () => {
-    const { hashPassword } = await import('./auth.service.js');
+    const { hashPassword } = await import('../../lib/passwords.js');
     const passwordHash = await hashPassword(asha.password);
     await User.collection.insertOne({
       name: 'Asha',
